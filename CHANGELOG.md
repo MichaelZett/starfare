@@ -6,7 +6,7 @@ Alle nennenswerten Änderungen an Starfare. Format nach
 `## Unreleased` in `## <appVersion> - <Datum>` umbenannt; der Release-Job
 verwendet diesen Abschnitt als Release-Notes und bricht ohne ihn ab.
 
-## Unreleased
+## 0.5.0 - 2026-11-30
 
 - **Seltenere Galaxie-Ereignisse:** In zehn Runden treten über die ganze Partie im Mittel noch etwa 0,8 (Wenig),
   1,6 (Mittel) oder 2,6 (Viel) Ereignisse ein, bisher 1,3, 2,6 und 5,2. Bei „Wenig“ bleibt es bei höchstens einer
