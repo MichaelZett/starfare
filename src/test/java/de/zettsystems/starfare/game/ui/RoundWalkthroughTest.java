@@ -1,6 +1,7 @@
 package de.zettsystems.starfare.game.ui;
 
 import de.zettsystems.starfare.game.values.Fleet;
+import de.zettsystems.starfare.i18n.I18n;
 import de.zettsystems.starfare.report.values.CosmicNews;
 import de.zettsystems.starfare.report.values.TurnEvent;
 import de.zettsystems.starfare.report.values.TurnReport;
@@ -138,5 +139,23 @@ class RoundWalkthroughTest {
 
         assertThat(marks.fleets()).containsOnly(Map.entry(7, ""));
         assertThat(marks.focusFleet()).isNull();
+    }
+
+    @Test
+    void gainsShowAtTheirSystemWhateverTheReason() {
+        for (CosmicNews reason : CosmicNews.REINFORCEMENT_REASONS) {
+            var gain = new TurnEvent.Cosmic(reason, 10, "Vega", 0, 8, 18, 0, "");
+            assertThat(RoundWalkthrough.marks(step(gain, 10), List.of()).systems()).containsOnly(Map.entry(10, "+8"));
+        }
+        for (CosmicNews reason : CosmicNews.PROSPERITY_REASONS) {
+            var gain = new TurnEvent.Cosmic(reason, 10, "Vega", 0, 1, 5, 0, "");
+            assertThat(RoundWalkthrough.marks(step(gain, 10), List.of()).systems())
+                    .containsOnly(Map.entry(10, I18n.t(UiTexts.MAP_EVENT_PRODUCTION, 1)));
+        }
+        for (CosmicNews reason : CosmicNews.DEFECTION_REASONS) {
+            var gain = new TurnEvent.Cosmic(reason, 10, "Vega", 0, 8, 3, 0, "");
+            assertThat(RoundWalkthrough.marks(step(gain, 10), List.of()).systems())
+                    .containsOnly(Map.entry(10, I18n.t(UiTexts.MAP_EVENT_JOINED)));
+        }
     }
 }
