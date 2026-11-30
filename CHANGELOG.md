@@ -6,6 +6,17 @@ Alle nennenswerten Änderungen an Starfare. Format nach
 `## Unreleased` in `## <appVersion> - <Datum>` umbenannt; der Release-Job
 verwendet diesen Abschnitt als Release-Notes und bricht ohne ihn ab.
 
+## Unreleased
+
+- **Seltenere Galaxie-Ereignisse:** In zehn Runden treten über die ganze Partie im Mittel noch etwa 0,8 (Wenig),
+  1,6 (Mittel) oder 2,6 (Viel) Ereignisse ein, bisher 1,3, 2,6 und 5,2. Bei „Wenig“ bleibt es bei höchstens einer
+  Supernova. Laufende Partien würfeln ab der nächsten Runde mit den neuen Werten.
+- **Computer Normal (Klassisch) ruhiger:** Er greift ein anderes Reich nur noch an dessen Front an, nicht mehr im
+  Hinterland: Ein System, das mehr als eine Runde weiter weg liegt als das nächste System dieses Reichs, ist kein
+  Ziel. Dazu hält er mehr Schiffe zu Hause (3,5 statt 3 Runden Produktion gegen einen Gegner) und greift dadurch
+  mit größeren Flotten, aber etwas später an. Einfach, Anspruchsvoll und die erweiterten Regeln bleiben, wie sie
+  sind.
+
 ## 0.4.0 - 2026-11-28
 
 - **Neue Tempostufe „Alle zwei Tage“:** Partien mit mehreren Menschen können zwischen Täglich und Gemütlich eine

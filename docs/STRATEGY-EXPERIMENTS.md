@@ -143,7 +143,8 @@ bei „Viel“ deutlich: mit vier Reichen entscheidet dort in gut der Hälfte de
 Würfel mit, wer gewinnt. Die Anteile sind Obergrenzen, denn Basisstrategie gegen
 Basisstrategie mit gleichem Start ist der knappste Fall; eine ungleiche Partie kippt
 seltener. Wenig und Mittel liegen nahe beieinander, ihr Unterschied steckt vor allem in
-den Ereignissen. Kampfzufall 0/5/10/20 % und Ereignisse aus/×0,5/×1/×2 bleiben.
+den Ereignissen. Kampfzufall 0/5/10/20 % und Ereignisse aus/×0,5/×1/×2 bleiben. Seit K10a
+(30.11.2026, Rückmeldung des Users) gelten für die Ereignisse ×0,3/×0,6/×1; die Werte oben sind vorher gemessen.
 
 ### Nachweise
 
@@ -306,6 +307,46 @@ Rivalen), `k7d-dev` und `k7d-dev-baseline` (Entwicklung, Endstand), `k7d-control
 Java 25.0.3, Quellfingerabdruck der Abschlussläufe
 `85acb4aa82db794f894bc6908ef367911abe8909d22f89a8f612fca3cb51f16d`. Insgesamt rund 39.000
 Partien.
+
+## Normal ohne Hinterland, mit größerer Wache (K10c) — 30.11.2026
+
+Rückmeldung nach der Testpartie mit 0.4.0 (Klassisch): Computer Normal war zu stark; er griff ins Hinterland an
+und war insgesamt zu aktiv. Zwei Änderungen an `CautiousPolicy`, nacheinander gemessen:
+
+- **Nur an der Front:** Ein System eines anderen Reichs ist nur Ziel, wenn es höchstens eine Runde
+  (`FRONT_DEPTH`) weiter vom Computer entfernt liegt als das nächste System dieses Reichs; gemessen von
+  irgendeinem eigenen System. Neutrale Systeme sind davon nicht betroffen.
+- **Wache 3,5 statt 3 Runden** Produktion gegen einen Rivalen (weiter geteilt durch √Rivalen).
+
+Prüfstand `--mode=strength`, Zufall Wenig mit den seit K10a selteneren Ereignissen, Größen Mittel 24 und Groß 30,
+je Zelle 150 Partien. Quote = Siege der Referenz (fairer Anteil 50 / 33 / 25 %), Angriffe je Computer und Runde
+auf andere Reiche:
+
+| Stand (Karten 1–150) | Mittel 2 / 3 / 4 | Groß 2 / 3 / 4 | Angriffe Mittel / Groß |
+|---|---|---|---|
+| vorher (Wache 3) | 55 / 29 / 31 % | 42 / 30 / 37 % | 0,35–0,40 / 0,40–0,45 |
+| nur an der Front | 55 / 32 / 30 % | 47 / 30 / 36 % | 0,35–0,36 / 0,37–0,40 |
+| **… und Wache 3,5 (gewählt)** | **63 / 33 / 37 %** | **55 / 33 / 36 %** | 0,34–0,38 / 0,36–0,39 |
+
+Kontrolle auf den Karten 1001–1150 mit allen Stärken:
+
+| Stärke | Mittel 2 / 3 / 4 | Groß 2 / 3 / 4 |
+|---|---|---|
+| Einfach | 83 / 43 / 47 % | 72 / 43 / 53 % |
+| **Normal** | **73 / 35 / 33 %** | **55 / 38 / 39 %** |
+| Anspruchsvoll | 17 / 25 / 12 % | 15 / 25 / 17 % |
+
+Ergebnis: Die Referenz gewinnt gegen Normal jetzt in jeder Zelle mindestens den fairen Anteil, die Rangfolge
+Einfach > Normal > Anspruchsvoll hält (mit drei Reichen liegen Einfach und Normal wie schon bei K7d nahe
+beieinander). Die Front-Regel kostet die Computer im Prüfstand kaum Kraft, weil die Referenz (Basisstrategie)
+ihr Hinterland nicht leer räumt; sie wirkt gegen Menschen, die ihre Schiffe an die Front ziehen. Die Zahl der
+Angriffe sinkt nur wenig; die größere Wache macht die Angriffe vor allem größer und später. Weniger Angriffe
+gingen nur über Obergrenzen, die die Computer bei K7d sehr schwach machten. Offen: ob es sich in der nächsten
+Testpartie ruhiger anfühlt.
+
+Rohdaten lokal unter `build/strategy-harness/`: `k10c-before`, `k10c-front1`, `k10c-front1-guard35` und
+`k10c-control`, Quellfingerabdruck der Kontrolle
+`3b747baa068b52712745e12216defc549075295265a031287d252bde9645307a`.
 
 ## Computerstärke Erweitert (E5) — 25.11.2026
 

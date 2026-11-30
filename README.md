@@ -121,10 +121,11 @@ The new-game dialog offers one computer strength for all computer seats
 | Normal (default) | Classic: Cautious; Extended: Baseline | as humans |
 | Challenging | Classic: Baseline, in duels secretly Baseline or Rush; Extended: Adaptive industry | Classic ×1.5 (production 6, 12 ships); Extended as humans |
 
-Cautious keeps three rounds of production at home against one rival (fewer with more
+Cautious keeps 3.5 rounds of production at home against one rival (fewer with more
 rivals), sends at most one fleet per round and only when a system's spare ships beat the
 estimated defence at arrival by half again; it then sends all of them, preferring near,
-weak and neutral targets. Rush commits ships early; Expansion favors nearby neutral systems; Concentration
+weak and neutral targets. It attacks another empire only at its front: a system more than
+one round farther away than that empire's nearest system is no target. Rush commits ships early; Expansion favors nearby neutral systems; Concentration
 moves spare forces toward the front; Defense keeps larger local reserves; Adaptive
 industry adjusts investment to visible threats and available ships. The profiles use
 the same policies as the strategy benchmark and consume only player-visible
@@ -394,6 +395,9 @@ The landing route `/` is the lobby. From there:
   | Medium | ±10% | normal | random order |
   | High | ±20% | frequent | random order |
 
+  With every event on, a game sees about 0.8 (Low), 1.6 (Medium) or 2.6 (High) events in
+  ten rounds; each empire hears only of those that affect it, and of supernovae.
+
   Extended games resolve all hostile sides together, so chance only affects combat
   strength there.
 
@@ -586,7 +590,7 @@ the end of the game; unlike leaving there is no way back, even when the game all
 ## SectorForces: galactic events and scoring
 
 Inspired by the C64 classic Galactic Empire (1983). How often events occur follows the game's
-chance level (None: never, Low: rare, Medium: normal, High: frequent); older games read as off and
+chance level (None: never, Low: rare, Medium: normal, High: frequent; about 0.8 / 1.6 / 2.6 events in ten rounds); older games read as off and
 keep rules 1.0.0.
 
 - **Random events**, each can be switched off on its own under **Details**: cosmic
@@ -745,7 +749,7 @@ Strategies are intentionally small, contrasting policies:
 | EXPANSION | Prefer accessible, weak or apparently neutral systems; retain a production-sized reserve. |
 | CONCENTRATION | Attack estimated beatable targets and transfer idle forces towards the front. |
 | DEFENSE | Keep a larger reserve and strongly prefer lower-risk targets. |
-| CAUTIOUS | Classic normal computers: home guard, at most one fleet per round, only with a clear superiority at arrival, then all spare ships; near, weak and neutral targets first. |
+| CAUTIOUS | Classic normal computers: home guard, at most one fleet per round, only with a clear superiority at arrival, then all spare ships; near, weak and neutral targets first, other empires only at their front. |
 | INDUSTRY | Extended only: invest two thirds of capacity away from known nearby enemies, one fifth near them; consolidate idle forces. |
 | INDUSTRY_LIGHT | Extended only, explicit selection: invest one quarter of capacity when visible enemies are more than two travel rounds away; use the same military policy as INDUSTRY. |
 | INDUSTRY_ADAPTIVE | Extended only, explicit selection: stop investing near visible enemies or with insufficient available ships; otherwise invest one quarter near the front or one half in the rear, capped at the next expansion's remaining cost. |

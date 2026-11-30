@@ -68,7 +68,7 @@ class GameSetupTest {
         GameSetup high = GameSetup.defaults().chooseRandomness(RandomnessLevel.HIGH);
         assertThat(high.combatRandomnessPercent()).isEqualTo(20);
         assertThat(high.sectorOptions().eventFrequency()).isEqualTo(EventFrequency.FREQUENT);
-        assertThat(EventFrequency.FREQUENT.scale(0.05)).isEqualTo(0.1);
+        assertThat(EventFrequency.FREQUENT.scale(0.05)).isEqualTo(0.05);
     }
 
     @Test

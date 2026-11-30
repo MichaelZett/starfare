@@ -6,6 +6,7 @@ import java.util.EnumSet;
 import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.within;
 
 class SectorOptionsTest {
 
@@ -20,12 +21,26 @@ class SectorOptionsTest {
     }
 
     @Test
+    void aGameSeesFewEventsInTenRounds() {
+        assertThat(eventsInTenRounds(EventFrequency.RARE)).isCloseTo(0.78, within(1e-9));
+        assertThat(eventsInTenRounds(EventFrequency.NORMAL)).isCloseTo(1.56, within(1e-9));
+        assertThat(eventsInTenRounds(EventFrequency.FREQUENT)).isCloseTo(2.6, within(1e-9));
+    }
+
+    private static double eventsInTenRounds(EventFrequency frequency) {
+        var options = new SectorOptions(frequency, EnumSet.allOf(CosmicEvent.class), false, 0);
+        double perRound = 0;
+        for (CosmicEvent event : CosmicEvent.values()) { perRound += options.chance(event); }
+        return 10 * perRound;
+    }
+
+    @Test
     void theMasterSwitchScalesEveryEnabledEvent() {
         var events = EnumSet.of(CosmicEvent.COSMIC_STORM, CosmicEvent.SUPERNOVA);
         var rare = new SectorOptions(EventFrequency.RARE, events, false, 0);
         var normal = new SectorOptions(EventFrequency.NORMAL, events, false, 0);
-        assertThat(normal.chance(CosmicEvent.COSMIC_STORM)).isEqualTo(CosmicEvent.COSMIC_STORM.baseChance());
-        assertThat(rare.chance(CosmicEvent.COSMIC_STORM)).isEqualTo(CosmicEvent.COSMIC_STORM.baseChance() / 2);
+        assertThat(normal.chance(CosmicEvent.COSMIC_STORM)).isCloseTo(0.054, within(1e-9));
+        assertThat(rare.chance(CosmicEvent.COSMIC_STORM)).isCloseTo(0.027, within(1e-9));
         assertThat(normal.chance(CosmicEvent.SPACEPORT_QUAKE)).as("switched off").isZero();
         assertThat(normal.activeEvents()).containsExactly(CosmicEvent.COSMIC_STORM, CosmicEvent.SUPERNOVA);
         assertThat(normal.isDefault()).isFalse();

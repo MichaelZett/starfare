@@ -109,6 +109,9 @@ Doppelten des normalen Werts.
 | Mittel | ±10 % je Seite | normal | zufällige Reihenfolge |
 | Viel | ±20 % je Seite | häufig | zufällige Reihenfolge |
 
+In zehn Runden treten über die ganze Partie im Mittel etwa 0,8 (Wenig), 1,6 (Mittel) oder
+2,6 (Viel) Ereignisse ein; jedes Reich erfährt nur die, die es betreffen, und die Supernova.
+
 In den erweiterten Regeln kämpfen alle feindlichen Seiten gleichzeitig; dort wirkt
 die Stufe nur auf die Kampfstärke.
 
@@ -138,7 +141,7 @@ listet die Plattform; im eigenen Start findest du sie im **Archiv** über **Mein
 | Stärke | Spielweise (klassisch) | Start der Computer (klassisch) |
 | --- | --- | --- |
 | Einfach | Basisstrategie: stärkste Basis, nahes Ziel, begrenzter Versand | halbe Produktion und Schiffe (2 und 4) |
-| Normal | Ruhige Planung: Heimatwache, höchstens eine Flotte je Runde, nur mit klarer Überlegenheit, dann mit allen freien Schiffen | wie Menschen (4 und 8) |
+| Normal | Ruhige Planung: Heimatwache, höchstens eine Flotte je Runde, nur mit klarer Überlegenheit, dann mit allen freien Schiffen; andere Reiche nur an ihrer Front, nicht im Hinterland | wie Menschen (4 und 8) |
 | Anspruchsvoll | im Zweikampf verdeckt Basisstrategie oder früher Angriff, mit mehreren Reichen die Basisstrategie | anderthalbfache Produktion und Schiffe (6 und 12) |
 
 Die Werte sind mit dem Strategieprüfstand abgestimmt: Wer wie die Basisstrategie spielt,
@@ -445,7 +448,7 @@ nicht zurückkehren, auch wenn die Partie Wiedereinstieg erlaubt.
 ## Galaxie-Ereignisse und Wertung (Klassisch)
 
 Nach dem C64-Klassiker Galactic Empire (1983). Wie oft Ereignisse eintreten, folgt der
-**Zufallsstufe** der Partie (Kein: nie, Wenig: selten, Mittel: normal, Viel: häufig). Unter
+**Zufallsstufe** der Partie (Kein: nie, Wenig: etwa 0,8, Mittel: 1,6, Viel: 2,6 Ereignisse in zehn Runden). Unter
 **Details** lässt sich jedes Ereignis einzeln abwählen. Meldungen erscheinen im Bericht als
 Ticker-Karten:
 

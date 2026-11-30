@@ -688,7 +688,7 @@ logic and callbacks stay in `MainView`; only the arrangement differs.
   `VictoryRules.forNewGame` (70%; Extended additionally alliances, alliance victory at 70%
   and computer alliances).
   `RandomnessLevel` maps to combat randomness (0/5/10/20%), `EventFrequency`
-  (off/rare/normal/frequent ×2) and the attack order (strongest first only at None);
+  (off ×0, rare ×0.3, normal ×0.6, frequent ×1 of the base chances in `CosmicEvent`) and the attack order (strongest first only at None);
   rulesets that resolve coalition battles keep the default order.
   `ComputerStrength` picks each computer's `AiStrategy` (Easy baseline; Normal the calm
   `CAUTIOUS` profile in Classic and the baseline in Extended; Challenging the strongest

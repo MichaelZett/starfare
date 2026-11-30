@@ -24,27 +24,27 @@ class CautiousPolicyTest {
 
     @Test
     void waitsUntilTheSpareShipsClearlyBeatTheDefence() {
-        // Duel: the home keeps three rounds of production (6); a neutral garrison of 9 needs 9 * 1.5 + 1 = 15 ships.
-        var short1 = plan(2, List.of(own(1, 20, 2), neutral(2, 9)), Map.of(2, 3), List.of());
+        // Duel: the home keeps 3.5 rounds of production (7); a neutral garrison of 9 needs 9 * 1.5 + 1 = 15 ships.
+        var short1 = plan(2, List.of(own(1, 21, 2), neutral(2, 9)), Map.of(2, 3), List.of());
         assertThat(short1).isEmpty();
 
-        var enough = plan(2, List.of(own(1, 21, 2), neutral(2, 9)), Map.of(2, 3), List.of());
+        var enough = plan(2, List.of(own(1, 22, 2), neutral(2, 9)), Map.of(2, 3), List.of());
         assertThat(enough).containsExactly(new FleetOrder.Send(ME, 1, 2, 15));
     }
 
     @Test
     void sendsEverySpareShipAndKeepsTheHomeGuard() {
         assertThat(plan(2, List.of(own(1, 40, 2), neutral(2, 4)), Map.of(2, 3), List.of()))
-                .containsExactly(new FleetOrder.Send(ME, 1, 2, 34));
+                .containsExactly(new FleetOrder.Send(ME, 1, 2, 33));
     }
 
     @Test
     void theGuardShrinksWithTheSquareRootOfTheRivals() {
-        // Production 4: twelve ships against one rival, 4 * 3 / sqrt(3) = 7 against three.
+        // Production 4: fourteen ships against one rival, 4 * 3.5 / sqrt(3) = 8 against three.
         assertThat(plan(2, List.of(own(1, 40, 4), neutral(2, 4)), Map.of(2, 3), List.of()))
-                .containsExactly(new FleetOrder.Send(ME, 1, 2, 28));
+                .containsExactly(new FleetOrder.Send(ME, 1, 2, 26));
         assertThat(plan(4, List.of(own(1, 40, 4), neutral(2, 4)), Map.of(2, 3), List.of()))
-                .containsExactly(new FleetOrder.Send(ME, 1, 2, 33));
+                .containsExactly(new FleetOrder.Send(ME, 1, 2, 32));
     }
 
     @Test
@@ -55,27 +55,43 @@ class CautiousPolicyTest {
 
     @Test
     void countsTheEnemyProductionUntilArrival() {
-        // Garrison 5 and three rounds of production 3: (5 + 9) * 1.5 + 1 = 22 ships, 6 stay at home.
-        assertThat(plan(2, List.of(own(1, 27, 2), enemy(3, 5, 3)), Map.of(3, 3), List.of())).isEmpty();
-        assertThat(plan(2, List.of(own(1, 28, 2), enemy(3, 5, 3)), Map.of(3, 3), List.of()))
+        // Garrison 5 and three rounds of production 3: (5 + 9) * 1.5 + 1 = 22 ships, 7 stay at home.
+        assertThat(plan(2, List.of(own(1, 28, 2), enemy(3, 5, 3)), Map.of(3, 3), List.of())).isEmpty();
+        assertThat(plan(2, List.of(own(1, 29, 2), enemy(3, 5, 3)), Map.of(3, 3), List.of()))
                 .containsExactly(new FleetOrder.Send(ME, 1, 3, 22));
     }
 
     @Test
     void assumesSixDefendersWhereNothingIsKnown() {
-        assertThat(plan(2, List.of(own(1, 15, 2), unknown(2)), Map.of(2, 3), List.of())).isEmpty();
-        assertThat(plan(2, List.of(own(1, 16, 2), unknown(2)), Map.of(2, 3), List.of()))
+        assertThat(plan(2, List.of(own(1, 16, 2), unknown(2)), Map.of(2, 3), List.of())).isEmpty();
+        assertThat(plan(2, List.of(own(1, 17, 2), unknown(2)), Map.of(2, 3), List.of()))
                 .containsExactly(new FleetOrder.Send(ME, 1, 2, 10));
     }
 
     @Test
     void startsOneOperationPerRoundAndNeverASecondFleetToTheSameTarget() {
         var systems = List.of(own(1, 50, 2), own(4, 50, 2), neutral(2, 3), neutral(3, 3));
-        assertThat(plan(2, systems, Map.of(2, 2, 3, 5), List.of())).containsExactly(new FleetOrder.Send(ME, 1, 2, 44));
+        assertThat(plan(2, systems, Map.of(2, 2, 3, 5), List.of())).containsExactly(new FleetOrder.Send(ME, 1, 2, 43));
 
         var flying = new Fleet(7, ME, 1, 1, 2, 44, 1, 3);
         assertThat(plan(2, systems, Map.of(2, 2, 3, 5), List.of(flying))).extracting(FleetOrder.Send::toSystemId)
                 .containsExactly(3);
+    }
+
+    @Test
+    void attacksAnotherEmpireOnlyAtItsFront() {
+        // The strong front system 3 needs (20 + 9) * 1.5 + 1 = 45 ships; the weak system 5 lies two rounds behind it.
+        var behind = List.of(own(1, 30, 2), enemy(3, 20, 3), enemy(5, 1, 1));
+        assertThat(plan(2, behind, Map.of(3, 3, 5, 5), List.of())).isEmpty();
+
+        assertThat(plan(2, behind, Map.of(3, 3, 5, 4), List.of())).as("one round behind still counts as front")
+                .containsExactly(new FleetOrder.Send(ME, 1, 5, 23));
+    }
+
+    @Test
+    void neutralSystemsHaveNoFront() {
+        var systems = List.of(own(1, 30, 2), enemy(3, 20, 3), neutral(5, 1));
+        assertThat(plan(2, systems, Map.of(3, 3, 5, 8), List.of())).containsExactly(new FleetOrder.Send(ME, 1, 5, 23));
     }
 
     @Test
