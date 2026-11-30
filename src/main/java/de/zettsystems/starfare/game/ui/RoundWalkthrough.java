@@ -76,8 +76,8 @@ final class RoundWalkthrough {
     /**
      * The marks of the open event on the map of its player, from the player's own fleets after the round: a vanished
      * fleet shows its loss where it flies, a quaked spaceport its loss at the system, a storm and a spacetime quake
-     * their effect at every own fleet in flight, refugees and fleets that jumped on are highlighted, and fleeing
-     * pirates are named at the exploded system.
+     * their effect at every own fleet in flight, refugees and fleets that jumped on are highlighted, fleeing
+     * pirates are named at the exploded system, and a gain (new ships, production, a system that joined) at its system.
      */
     static MapMarks marks(@Nullable Step step, List<Fleet> ownFleets) {
         if (step == null || !(step.event() instanceof TurnEvent.Cosmic cosmic)) {
@@ -94,6 +94,9 @@ final class RoundWalkthrough {
                     .map(fleet -> new MapMarks(Map.of(fleet.globalId(), ""), Map.of(), null))
                     .orElse(MapMarks.NONE);
             case PIRATES_FLEE -> systemMark(step, I18n.t(UiTexts.MAP_EVENT_PIRATES, cosmic.ships()));
+            case WAR_FEVER, VOLUNTEERS, MERCENARIES -> systemMark(step, "+" + cosmic.ships());
+            case ORE_DISCOVERY, SETTLERS, SHIPYARD -> systemMark(step, I18n.t(UiTexts.MAP_EVENT_PRODUCTION, cosmic.ships()));
+            case DEFECTORS, REFERENDUM -> systemMark(step, I18n.t(UiTexts.MAP_EVENT_JOINED));
             default -> MapMarks.NONE;
         };
     }

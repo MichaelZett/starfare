@@ -310,6 +310,8 @@ public final class UiTexts {
     public static final String MAP_HINT_DRAG_RELOCATION = "map.hint.dragRelocation";
     public static final String MAP_REPORT_MARKER_HINT = "map.reportMarker.hint";
     public static final String MAP_EVENT_PIRATES = "map.event.pirates";
+    public static final String MAP_EVENT_PRODUCTION = "map.event.production";
+    public static final String MAP_EVENT_JOINED = "map.event.joined";
     public static final String MAP_IDLE_SHIPS_HINT = "map.idleShips.hint";
     public static final String MAP_ARRIVAL_ROUND = "map.arrival.round";
     public static final String MAP_ARRIVAL_OPEN = "map.arrival.open";
@@ -555,6 +557,9 @@ public final class UiTexts {
     public static final String SECTOR_EVENT_SPACEPORT_QUAKE = "sector.event.spaceportQuake";
     public static final String SECTOR_EVENT_SUPERNOVA = "sector.event.supernova";
     public static final String SECTOR_EVENT_PIRATES = "sector.event.pirates";
+    public static final String SECTOR_EVENT_REINFORCEMENTS = "sector.event.reinforcements";
+    public static final String SECTOR_EVENT_PROSPERITY = "sector.event.prosperity";
+    public static final String SECTOR_EVENT_DEFECTION = "sector.event.defection";
     public static final String SECTOR_ROUND_LIMIT = "sector.roundLimit";
     public static final String SECTOR_ROUND_LIMIT_LAST = "sector.roundLimit.last";
     public static final String SECTOR_ROUND_LIMIT_HINT = "sector.roundLimit.hint";
@@ -572,6 +577,14 @@ public final class UiTexts {
     public static final String SECTOR_NEWS_RAID_WON = "sector.news.raidWon";
     public static final String SECTOR_NEWS_RAID_REPELLED = "sector.news.raidRepelled";
     public static final String SECTOR_NEWS_ROUND_LIMIT = "sector.news.roundLimit";
+    public static final String SECTOR_NEWS_WAR_FEVER = "sector.news.warFever";
+    public static final String SECTOR_NEWS_VOLUNTEERS = "sector.news.volunteers";
+    public static final String SECTOR_NEWS_MERCENARIES = "sector.news.mercenaries";
+    public static final String SECTOR_NEWS_ORE_DISCOVERY = "sector.news.oreDiscovery";
+    public static final String SECTOR_NEWS_SETTLERS = "sector.news.settlers";
+    public static final String SECTOR_NEWS_SHIPYARD = "sector.news.shipyard";
+    public static final String SECTOR_NEWS_DEFECTORS = "sector.news.defectors";
+    public static final String SECTOR_NEWS_REFERENDUM = "sector.news.referendum";
     public static final String SECTOR_SCORE_TITLE = "sector.score.title";
     public static final String SECTOR_SCORE_LINE = "sector.score.line";
     public static final String ROUND_EVENT_VICTORY_SCORE = "round.event.victory.score";

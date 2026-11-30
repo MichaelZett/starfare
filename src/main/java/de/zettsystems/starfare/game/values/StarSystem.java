@@ -106,6 +106,12 @@ public record StarSystem(int id, String name, double x, double y,
         return afterDefense(Math.max(0, garrison - Math.max(0, lost)));
     }
 
+    /** A random event raised the production for good. */
+    public StarSystem prosper(int extra) {
+        if (extra < 0) { throw new IllegalArgumentException("extra must be >= 0"); }
+        return new StarSystem(id, name, x, y, ownerId, garrison, productionPerTurn + extra, neutral);
+    }
+
     /** A supernova: the system keeps its place on the map but has no owner, ships or production any more. */
     public StarSystem explode() {
         return new StarSystem(id, name, x, y, null, 0, 0, true);

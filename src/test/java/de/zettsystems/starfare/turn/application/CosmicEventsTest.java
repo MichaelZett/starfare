@@ -17,6 +17,7 @@ import java.io.Serial;
 import java.util.ArrayDeque;
 import java.util.EnumSet;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
@@ -460,5 +461,90 @@ class CosmicEventsTest {
             assertThat(item.ships()).isOne();
             assertThat(item.remaining()).isEqualTo(state.getSystem(3).garrison()).isPositive();
         });
+    }
+
+    @Test
+    void reinforcementsGiveAWorldOfARandomEmpireTwoOrThreeRoundsOfProduction() {
+        GameState state = galaxy(EnumSet.of(CosmicEvent.REINFORCEMENTS));
+
+        events.resolve(state);
+
+        assertThat(state.getSystem(1).garrison()).isEqualTo(18);
+        assertThat(news(state, 1)).singleElement().satisfies(item -> {
+            assertThat(item.news()).isEqualTo(CosmicNews.WAR_FEVER);
+            assertThat(item.ships()).isEqualTo(8);
+            assertThat(item.remaining()).isEqualTo(18);
+        });
+        assertThat(news(state, 2)).as("only the receiver hears of it").isEmpty();
+    }
+
+    @Test
+    void reinforcementsDrawTheEmpireTheWorldTheRoundsAndTheReason() {
+        GameState state = galaxy(EnumSet.of(CosmicEvent.REINFORCEMENTS));
+
+        scripted(List.of(), List.of(1, 0, 1, 1)).resolve(state);
+
+        assertThat(state.getSystem(3).garrison()).isEqualTo(22);
+        assertThat(news(state, 2)).singleElement().extracting(TurnEvent.Cosmic::news).isEqualTo(CosmicNews.VOLUNTEERS);
+    }
+
+    @Test
+    void prosperityRaisesTheProductionForGoodUpToTheLimit() {
+        GameState state = galaxy(EnumSet.of(CosmicEvent.PROSPERITY));
+
+        events.resolve(state);
+
+        assertThat(state.getSystem(1).productionPerTurn()).isEqualTo(5);
+        assertThat(news(state, 1)).singleElement().satisfies(item -> {
+            assertThat(item.news()).isEqualTo(CosmicNews.ORE_DISCOVERY);
+            assertThat(item.remaining()).isEqualTo(5);
+        });
+
+        GameState rich = galaxy(EnumSet.of(CosmicEvent.PROSPERITY));
+        rich.updateSystem(1, system -> system.prosper(CosmicEvents.PROSPERITY_LIMIT - 4));
+        events.resolve(rich);
+        assertThat(rich.getSystem(1).productionPerTurn()).isEqualTo(CosmicEvents.PROSPERITY_LIMIT);
+        assertThat(rich.getSystem(2).productionPerTurn()).as("the next world below the limit").isEqualTo(3);
+    }
+
+    @Test
+    void aNeutralWorldDefectsToTheDrawnEmpireWithItsGarrison() {
+        GameState state = galaxy(EnumSet.of(CosmicEvent.DEFECTION));
+
+        // Empire 1 holds two worlds (weight 1/2), empire 2 one (weight 1): a roll of 0.5 picks empire 2.
+        scripted(List.of(0.0, 0.5), List.of()).resolve(state);
+
+        assertThat(state.getSystem(4).ownerId()).isEqualTo(2);
+        assertThat(state.getSystem(4).garrison()).isEqualTo(8);
+        assertThat(news(state, 2)).singleElement().satisfies(item -> {
+            assertThat(item.news()).isEqualTo(CosmicNews.DEFECTORS);
+            assertThat(item.ships()).isEqualTo(8);
+            assertThat(item.remaining()).isEqualTo(3);
+        });
+        assertThat(news(state, 1)).isEmpty();
+    }
+
+    @Test
+    void noWorldDefectsFromFarAway() {
+        GameState state = galaxy(EnumSet.of(CosmicEvent.DEFECTION));
+        state.updateSystem(4, system -> system.relocateTo(5000, 0));
+
+        events.resolve(state);
+
+        assertThat(state.getSystem(4).ownerId()).isNull();
+        assertThat(news(state, 1)).isEmpty();
+    }
+
+    @Test
+    void weakEmpiresWinADefectionMoreOften() {
+        StarSystem world = new StarSystem(9, "W", 0, 0, 1, 1, 1, false);
+        Map<Integer, List<StarSystem>> empires = new LinkedHashMap<>();
+        empires.put(1, List.of(world, world));
+        empires.put(2, List.of(world));
+
+        assertThat(CosmicEvents.weakerMoreOften(empires, 0.0)).isEqualTo(1);
+        assertThat(CosmicEvents.weakerMoreOften(empires, 0.33)).isEqualTo(1);
+        assertThat(CosmicEvents.weakerMoreOften(empires, 0.34)).isEqualTo(2);
+        assertThat(CosmicEvents.weakerMoreOften(empires, 0.99)).isEqualTo(2);
     }
 }

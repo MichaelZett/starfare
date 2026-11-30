@@ -398,6 +398,14 @@ remaining fleet is in hyperspace:
    unstable or exploded sun per game; the roll still happens, so the random sequence of
    the other events stays the same. Storm and space-time quake are reported only to
    players with a fleet in flight; a supernova goes to everyone.
+5. Then the gains roll (K10, 30.11.2026): `REINFORCEMENTS` (an empire drawn evenly, one of its
+   worlds, 2–3 rounds of production as new ships, at least 3), `PROSPERITY` (+1 production for
+   good, up to `PROSPERITY_LIMIT` 20) and `DEFECTION` (an empire drawn with weight 1/worlds,
+   `weakerMoreOften`; its nearest neutral, living, stable system within `DEFECTION_REACH` 4 rounds
+   joins with garrison and production via `captureBy`). Each draws its reason from
+   `CosmicNews.*_REASONS` (same effect, different text) and is reported only to the receiver.
+   The base chances of all events still add up to 0.26 per round. The dialog keeps the events
+   switched off (`eventsOff`); an older kept choice (`events`, switched on) gains the K10 events.
 
 Reports carry `TurnEvent.Cosmic` (kind `CosmicNews`) and, at the end, `TurnEvent.FinalScore`;
 a victory by score is `TurnEvent.Victory` with `BY_SCORE` (0). Destroyed systems are no target:

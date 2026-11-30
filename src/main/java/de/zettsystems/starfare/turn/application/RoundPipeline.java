@@ -88,9 +88,12 @@ public class RoundPipeline {
         this.fleetService = base.fleetService;
     }
 
-    /** The same rounds, telling {@code losses} every ship a cosmic event destroys; for the ship accounting of tests. */
-    RoundPipeline countingCosmicLosses(java.util.function.IntConsumer losses) {
-        return new RoundPipeline(this, new CosmicEvents(reportService, attackRandom, losses));
+    /**
+     * The same rounds, telling {@code losses} every ship a cosmic event destroys and {@code gains} every ship one
+     * creates; for the ship accounting of tests.
+     */
+    RoundPipeline countingCosmicShips(java.util.function.IntConsumer losses, java.util.function.IntConsumer gains) {
+        return new RoundPipeline(this, new CosmicEvents(reportService, attackRandom, losses, gains));
     }
 
     public void advanceTurn(GameState state, Runnable planOrders, Consumer<Map<Integer, Integer>> produce) {

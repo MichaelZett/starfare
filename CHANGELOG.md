@@ -11,6 +11,12 @@ verwendet diesen Abschnitt als Release-Notes und bricht ohne ihn ab.
 - **Seltenere Galaxie-Ereignisse:** In zehn Runden treten über die ganze Partie im Mittel noch etwa 0,8 (Wenig),
   1,6 (Mittel) oder 2,6 (Viel) Ereignisse ein, bisher 1,3, 2,6 und 5,2. Bei „Wenig“ bleibt es bei höchstens einer
   Supernova. Laufende Partien würfeln ab der nächsten Runde mit den neuen Werten.
+- **Neue Galaxie-Ereignisse in Klassisch, auch gute:** Verstärkung (ein System bekommt zwei bis drei Runden seiner
+  Produktion auf einmal; Kriegsbegeisterung, Freiwillige oder Söldner), Aufschwung (ein System produziert dauerhaft
+  ein Schiff mehr; neue Erzvorkommen, Einwanderer oder eine neue Werft) und selten Überläufer (ein nahes neutrales
+  System schließt sich einem Reich an, schwache Reiche häufiger). Die Häufigkeit insgesamt bleibt, die alten
+  Ereignisse sind dafür etwas seltener. Jedes neue Ereignis lässt sich unter „Details“ abwählen; es erfährt nur, wer
+  es bekommt. Laufende Partien behalten ihre Auswahl und bekommen die neuen Ereignisse nicht.
 - **Computer Normal (Klassisch) ruhiger:** Er greift ein anderes Reich nur noch an dessen Front an, nicht mehr im
   Hinterland: Ein System, das mehr als eine Runde weiter weg liegt als das nächste System dieses Reichs, ist kein
   Ziel. Dazu hält er mehr Schiffe zu Hause (3,5 statt 3 Runden Produktion gegen einen Gegner) und greift dadurch

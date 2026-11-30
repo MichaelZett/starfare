@@ -1,5 +1,7 @@
 package de.zettsystems.starfare.report.values;
 
+import java.util.List;
+
 /** Kind of a SectorForces news item after Galactic Empire's "Hyperraum-Ticker". */
 public enum CosmicNews {
     /** Every fleet in hyperspace arrives one round later. */
@@ -27,5 +29,26 @@ public enum CosmicNews {
     /** The own system fought off pirates. */
     PIRATE_RAID_REPELLED,
     /** The game ends after {@code round}. */
-    ROUND_LIMIT_NEAR
+    ROUND_LIMIT_NEAR,
+    /** War fever: {@code ships} new ships at the own system, {@code remaining} there now. */
+    WAR_FEVER,
+    /** Volunteers: {@code ships} new ships at the own system, {@code remaining} there now. */
+    VOLUNTEERS,
+    /** Mercenaries: {@code ships} new ships at the own system, {@code remaining} there now. */
+    MERCENARIES,
+    /** New ore deposits: the own system produces {@code remaining} ships per round from now on, {@code ships} more. */
+    ORE_DISCOVERY,
+    /** Settlers: the own system produces {@code remaining} ships per round from now on, {@code ships} more. */
+    SETTLERS,
+    /** A new shipyard: the own system produces {@code remaining} ships per round from now on, {@code ships} more. */
+    SHIPYARD,
+    /** The neutral system defected to the own empire with its garrison of {@code ships}. */
+    DEFECTORS,
+    /** The neutral system voted to join the own empire with its garrison of {@code ships}. */
+    REFERENDUM;
+
+    /** Kinds that bring the receiver ships, production or a system; one is drawn per event as its reason. */
+    public static final List<CosmicNews> REINFORCEMENT_REASONS = List.of(WAR_FEVER, VOLUNTEERS, MERCENARIES);
+    public static final List<CosmicNews> PROSPERITY_REASONS = List.of(ORE_DISCOVERY, SETTLERS, SHIPYARD);
+    public static final List<CosmicNews> DEFECTION_REASONS = List.of(DEFECTORS, REFERENDUM);
 }

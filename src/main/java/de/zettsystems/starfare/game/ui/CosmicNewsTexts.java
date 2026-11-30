@@ -31,7 +31,20 @@ final class CosmicNewsTexts {
             case PIRATE_RAID_REPELLED -> I18n.t(UiTexts.SECTOR_NEWS_RAID_REPELLED, news.systemName(), news.ships(),
                     news.remaining());
             case ROUND_LIMIT_NEAR -> I18n.t(UiTexts.SECTOR_NEWS_ROUND_LIMIT, news.round());
+            case WAR_FEVER -> gain(UiTexts.SECTOR_NEWS_WAR_FEVER, news);
+            case VOLUNTEERS -> gain(UiTexts.SECTOR_NEWS_VOLUNTEERS, news);
+            case MERCENARIES -> gain(UiTexts.SECTOR_NEWS_MERCENARIES, news);
+            case ORE_DISCOVERY -> gain(UiTexts.SECTOR_NEWS_ORE_DISCOVERY, news);
+            case SETTLERS -> gain(UiTexts.SECTOR_NEWS_SETTLERS, news);
+            case SHIPYARD -> gain(UiTexts.SECTOR_NEWS_SHIPYARD, news);
+            case DEFECTORS -> gain(UiTexts.SECTOR_NEWS_DEFECTORS, news);
+            case REFERENDUM -> gain(UiTexts.SECTOR_NEWS_REFERENDUM, news);
         };
+    }
+
+    /** System, gained ships or production and the new garrison or production, in this order. */
+    private static String gain(String key, TurnEvent.Cosmic news) {
+        return I18n.t(key, news.systemName(), news.ships(), news.remaining());
     }
 
     static String score(TurnEvent.FinalScore score) {

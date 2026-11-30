@@ -32,6 +32,7 @@ final class ShipLedger {
     private String game = "";
     private long start;
     private long cosmicLosses;
+    private long cosmicGains;
     private boolean open;
 
     final ReportService reports = new Reports();
@@ -50,11 +51,17 @@ final class ShipLedger {
         cosmicLosses += ships;
     }
 
+    void countCosmicGain(int ships) {
+        if (ships < 0) { violations.add(game + ": a cosmic event reported " + ships + " new ships"); }
+        cosmicGains += ships;
+    }
+
     /** Called right before {@code advanceTurn}, after every order of the round is planned. */
     void beginRound(String label, GameState state) {
         game = label + " round " + state.turn();
         events.clear();
         cosmicLosses = 0;
+        cosmicGains = 0;
         start = total(state);
         open = true;
     }
@@ -62,10 +69,11 @@ final class ShipLedger {
     /** Called right after {@code advanceTurn}: the round only produced, fought and suffered events. */
     void endRound(GameState state) {
         open = false;
-        expect(state, "after the round", start + produced() - battleLosses() - cosmicLosses);
+        expect(state, "after the round", start + produced() - battleLosses() - cosmicLosses + cosmicGains);
         checkShape(state);
         see("rounds", 1);
         see("ships destroyed by cosmic events", cosmicLosses);
+        see("ships created by cosmic events", cosmicGains);
         see("ships lost in battles", battleLosses());
         for (TurnEvent event : events) {
             switch (event) {

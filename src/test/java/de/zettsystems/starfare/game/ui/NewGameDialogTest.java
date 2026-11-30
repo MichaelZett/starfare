@@ -159,7 +159,8 @@ class NewGameDialogTest extends AbstractBrowserlessTest {
 
         assertThat(registry.readState(id, GameState::sectorOptions)).isEqualTo(new SectorOptions(EventFrequency.FREQUENT,
                 EnumSet.of(CosmicEvent.COSMIC_STORM, CosmicEvent.SPACETIME_QUAKE, CosmicEvent.DISAPPEARANCE,
-                        CosmicEvent.PIRATES), true, 40));
+                        CosmicEvent.PIRATES, CosmicEvent.REINFORCEMENTS, CosmicEvent.PROSPERITY, CosmicEvent.DEFECTION),
+                true, 40));
         assertThat(registry.readState(id, GameState::combatRandomnessPercent)).isEqualTo(20);
     }
 
@@ -223,6 +224,17 @@ class NewGameDialogTest extends AbstractBrowserlessTest {
         assertThat(size().getValue()).isEqualTo(GalaxySize.LARGE);
         assertThat(randomness().getValue()).isEqualTo(RandomnessLevel.HIGH);
         assertThat(events().getValue()).containsExactly(CosmicEvent.SUPERNOVA);
+    }
+
+    @Test
+    void eventsAddedSinceAKeptChoiceStartSwitchedOn() {
+        loginAsNewPlayer("Earlier Host");
+        settings.set("starfare", NewGameMemory.KEY, "rules=classic;randomness=HIGH;events=SUPERNOVA,PIRATES");
+
+        navigate(NewMatchView.class);
+
+        assertThat(events().getValue()).containsExactlyInAnyOrder(CosmicEvent.SUPERNOVA, CosmicEvent.PIRATES,
+                CosmicEvent.REINFORCEMENTS, CosmicEvent.PROSPERITY, CosmicEvent.DEFECTION);
     }
 
     @Test

@@ -13,16 +13,22 @@ import de.zettsystems.starfare.report.values.CosmicNews;
 import de.zettsystems.starfare.report.values.TurnEvent;
 
 import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Random;
 import java.util.function.IntConsumer;
+import java.util.function.Predicate;
 import java.util.function.Supplier;
 
 /**
  * Random events of SectorForces after Galactic Empire (1983). Runs after the arrivals of a round:
  * due suns explode first (refugees, pirates, panic jumps), landing pirates fight, then every switched-on
- * event gets its roll. Fleets already resolved this round are gone, so every fleet left is in hyperspace.
+ * event gets its roll. Fleets already resolved this round are gone, so every fleet left is in hyperspace. Losses go to
+ * the empires they hit, gains (reinforcements, prosperity, defection) only to the empire that receives them.
  */
 @org.springframework.stereotype.Component
 final class CosmicEvents {
@@ -30,6 +36,12 @@ final class CosmicEvents {
     private final Supplier<Random> random;
     /** Learns every ship an event destroys; only the ship accounting of the tests listens. */
     private final IntConsumer losses;
+    /** Learns every ship an event creates (reinforcements); only the ship accounting of the tests listens. */
+    private final IntConsumer gains;
+    /** Production a world can reach through prosperity: the highest maximum the dialog offers. */
+    static final int PROSPERITY_LIMIT = 20;
+    /** Rounds from the nearest own system within which a neutral system may defect. */
+    static final int DEFECTION_REACH = 4;
 
     @org.springframework.beans.factory.annotation.Autowired
     CosmicEvents(ReportService reports) {
@@ -37,13 +49,14 @@ final class CosmicEvents {
     }
 
     CosmicEvents(ReportService reports, Supplier<Random> random) {
-        this(reports, random, _ -> { });
+        this(reports, random, _ -> { }, _ -> { });
     }
 
-    CosmicEvents(ReportService reports, Supplier<Random> random, IntConsumer losses) {
+    CosmicEvents(ReportService reports, Supplier<Random> random, IntConsumer losses, IntConsumer gains) {
         this.reports = reports;
         this.random = random;
         this.losses = losses;
+        this.gains = gains;
     }
 
     void resolve(GameState state) {
@@ -65,6 +78,9 @@ final class CosmicEvents {
         if (strikes(rng, options, CosmicEvent.SUPERNOVA) && options.allowsSupernova(supernovae(state))) {
             destabilizeSun(state, rng);
         }
+        if (strikes(rng, options, CosmicEvent.REINFORCEMENTS)) { reinforcements(state, rng); }
+        if (strikes(rng, options, CosmicEvent.PROSPERITY)) { prosperity(state, rng); }
+        if (strikes(rng, options, CosmicEvent.DEFECTION)) { defection(state, rng); }
     }
 
     /** Suns that turned unstable in this game so far, exploded or still due. */
@@ -126,6 +142,102 @@ final class CosmicEvents {
             reports.appendEvent(state, owner, new TurnEvent.Cosmic(news, system.id(), system.name(), 0, lost,
                     system.garrison() - lost, 0, ""));
         }
+    }
+
+    /** Two or three rounds of production as new ships, at least three, for a world of a random empire. */
+    private void reinforcements(GameState state, Random rng) {
+        randomWorldOfRandomEmpire(state, rng, _ -> true).ifPresent(system -> {
+            int ships = Math.max(3, system.productionPerTurn() * (2 + rng.nextInt(2)));
+            CosmicNews reason = reason(rng, CosmicNews.REINFORCEMENT_REASONS);
+            state.updateSystem(system.id(), current -> current.reinforce(ships));
+            gains.accept(ships);
+            reports.appendEvent(state, requireOwner(system), new TurnEvent.Cosmic(reason, system.id(), system.name(), 0,
+                    ships, system.garrison() + ships, 0, ""));
+        });
+    }
+
+    /** One ship more per round for good, for a world of a random empire below the limit. */
+    private void prosperity(GameState state, Random rng) {
+        randomWorldOfRandomEmpire(state, rng, system -> system.productionPerTurn() < PROSPERITY_LIMIT).ifPresent(system -> {
+            CosmicNews reason = reason(rng, CosmicNews.PROSPERITY_REASONS);
+            state.updateSystem(system.id(), current -> current.prosper(1));
+            reports.appendEvent(state, requireOwner(system), new TurnEvent.Cosmic(reason, system.id(), system.name(), 0,
+                    1, system.productionPerTurn() + 1, 0, ""));
+        });
+    }
+
+    /**
+     * A neutral world joins an empire with its garrison. The empire is drawn with a weight of one over its number of
+     * worlds, so weak empires win more often; the world is its nearest neutral one within {@link #DEFECTION_REACH}
+     * rounds that no sun threatens, ties by system ID. Without such a world nothing happens.
+     */
+    private void defection(GameState state, Random rng) {
+        Map<Integer, List<StarSystem>> empires = empires(state, _ -> true);
+        if (empires.isEmpty()) { return; }
+        int owner = weakerMoreOften(empires, rng.nextDouble());
+        List<StarSystem> worlds = Objects.requireNonNull(empires.get(owner));
+        StarSystem joining = null;
+        int nearest = DEFECTION_REACH + 1;
+        for (StarSystem system : state.systems().stream().sorted(Comparator.comparingInt(StarSystem::id)).toList()) {
+            if (system.ownerId() != null || state.destroyed(system.id()) || state.cosmic().unstable(system.id())) {
+                continue;
+            }
+            int rounds = worlds.stream().mapToInt(world -> state.travelRounds(world.id(), system.id())).min()
+                    .orElse(Integer.MAX_VALUE);
+            if (rounds < nearest) {
+                nearest = rounds;
+                joining = system;
+            }
+        }
+        if (joining == null) { return; }
+        StarSystem system = joining;
+        CosmicNews reason = reason(rng, CosmicNews.DEFECTION_REASONS);
+        state.updateSystem(system.id(), current -> current.captureBy(owner, current.garrison()));
+        reports.appendEvent(state, owner, new TurnEvent.Cosmic(reason, system.id(), system.name(), 0,
+                system.garrison(), system.productionPerTurn(), 0, ""));
+    }
+
+    /** The empire a roll in [0, 1) picks when each one weighs one over its number of worlds. */
+    static int weakerMoreOften(Map<Integer, List<StarSystem>> empires, double roll) {
+        double total = empires.values().stream().mapToDouble(worlds -> 1.0 / worlds.size()).sum();
+        double left = roll * total;
+        int chosen = -1;
+        for (var empire : empires.entrySet()) {
+            chosen = empire.getKey();
+            left -= 1.0 / empire.getValue().size();
+            if (left < 0) { break; }
+        }
+        return chosen;
+    }
+
+    private static CosmicNews reason(Random rng, List<CosmicNews> reasons) {
+        return reasons.get(rng.nextInt(reasons.size()));
+    }
+
+    /** An empire drawn evenly among those with a fitting world, then one of its fitting worlds. */
+    private static Optional<StarSystem> randomWorldOfRandomEmpire(GameState state, Random rng, Predicate<StarSystem> fits) {
+        Map<Integer, List<StarSystem>> empires = empires(state, fits);
+        if (empires.isEmpty()) { return Optional.empty(); }
+        List<List<StarSystem>> candidates = List.copyOf(empires.values());
+        List<StarSystem> worlds = candidates.get(rng.nextInt(candidates.size()));
+        return Optional.of(worlds.get(rng.nextInt(worlds.size())));
+    }
+
+    /** Living worlds per empire in player order, each list by system ID; empires without a fitting world are left out. */
+    private static Map<Integer, List<StarSystem>> empires(GameState state, Predicate<StarSystem> fits) {
+        Map<Integer, List<StarSystem>> empires = new LinkedHashMap<>();
+        for (Player player : state.players()) {
+            List<StarSystem> worlds = state.systems().stream()
+                    .filter(system -> Objects.equals(system.ownerId(), player.id()) && !state.destroyed(system.id())
+                            && fits.test(system))
+                    .sorted(Comparator.comparingInt(StarSystem::id)).toList();
+            if (!worlds.isEmpty()) { empires.put(player.id(), worlds); }
+        }
+        return empires;
+    }
+
+    private static int requireOwner(StarSystem system) {
+        return Objects.requireNonNull(system.ownerId(), "the world of an empire has an owner");
     }
 
     private void destabilizeSun(GameState state, Random rng) {

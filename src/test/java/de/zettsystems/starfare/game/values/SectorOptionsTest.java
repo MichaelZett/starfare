@@ -39,8 +39,8 @@ class SectorOptionsTest {
         var events = EnumSet.of(CosmicEvent.COSMIC_STORM, CosmicEvent.SUPERNOVA);
         var rare = new SectorOptions(EventFrequency.RARE, events, false, 0);
         var normal = new SectorOptions(EventFrequency.NORMAL, events, false, 0);
-        assertThat(normal.chance(CosmicEvent.COSMIC_STORM)).isCloseTo(0.054, within(1e-9));
-        assertThat(rare.chance(CosmicEvent.COSMIC_STORM)).isCloseTo(0.027, within(1e-9));
+        assertThat(normal.chance(CosmicEvent.COSMIC_STORM)).isCloseTo(0.042, within(1e-9));
+        assertThat(rare.chance(CosmicEvent.COSMIC_STORM)).isCloseTo(0.021, within(1e-9));
         assertThat(normal.chance(CosmicEvent.SPACEPORT_QUAKE)).as("switched off").isZero();
         assertThat(normal.activeEvents()).containsExactly(CosmicEvent.COSMIC_STORM, CosmicEvent.SUPERNOVA);
         assertThat(normal.isDefault()).isFalse();

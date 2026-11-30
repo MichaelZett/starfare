@@ -468,6 +468,19 @@ Ticker-Karten:
   Heimatwelten explodieren nie. Bei Zufall „Wenig“ gibt es höchstens eine Supernova je Partie.
 - **Piraten** (nur zusammen mit der Supernova): Die Garnison einer neutralen Sonne flieht
   als Piratenflotte ohne Sitz. Gewinnt sie den Kampf am Ziel, wird das System neutral.
+- **Verstärkung:** Ein System eines zufälligen Reichs bekommt auf einen Schlag zwei bis drei
+  Runden seiner Produktion als neue Schiffe, mindestens drei. Der Anlass wechselt
+  (Kriegsbegeisterung, Freiwillige, Söldner), die Wirkung ist dieselbe.
+- **Aufschwung:** Ein System eines zufälligen Reichs produziert ab sofort dauerhaft ein Schiff
+  mehr je Runde (neue Erzvorkommen, Einwanderer oder eine neue Werft), höchstens 20.
+- **Überläufer** (selten): Ein neutrales System schließt sich mit Garnison und Produktion einem
+  Reich an (Überläufer oder Volksabstimmung). Es ist das neutrale System, das dem Reich am
+  nächsten liegt, höchstens vier Runden entfernt. Reiche mit wenigen Systemen werden häufiger
+  gezogen: Wer halb so viele Systeme hat, hat die doppelte Chance.
+
+Verstärkung, Aufschwung und Überläufer erfährt nur das Reich, das sie bekommt; der
+Rundendurchgang zeigt sie am System („+8“, „+1 Prod.“, „beigetreten“). Gewinne und Verluste
+teilen sich die Häufigkeit oben: Es gibt dadurch nicht mehr Ereignisse, nur mehr verschiedene.
 
 **Spielende nach Runden** (10 bis 500): Erreicht bis dahin niemand die Siegschwelle, endet
 die Partie nach der letzten Runde. Es gewinnt die höchste Wertung: 400 Punkte je System,

@@ -42,8 +42,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 /**
  * Plays whole seeded games through the real round pipeline, people giving random commands of every kind and computers
  * of every profile planning as usual, and balances the ships of every round: what exists after a round is what
- * existed before, plus production, minus the losses of both sides in every battle and minus what cosmic events
- * destroyed. Every step in between keeps the total, and while a round is planned no ship is booked twice and the map
+ * existed before, plus production, minus the losses of both sides in every battle, minus what cosmic events
+ * destroyed and plus what they created. Every step in between keeps the total, and while a round is planned no ship is booked twice and the map
  * shows every ship once.
  *
  * <p>Large maps run one seed per seating only: an extended game on 60 systems takes 6 to 36 seconds, three seeds of
@@ -106,7 +106,7 @@ class ShipConservationTest {
             RoundPipeline pipeline = new RoundPipeline(new DefaultCombatService(ledger.reports, combat::nextDouble), ledger.reports,
                     ledger.fleets, ledger.navigation, ledger.diplomacy,
                     new DefaultCoalitionCombatService(ledger.reports, ledger.navigation, _ -> combat.nextDouble()),
-                    () -> order).countingCosmicLosses(ledger::countCosmicLoss);
+                    () -> order).countingCosmicShips(ledger::countCosmicLoss, ledger::countCosmicGain);
             engine = rules.isExtended()
                     ? new ExtendedTurnEngine(pipeline, economy, new DefaultExtendedPlanning(economy, views),
                     ledger.fleets, ledger.reports)

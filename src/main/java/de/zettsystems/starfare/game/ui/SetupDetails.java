@@ -23,6 +23,13 @@ import java.util.stream.Collectors;
  */
 final class SetupDetails extends Details {
     static final int DEFAULT_ROUND_LIMIT = 60;
+    /** Key of the events switched off in the kept choice. */
+    static final String EVENTS_OFF = "eventsOff";
+    /** Key of the events switched on in choices kept before the events of K10 existed. */
+    static final String LEGACY_EVENTS_ON = "events";
+    private static final String NONE = "none";
+    private static final Set<CosmicEvent> ADDED_IN_K10 =
+            EnumSet.of(CosmicEvent.REINFORCEMENTS, CosmicEvent.PROSPERITY, CosmicEvent.DEFECTION);
 
     private final CheckboxGroup<CosmicEvent> events = new CheckboxGroup<>(I18n.t(UiTexts.SECTOR_EVENTS_CHOICE));
     private final Checkbox roundLimitEnabled = new Checkbox(I18n.t(UiTexts.SECTOR_ROUND_LIMIT));
@@ -64,22 +71,36 @@ final class SetupDetails extends Details {
         return events.getValue().isEmpty() ? EnumSet.noneOf(CosmicEvent.class) : EnumSet.copyOf(events.getValue());
     }
 
-    /** The events as names joined by commas ({@code none} for no event) and the last round, 0 without a limit. */
+    /**
+     * The events switched off, as names joined by commas ({@code none} when every event is on), and the last round, 0
+     * without a limit. Keeping what is off lets events added later start switched on.
+     */
     Map<String, String> choices() {
         Map<String, String> choices = new LinkedHashMap<>();
-        Set<CosmicEvent> chosen = chosenEvents();
-        choices.put("events", chosen.isEmpty() ? "none"
-                : chosen.stream().map(CosmicEvent::name).collect(Collectors.joining(",")));
+        Set<CosmicEvent> off = EnumSet.allOf(CosmicEvent.class);
+        off.removeAll(chosenEvents());
+        choices.put(EVENTS_OFF, off.isEmpty() ? NONE
+                : off.stream().map(CosmicEvent::name).collect(Collectors.joining(",")));
         choices.put("roundLimit", String.valueOf(chosenRoundLimit()));
         return choices;
     }
 
-    /** Kept events and round limit; unknown event names are dropped, a limit out of range keeps the default. */
+    /**
+     * Kept events and round limit; unknown event names are dropped, a limit out of range keeps the default. A choice
+     * kept before 0.5.0 lists the events that were on; the events added since (K10) start switched on there too.
+     */
     void recall(Map<String, String> choices) {
-        Optional.ofNullable(choices.get("events")).ifPresent(names -> events.setValue(names.equals("none")
-                ? EnumSet.noneOf(CosmicEvent.class)
-                : Arrays.stream(names.split(",", -1)).map(name -> NewGamePanel.constant(CosmicEvent.class, name))
-                        .flatMap(Optional::stream).collect(Collectors.toCollection(() -> EnumSet.noneOf(CosmicEvent.class)))));
+        String off = choices.get(EVENTS_OFF);
+        String on = choices.get(LEGACY_EVENTS_ON);
+        if (off != null) {
+            EnumSet<CosmicEvent> chosen = EnumSet.allOf(CosmicEvent.class);
+            chosen.removeAll(named(off));
+            events.setValue(chosen);
+        } else if (on != null) {
+            EnumSet<CosmicEvent> chosen = named(on);
+            chosen.addAll(ADDED_IN_K10);
+            events.setValue(chosen);
+        }
         NewGamePanel.number(choices, "roundLimit").ifPresent(last -> {
             boolean limited = last >= SectorOptions.MIN_ROUND_LIMIT && last <= SectorOptions.MAX_ROUND_LIMIT;
             roundLimitEnabled.setValue(limited);
@@ -87,6 +108,12 @@ final class SetupDetails extends Details {
                 roundLimit.setValue(last);
             }
         });
+    }
+
+    private static EnumSet<CosmicEvent> named(String names) {
+        return names.equals(NONE) ? EnumSet.noneOf(CosmicEvent.class)
+                : Arrays.stream(names.split(",", -1)).map(name -> NewGamePanel.constant(CosmicEvent.class, name))
+                        .flatMap(Optional::stream).collect(Collectors.toCollection(() -> EnumSet.noneOf(CosmicEvent.class)));
     }
 
     /** The last round of the game, 0 without a limit. */
@@ -106,6 +133,9 @@ final class SetupDetails extends Details {
             case SPACEPORT_QUAKE -> UiTexts.SECTOR_EVENT_SPACEPORT_QUAKE;
             case SUPERNOVA -> UiTexts.SECTOR_EVENT_SUPERNOVA;
             case PIRATES -> UiTexts.SECTOR_EVENT_PIRATES;
+            case REINFORCEMENTS -> UiTexts.SECTOR_EVENT_REINFORCEMENTS;
+            case PROSPERITY -> UiTexts.SECTOR_EVENT_PROSPERITY;
+            case DEFECTION -> UiTexts.SECTOR_EVENT_DEFECTION;
         });
     }
 }

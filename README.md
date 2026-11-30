@@ -595,10 +595,15 @@ keep rules 1.0.0.
 
 - **Random events**, each can be switched off on its own under **Details**: cosmic
   storms (every fleet in hyperspace one round later), space-time quake (half the remaining
-  travel time), mysterious disappearance of ships, spaceport quake and supernova. Storms and
+  travel time), mysterious disappearance of ships, spaceport quake, supernova, and three gains:
+  reinforcements (two or three rounds of a world's production at once, at least three ships;
+  war fever, volunteers or mercenaries), prosperity (one ship more per round for good, up to 20;
+  ore deposits, settlers or a new shipyard) and the rare defection (the nearest neutral system
+  within four rounds joins an empire with its garrison; an empire with half as many systems is
+  twice as likely to get it). Gains are reported only to the empire that gets them. Storms and
   quakes in hyperspace are reported only to empires with fleets in flight; the round start
   walkthrough shows each event's effect on the map ("−3" at a fleet or system, "+1" or the
-  new arrival round at every own fleet in flight).
+  new arrival round at every own fleet in flight, "+8", "+1 prod." or "joined" at a system).
 - **Supernova:** the report warns everyone ("unstable sun") and the map marks the system for
   one round. Then it is destroyed for good, no longer counts towards the victory threshold and
   can no longer be targeted. Its garrison flees to a random system; fleets bound for it jump on.
