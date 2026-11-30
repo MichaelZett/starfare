@@ -6,6 +6,7 @@ import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 
 import java.time.Instant;
+import java.util.List;
 import java.util.Set;
 
 interface BattleAcknowledgementRepository
@@ -14,6 +15,11 @@ interface BattleAcknowledgementRepository
     @Query("select ack.id.eventIndex from BattleAcknowledgementEntity ack "
             + "where ack.id.playerId = :playerId and ack.id.gameId = :gameId and ack.id.turn = :turn")
     Set<Integer> findEventIndices(String playerId, String gameId, int turn);
+
+    /** Every confirmation of the player in the game; only the latest round and the start card are ever kept. */
+    @Query("select ack.id from BattleAcknowledgementEntity ack "
+            + "where ack.id.playerId = :playerId and ack.id.gameId = :gameId")
+    List<BattleAcknowledgementEntity.Key> findKeys(String playerId, String gameId);
 
     /** Idempotent, auch wenn zwei Tabs dieselbe Schlacht gleichzeitig bestätigen. */
     @Modifying

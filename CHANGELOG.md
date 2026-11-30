@@ -17,6 +17,10 @@ verwendet diesen Abschnitt als Release-Notes und bricht ohne ihn ab.
   System schließt sich einem Reich an, schwache Reiche häufiger). Die Häufigkeit insgesamt bleibt, die alten
   Ereignisse sind dafür etwas seltener. Jedes neue Ereignis lässt sich unter „Details“ abwählen; es erfährt nur, wer
   es bekommt. Laufende Partien behalten ihre Auswahl und bekommen die neuen Ereignisse nicht.
+- **Weniger Datenbankabfragen:** Jede Änderung an einer Partie (Befehl, Abgabe, Computerrunde) speichert den
+  Spielstand jetzt mit einer einzigen Abfrage. Bisher las sie den großen Spielstand vorher zweimal, bei drei
+  Änderungen in einer Anfrage also sechsmal. Die Karte liest die bestätigten Ereignisse aller Runden mit einer
+  Abfrage und höchstens einmal je Anfrage, bisher bis zu viermal (Messung der Plattform vom 30.11.2026).
 - **Computer Normal (Klassisch) ruhiger:** Er greift ein anderes Reich nur noch an dessen Front an, nicht mehr im
   Hinterland: Ein System, das mehr als eine Runde weiter weg liegt als das nächste System dieses Reichs, ist kein
   Ziel. Dazu hält er mehr Schiffe zu Hause (3,5 statt 3 Runden Produktion gegen einen Gegner) und greift dadurch

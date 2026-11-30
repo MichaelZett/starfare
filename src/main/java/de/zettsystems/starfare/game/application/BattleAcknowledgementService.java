@@ -2,6 +2,7 @@ package de.zettsystems.starfare.game.application;
 
 import de.zettsystems.starfare.game.values.GameId;
 
+import java.util.Map;
 import java.util.Set;
 
 /**
@@ -12,6 +13,9 @@ public interface BattleAcknowledgementService {
 
     /** Indizes der bestätigten Events im Bericht der Runde {@code turn}. */
     Set<Integer> acknowledgedEventIndices(String playerId, GameId gameId, int turn);
+
+    /** Indizes der bestätigten Events je Runde, für alle Runden der Partie in einer Abfrage. */
+    Map<Integer, Set<Integer>> acknowledgedEventIndices(String playerId, GameId gameId);
 
     /** Bestätigt ein Event; Bestätigungen früherer Runden derselben Partie entfallen. */
     void acknowledge(String playerId, GameId gameId, int turn, int eventIndex);

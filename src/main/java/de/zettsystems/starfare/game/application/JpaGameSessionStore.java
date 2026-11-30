@@ -115,12 +115,10 @@ public class JpaGameSessionStore implements GameSessionStore {
         }
         try {
             String json = objectMapper.writeValueAsString(snapshot);
-            GameSessionEntity entity = repository.findById(session.id().value())
-                    .orElse(new GameSessionEntity(session.id().value(), session.name(),
-                            session.hostPlayerId(), session.createdAt(), json));
-            entity.replaceSnapshot(json);
-            entity.transferHostTo(session.hostPlayerId());
-            repository.save(entity);
+            if (repository.replaceSnapshot(session.id().value(), json, session.hostPlayerId()) == 0) {
+                repository.save(new GameSessionEntity(session.id().value(), session.name(),
+                        session.hostPlayerId(), session.createdAt(), json));
+            }
             archives.save(session, snapshot);
         } catch (JacksonException e) {
             throw new IllegalStateException("Failed to persist game session " + session.id(), e);

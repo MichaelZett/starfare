@@ -2,7 +2,9 @@ package de.zettsystems.starfare.game.ui;
 
 import de.zettsystems.starfare.auth.ui.UserContext;
 import de.zettsystems.starfare.game.application.BattleAcknowledgementService;
+import com.vaadin.flow.server.VaadinRequest;
 import de.zettsystems.starfare.game.values.GameId;
+import org.jspecify.annotations.Nullable;
 import de.zettsystems.starfare.report.values.TurnReport;
 
 import java.util.HashMap;
@@ -16,9 +18,10 @@ import java.util.Set;
  * confirmed. Stored per account through {@link BattleAcknowledgementService}, so a reload, a new session or another
  * device neither skips nor repeats them.
  *
- * <p>Eine Instanz gehört zu einer View. Sie lädt den Stand je Partie und Runde einmal und
- * hält ihn bis {@link #reload()}; die Views rufen das zu Beginn jedes Neuaufbaus, damit
- * die vielen Abfragen je Event nicht jedes Mal die Datenbank treffen.
+ * <p>Eine Instanz gehört zu einer View. Sie lädt den Stand einer Partie für alle Runden mit einer Abfrage und
+ * hält ihn bis {@link #reload()}; die Views rufen das zu Beginn jedes Neuaufbaus. Innerhalb derselben Anfrage
+ * bleibt der Stand: Mehrere Neuaufbauten einer Anfrage (Aktion und Rundfunk) lasen ihn sonst mehrfach
+ * (Plattformmessung 30.11.2026), und eigene Bestätigungen trägt {@link #acknowledge} ohnehin sofort ein.
  */
 final class BattleAcknowledgements {
 
@@ -26,7 +29,10 @@ final class BattleAcknowledgements {
     static final int START_EVENT = 0;
 
     private final BattleAcknowledgementService service;
-    private final Map<String, Set<Integer>> acknowledgedByRound = new HashMap<>();
+    /** Confirmed event indices per round, per game. */
+    private final Map<GameId, Map<Integer, Set<Integer>>> acknowledgedByGame = new HashMap<>();
+    /** The request of the last {@link #reload()}; a second reload in the same request keeps the state. */
+    private @Nullable Object reloadedIn;
 
     BattleAcknowledgements(BattleAcknowledgementService service) {
         this.service = service;
@@ -34,7 +40,12 @@ final class BattleAcknowledgements {
 
     /** Verwirft den geladenen Stand; der nächste Zugriff liest ihn neu. */
     void reload() {
-        acknowledgedByRound.clear();
+        Object request = VaadinRequest.getCurrent();
+        if (request != null && request == reloadedIn) {
+            return;
+        }
+        reloadedIn = request;
+        acknowledgedByGame.clear();
     }
 
     Set<Integer> pending(GameId gameId, TurnReport report) {
@@ -61,7 +72,7 @@ final class BattleAcknowledgements {
                 .ifPresent(playerId -> service.acknowledge(playerId, gameId, report.turn(), eventIndex));
         Set<Integer> updated = new HashSet<>(acknowledged);
         updated.add(eventIndex);
-        acknowledgedByRound.put(key(gameId, report.turn()), Set.copyOf(updated));
+        remember(gameId, report.turn(), Set.copyOf(updated));
     }
 
     /** Systeme mit mindestens einer noch nicht bestätigten Schlacht. */
@@ -95,16 +106,24 @@ final class BattleAcknowledgements {
             return;
         }
         UserContext.currentPlayerId().ifPresent(playerId -> service.acknowledge(playerId, gameId, START_TURN, START_EVENT));
-        acknowledgedByRound.put(key(gameId, START_TURN), Set.of(START_EVENT));
+        remember(gameId, START_TURN, Set.of(START_EVENT));
     }
 
     private Set<Integer> acknowledged(GameId gameId, int turn) {
-        return acknowledgedByRound.computeIfAbsent(key(gameId, turn), _ -> UserContext.currentPlayerId()
-                .map(playerId -> service.acknowledgedEventIndices(playerId, gameId, turn))
-                .orElse(Set.of()));
+        return rounds(gameId).getOrDefault(turn, Set.of());
     }
 
-    private static String key(GameId gameId, int turn) {
-        return gameId.value() + ":" + turn;
+    /** All rounds of the game, read once until the next {@link #reload()}. */
+    private Map<Integer, Set<Integer>> rounds(GameId gameId) {
+        return acknowledgedByGame.computeIfAbsent(gameId, _ -> new HashMap<>(UserContext.currentPlayerId()
+                .map(playerId -> service.acknowledgedEventIndices(playerId, gameId))
+                .orElse(Map.of())));
+    }
+
+    /** Confirming an event of a round drops the confirmations of earlier rounds, as the service does. */
+    private void remember(GameId gameId, int turn, Set<Integer> acknowledged) {
+        Map<Integer, Set<Integer>> rounds = rounds(gameId);
+        rounds.keySet().removeIf(earlier -> earlier < turn);
+        rounds.put(turn, acknowledged);
     }
 }
