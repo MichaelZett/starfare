@@ -238,6 +238,15 @@ Eingabefeld oder Schnellknopf ein. **Alle** nutzt die verfügbaren Schiffe nach
 Abzug bereits vorgemerkter Sendungen. **Alle außer Produktion**
 behält den Nettozufluss einer Runde zurück: Produktion + eingehende − ausgehende Verlegungen, mindestens null. Eingehende Schiffe bleiben bis zu ihrer tatsächlichen Ankunft unterwegs.
 
+Verlegungen starten nach den Flotten und nehmen zuerst die Produktion des Systems, den Rest aus
+der Garnison. Diesen Rest hält der Dialog zurück: „Verfügbar: 1 · 2 reserviert für
+Verlegungen“. Willst du die Schiffe trotzdem schicken, gibt **Verlegungen diese Runde kürzen**
+sie frei; die Verlegungen liefern dann in dieser Runde entsprechend weniger und laufen danach
+wie geplant weiter.
+
+Lehnt das Spiel einen Auftrag ab, nennt die Meldung den Grund, etwa eine schon abgegebene
+Runde, kein Weg zum Ziel, zu wenige freie Schiffe oder für Verlegungen reservierte Schiffe.
+
 **Abbrechen**, Escape und ein Klick außerhalb des Dialogs erhalten die bisherige
 Auswahl und Zielwahl. Nach dem Bestätigen erscheint eine kurze Meldung; die
 Quellsicht bleibt geöffnet, sodass du gleich einen weiteren Auftrag beginnen kannst.

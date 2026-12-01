@@ -3,6 +3,8 @@ package de.zettsystems.starfare.game.application;
 import de.zettsystems.starfare.AbstractIntegrationTest;
 import de.zettsystems.starfare.diplomacy.values.DiplomacyOrder;
 import de.zettsystems.starfare.economy.values.ProductionAllocation;
+import de.zettsystems.starfare.fleet.values.SendRequest;
+import de.zettsystems.starfare.fleet.values.SendResult;
 import de.zettsystems.starfare.game.domain.GameState;
 import de.zettsystems.starfare.game.domain.GameStateSnapshot;
 import de.zettsystems.starfare.game.values.GameId;
@@ -43,6 +45,41 @@ class GameServiceRejectedInputTest extends AbstractIntegrationTest {
             assertThat(games.sendFleet(id, 1, 1, 1, 2, 1, 1)).isFalse();
         }
         assertThat(registry.readState(lobby, GameState::started)).isFalse();
+    }
+
+    @Test
+    void refusedSendsNameTheirReasonAndChangeNothing() {
+        GameId id = runningSoloGame();
+        int seat = seat(id, HOST);
+        int own = ownSystem(id, seat);
+        int foreign = foreignSystem(id, seat);
+        int turn = registry.readState(id, GameState::turn);
+        GameStateSnapshot before = snapshot(id);
+
+        assertThat(games.send(GameId.newId(), seat, request(turn, own, foreign, 1))).isEqualTo(SendResult.LOCKED);
+        assertThat(games.send(id, seat, request(turn + 1, own, foreign, 1))).isEqualTo(SendResult.ROUND_CHANGED);
+        assertThat(games.send(id, seat, request(turn, foreign, own, 1))).isEqualTo(SendResult.INVALID_TARGET);
+        assertThat(games.send(id, seat, request(turn, own, foreign, 9_999))).isEqualTo(SendResult.TOO_MANY_SHIPS);
+        assertThat(snapshot(id)).isEqualTo(before);
+    }
+
+    @Test
+    void aSubmittedRoundLocksFurtherSends() {
+        GameId id = games.newGame(TWO_HUMANS, HOST, "Locked");
+        assertThat(games.joinGame(id, HOST)).isPresent();
+        assertThat(games.inviteUser(id, GUEST)).isPresent();
+        assertThat(games.joinGame(id, GUEST)).isPresent();
+        assertThat(games.startGame(id, HOST)).isTrue();
+        int seat = seat(id, HOST);
+        int turn = registry.readState(id, GameState::turn);
+        assertThat(games.submitTurn(id, seat, turn)).isTrue();
+
+        assertThat(games.send(id, seat, request(turn, ownSystem(id, seat), foreignSystem(id, seat), 1)))
+                .isEqualTo(SendResult.LOCKED);
+    }
+
+    private static SendRequest request(int turn, int from, int to, int ships) {
+        return new SendRequest(turn, from, to, ships, null, false);
     }
 
     @Test

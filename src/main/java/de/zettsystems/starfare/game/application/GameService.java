@@ -167,6 +167,13 @@ public interface GameService {
     boolean sendFleet(GameId gameId, int playerId, int expectedTurn, int fromId, int toId, int ships, int beneficiary);
     List<Player> conquestCandidates(GameId gameId, int playerId);
 
+    /** Queues a fleet from the send dialog and names the reason when it is refused. */
+    de.zettsystems.starfare.fleet.values.SendResult send(GameId id, int playerId,
+                                                        de.zettsystems.starfare.fleet.values.SendRequest request);
+
+    /** Ships of a system's free garrison that its own relocations need next round; the send dialog holds them back. */
+    int relocationReserve(GameId id, int playerId, int systemId);
+
     boolean addStandingOrder(GameId gameId, int playerId, int fromId, int toId, int ships);
 
     /** Groesse, die eine Verlegung von {@code fromId} nach {@code toId} hoechstens haben darf. */

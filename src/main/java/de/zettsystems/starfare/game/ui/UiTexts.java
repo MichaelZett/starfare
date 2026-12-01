@@ -252,7 +252,13 @@ public final class UiTexts {
     public static final String MAP_SEND_QUICK_HALF = "map.send.quick.half";
     public static final String MAP_SEND_QUICK_EXCEPT_PRODUCTION = "map.send.quick.exceptProduction";
     public static final String MAP_STANDING_ORDER_CHECKBOX = "map.standingOrder.checkbox";
-    public static final String MAP_INVALID_COMMAND = "map.invalidCommand";
+    public static final String MAP_SEND_REJECTED_LOCKED = "map.send.rejected.locked";
+    public static final String MAP_SEND_REJECTED_TARGET = "map.send.rejected.target";
+    public static final String MAP_SEND_REJECTED_TOO_MANY = "map.send.rejected.tooMany";
+    public static final String MAP_SEND_REJECTED_RESERVED = "map.send.rejected.reserved";
+    public static final String MAP_SEND_REJECTED_BENEFICIARY = "map.send.rejected.beneficiary";
+    public static final String MAP_SEND_RELEASE_RELOCATIONS = "map.send.releaseRelocations";
+    public static final String MAP_AVAILABLE_RESERVED = "map.available.reserved";
     public static final String MAP_DIALOG_CANCEL = "map.dialog.cancel";
     public static final String MAP_ADD_STANDING_ORDER_FAILED = "map.addStandingOrder.failed";
     public static final String MAP_SEND_FLEET_PREVIEW = "map.send.fleetPreview";

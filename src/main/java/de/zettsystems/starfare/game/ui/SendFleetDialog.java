@@ -14,6 +14,8 @@ import com.vaadin.flow.component.notification.Notification;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.component.textfield.IntegerField;
+import de.zettsystems.starfare.fleet.values.SendRequest;
+import de.zettsystems.starfare.fleet.values.SendResult;
 import de.zettsystems.starfare.game.application.GameService;
 import de.zettsystems.starfare.game.values.GameId;
 import de.zettsystems.starfare.game.values.ProductionFlow;
@@ -51,7 +53,7 @@ final class SendFleetDialog {
 
     private record DialogControls(Input slider, IntegerField shipsInput, Span consequence, Div capacityFill,
                                   Button halfBtn, Button allBtn, Button exceptProductionBtn,
-                                  Checkbox standingCheckbox, Button sendBtn) {
+                                  Checkbox standingCheckbox, Checkbox releaseCheckbox, Button sendBtn) {
     }
 
     private record ConsequenceControls(Span consequence, Div capacityFill, SendContext context,
@@ -71,14 +73,20 @@ final class SendFleetDialog {
         }
     }
 
-    private record DialogParams(int maxShips, boolean canSend, int sliderMax, int initial, int openedTurn) {
-        static DialogParams from(VisibleSystem source, @Nullable Integer initialShips, int openedTurn) {
-            Integer available = source.availableShips();
-            int maxShips = Math.max(0, available != null ? available : 0);
+    /**
+     * {@code available} is the free garrison, {@code reserve} the part of it the system's own relocations need;
+     * only the rest is sendable unless the player releases the reserve for this round.
+     */
+    private record DialogParams(int available, int reserve, boolean canSend, int sliderMax, int initial, int openedTurn) {
+        static DialogParams from(VisibleSystem source, int reserve, @Nullable Integer initialShips, int openedTurn) {
+            Integer free = source.availableShips();
+            int available = Math.max(0, free != null ? free : 0);
             int initial = initialShips == null ? 1 : Math.max(1, initialShips);
-            int sliderMax = Math.max(1, Math.max(maxShips, initial));
-            return new DialogParams(maxShips, maxShips >= 1, sliderMax, initial, openedTurn);
+            int sliderMax = Math.max(1, Math.max(available, initial));
+            return new DialogParams(available, Math.clamp(reserve, 0, available), available >= 1, sliderMax, initial, openedTurn);
         }
+
+        int maxShips(boolean released) { return released ? available : available - reserve; }
     }
 
     private record HeaderLabels(com.vaadin.flow.component.Component route, Span duration, Span available, Span production, com.vaadin.flow.component.details.Details details) {
@@ -100,7 +108,8 @@ final class SendFleetDialog {
     }
 
     private static void open(SendContext ctx, boolean relocation, @Nullable Integer initialShips) {
-        DialogParams params = DialogParams.from(ctx.from(), initialShips, ctx.openedTurn());
+        DialogParams params = DialogParams.from(ctx.from(),
+                ctx.game().relocationReserve(ctx.gameId(), ctx.pid(), ctx.from().id()), initialShips, ctx.openedTurn());
         Dialog dialog = buildDialog();
         dialog.addOpenedChangeListener(event -> {
             if (!event.isOpened()) { ctx.outcome().closed(); }
@@ -131,12 +140,14 @@ final class SendFleetDialog {
         ConquestSelection conquest = new ConquestSelection(ctx.game(), ctx.gameId(), ctx.pid());
         conquest.setVisible(conquest.availableFor(ctx.to().ownerId()) && !standingCheckbox.getValue());
         standingCheckbox.addValueChangeListener(event -> conquest.setVisible(conquest.availableFor(ctx.to().ownerId()) && !event.getValue()));
-        Button sendBtn = buildSendButton(ctx, shipsInput, standingCheckbox, dialog, conquest);
+        Checkbox releaseCheckbox = new Checkbox(I18n.t(UiTexts.MAP_SEND_RELEASE_RELOCATIONS, params.reserve()));
+        releaseCheckbox.addClassName("send-fleet-release");
+        Button sendBtn = buildSendButton(ctx, shipsInput, standingCheckbox, releaseCheckbox, dialog, conquest);
         Button cancelBtn = new Button(I18n.t(UiTexts.MAP_DIALOG_CANCEL), _ -> dialog.close());
 
         DialogControls controls = new DialogControls(slider, shipsInput, consequence, capacityFill,
                 halfBtn, allBtn, exceptProductionBtn,
-                standingCheckbox, sendBtn);
+                standingCheckbox, releaseCheckbox, sendBtn);
         standingCheckbox.setValue(relocation || !params.canSend());
         wireStandingToggle(controls, params, amountState);
         applyAmountMode(controls, params, amountState);
@@ -177,7 +188,9 @@ final class SendFleetDialog {
                         params.openedTurn() + travelTurns, travelTurns, Math.max(0, path.systems().size() - 2)));
         durationLabel.addClassName("send-fleet-duration");
 
-        var availableLabel = new Span(I18n.t(UiTexts.MAP_AVAILABLE, params.maxShips()));
+        var availableLabel = new Span(params.reserve() > 0
+                ? I18n.t(UiTexts.MAP_AVAILABLE_RESERVED, params.maxShips(false), params.reserve())
+                : I18n.t(UiTexts.MAP_AVAILABLE, params.maxShips(false)));
         availableLabel.addClassName("send-fleet-available");
         ProductionFlow flow = ProductionFlow.at(ctx.from().id(),
                 view.standingOrders());
@@ -301,10 +314,10 @@ final class SendFleetDialog {
         return cur == null ? fallback : cur;
     }
 
-    private static Button buildSendButton(SendContext ctx, IntegerField shipsInput,
-                                          Checkbox standingCheckbox, Dialog dialog, ConquestSelection conquest) {
+    private static Button buildSendButton(SendContext ctx, IntegerField shipsInput, Checkbox standingCheckbox,
+                                          Checkbox releaseCheckbox, Dialog dialog, ConquestSelection conquest) {
         Button sendBtn = new Button(I18n.t(UiTexts.MAP_SEND_FLEET), _ ->
-                onSendClicked(ctx, shipsInput, standingCheckbox, dialog, conquest));
+                onSendClicked(ctx, shipsInput, standingCheckbox, releaseCheckbox, dialog, conquest));
         sendBtn.addThemeVariants(ButtonVariant.PRIMARY);
         return sendBtn;
     }
@@ -319,28 +332,44 @@ final class SendFleetDialog {
     }
 
     /** An empty or zero ship count is ignored silently; the field already shows why. */
-    private static boolean sendOnce(SendContext ctx, IntegerField shipsInput, ConquestSelection conquest) {
+    private static boolean sendOnce(SendContext ctx, IntegerField shipsInput, boolean release, ConquestSelection conquest) {
         Integer ships = shipsInput.getValue();
         if (ships == null || ships < 1) {
             return false;
         }
-        boolean accepted = ctx.from().industry() == null
-                ? ctx.game().sendFleet(ctx.gameId(), ctx.pid(), ctx.from().id(), ctx.to().id(), ships)
-                : ctx.game().sendFleet(ctx.gameId(), ctx.pid(), ctx.openedTurn(), ctx.from().id(), ctx.to().id(), ships, conquest.beneficiary());
-        if (!accepted) {
-            Notification.show(I18n.t(UiTexts.MAP_INVALID_COMMAND));
+        // Classic has no conquest partners: its orders carry no claim, as before.
+        Integer beneficiary = ctx.from().industry() == null ? null : conquest.beneficiary();
+        SendResult result = ctx.game().send(ctx.gameId(), ctx.pid(),
+                new SendRequest(ctx.openedTurn(), ctx.from().id(), ctx.to().id(), ships, beneficiary, release));
+        if (!result.accepted()) {
+            Notification.show(rejection(result));
         }
-        return accepted;
+        return result.accepted();
     }
 
-    private static void onSendClicked(SendContext ctx, IntegerField shipsInput,
-                                      Checkbox standingCheckbox, Dialog dialog, ConquestSelection conquest) {
+    /** Names why an order was refused, instead of a bare "invalid command". */
+    static String rejection(SendResult result) {
+        return I18n.t(switch (result) {
+            case ROUND_CHANGED -> UiTexts.MAP_SEND_ROUND_CHANGED;
+            case LOCKED -> UiTexts.MAP_SEND_REJECTED_LOCKED;
+            case INVALID_TARGET -> UiTexts.MAP_SEND_REJECTED_TARGET;
+            case NO_ROUTE -> UiTexts.NAV_UNREACHABLE;
+            case TOO_MANY_SHIPS -> UiTexts.MAP_SEND_REJECTED_TOO_MANY;
+            case RESERVED_FOR_RELOCATIONS -> UiTexts.MAP_SEND_REJECTED_RESERVED;
+            case BENEFICIARY_NOT_ALLOWED -> UiTexts.MAP_SEND_REJECTED_BENEFICIARY;
+            case ACCEPTED -> UiTexts.MAP_FLEET_QUEUED;
+        });
+    }
+
+    private static void onSendClicked(SendContext ctx, IntegerField shipsInput, Checkbox standingCheckbox,
+                                      Checkbox releaseCheckbox, Dialog dialog, ConquestSelection conquest) {
         if (ctx.game().viewFor(ctx.gameId(), ctx.pid()).turn() != ctx.openedTurn()) {
             Notification.show(I18n.t(UiTexts.MAP_SEND_ROUND_CHANGED));
             return;
         }
         boolean accepted = Boolean.TRUE.equals(standingCheckbox.getValue())
-                ? addStandingOrder(ctx, shipsInput) : sendOnce(ctx, shipsInput, conquest);
+                ? addStandingOrder(ctx, shipsInput)
+                : sendOnce(ctx, shipsInput, Boolean.TRUE.equals(releaseCheckbox.getValue()), conquest);
         if (!accepted) {
             return;
         }
@@ -352,12 +381,14 @@ final class SendFleetDialog {
 
     private static void wireStandingToggle(DialogControls c, DialogParams params, AmountState state) {
         c.standingCheckbox().addValueChangeListener(_ -> applyAmountMode(c, params, state));
+        c.releaseCheckbox().addValueChangeListener(_ -> applyAmountMode(c, params, state));
     }
 
     private static void applyAmountMode(DialogControls c, DialogParams params, AmountState state) {
         boolean standing = Boolean.TRUE.equals(c.standingCheckbox().getValue());
         ConsequenceControls consequence = state.consequenceControls;
-        int max = standing ? consequence.routingHeadroom() : params.maxShips();
+        int max = standing ? consequence.routingHeadroom() : params.maxShips(Boolean.TRUE.equals(c.releaseCheckbox().getValue()));
+        c.releaseCheckbox().setVisible(!standing && params.reserve() > 0);
         state.maximum = max;
         state.sliderMax = Math.max(1, max);
         c.slider().getElement().setAttribute("max", String.valueOf(state.sliderMax));
@@ -441,7 +472,7 @@ final class SendFleetDialog {
         capacityTrack.getElement().setAttribute("aria-valuemax", "100");
         var body = new VerticalLayout(labels.route(), labels.duration(), labels.available(), labels.production(),
                 c.consequence(), capacityTrack,
-                sliderRow, c.shipsInput(), quickRow, c.standingCheckbox(), conquest,
+                sliderRow, c.shipsInput(), quickRow, c.releaseCheckbox(), c.standingCheckbox(), conquest,
                 labels.details());
         body.setPadding(false);
         body.setSpacing(false);

@@ -18,6 +18,13 @@ public interface FleetService {
         return sendFleet(state, playerId, fromId, toId, ships);
     }
 
+    /** A person's order from the send dialog: the reason on rejection, relocation reserve unless released. */
+    de.zettsystems.starfare.fleet.values.SendResult queueSend(GameState state, int playerId,
+                                                             de.zettsystems.starfare.fleet.values.SendRequest request);
+
+    /** Ships of the system's free garrison that its own relocations need next round. */
+    int relocationReserve(GameState state, int playerId, int systemId);
+
     boolean queueWait(GameState state, int playerId, int fleetId);
 
     boolean queueDisband(GameState state, int playerId, int fleetId);

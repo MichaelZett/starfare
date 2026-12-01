@@ -3,6 +3,8 @@ package de.zettsystems.starfare.fleet.application;
 import de.zettsystems.starfare.fleet.domain.ConquestOrders;
 import de.zettsystems.starfare.fleet.domain.RelocationTrim;
 import de.zettsystems.starfare.fleet.values.FleetOrder;
+import de.zettsystems.starfare.fleet.values.SendRequest;
+import de.zettsystems.starfare.fleet.values.SendResult;
 import de.zettsystems.starfare.game.domain.GameState;
 import de.zettsystems.starfare.game.values.Fleet;
 import de.zettsystems.starfare.game.values.RelocationAdjustment;
@@ -23,22 +25,58 @@ public class DefaultFleetService implements FleetService {
     @Override
     public boolean queueSend(GameState state, int playerId, int fromId, int toId, int ships,
                              @Nullable Integer beneficiary) {
-        if (!ConquestOrders.allowed(state, playerId, beneficiary)) { return false; }
+        if (check(state, playerId, fromId, toId, ships, beneficiary) != SendResult.ACCEPTED) { return false; }
+        queue(state, playerId, fromId, toId, ships, beneficiary);
+        return true;
+    }
+
+    @Override
+    public SendResult queueSend(GameState state, int playerId, SendRequest request) {
+        SendResult result = check(state, playerId, request.fromId(), request.toId(), request.ships(), request.beneficiary());
+        if (result != SendResult.ACCEPTED) { return result; }
+        if (!request.releaseRelocations() && request.ships() > freeShips(state, playerId, request.fromId())
+                - relocationReserve(state, playerId, request.fromId())) {
+            return SendResult.RESERVED_FOR_RELOCATIONS;
+        }
+        queue(state, playerId, request.fromId(), request.toId(), request.ships(), request.beneficiary());
+        return SendResult.ACCEPTED;
+    }
+
+    private static SendResult check(GameState state, int playerId, int fromId, int toId, int ships,
+                                    @Nullable Integer beneficiary) {
+        if (!ConquestOrders.allowed(state, playerId, beneficiary)) { return SendResult.BENEFICIARY_NOT_ALLOWED; }
         StarSystem from = state.findSystem(fromId).orElse(null);
         if (from == null || fromId == toId || state.findSystem(toId).isEmpty() || !Objects.equals(from.ownerId(), playerId)
                 || state.destroyed(toId)) {
-            return false;
+            return SendResult.INVALID_TARGET;
         }
-        if (ships <= 0 || Routes.plan(state, playerId, fromId, toId).isEmpty()) {
-            return false;
-        }
-        int committed = committedShipsFrom(state, playerId, fromId);
-        if (from.garrison() - committed < ships) {
-            return false;
-        }
+        if (ships <= 0 || ships > freeShips(state, playerId, fromId)) { return SendResult.TOO_MANY_SHIPS; }
+        return Routes.plan(state, playerId, fromId, toId).isEmpty() ? SendResult.NO_ROUTE : SendResult.ACCEPTED;
+    }
+
+    private static void queue(GameState state, int playerId, int fromId, int toId, int ships, @Nullable Integer beneficiary) {
         state.rememberOrders(playerId);
         pendingFor(state, playerId).add(new FleetOrder.Send(playerId, fromId, toId, ships, beneficiary));
-        return true;
+    }
+
+    private static int freeShips(GameState state, int playerId, int fromId) {
+        return Math.max(0, state.getSystem(fromId).garrison() - committedShipsFrom(state, playerId, fromId));
+    }
+
+    /**
+     * Relocations leave after fleet orders and draw on shipbuilding first, then on the garrison. The part they
+     * need from the garrison stays reserved, at most what is still free there.
+     */
+    @Override
+    public int relocationReserve(GameState state, int playerId, int systemId) {
+        StarSystem system = state.findSystem(systemId).orElse(null);
+        if (system == null || !Objects.equals(system.ownerId(), playerId)) { return 0; }
+        int routed = standingFor(state, playerId).stream()
+                .filter(order -> order.fromSystemId() == systemId
+                        && Routes.plan(state, playerId, order.fromSystemId(), order.toSystemId()).isPresent())
+                .mapToInt(StandingOrder::ships).sum();
+        int needed = Math.max(0, routed - state.expectedShipProduction(systemId));
+        return Math.min(needed, freeShips(state, playerId, systemId));
     }
 
     @Override

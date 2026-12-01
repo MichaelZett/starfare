@@ -484,6 +484,12 @@ Dialogs fill the screen with their buttons fixed at the bottom.
    and **All except production**, which retains the nonnegative net flow of production + incoming − outgoing transfers. Incoming ships still travel normally.
 4. **Send fleet**.
 
+Ships that the system's own relocations will need next round (outgoing relocations minus its shipbuilding, taken
+from the garrison) are held back: "Available: 1 · 2 reserved for relocations". **Shorten relocations this round**
+releases them; the relocations then deliver less this round only. A refused order names its reason (round already
+submitted, round changed, no route, not enough free ships, ships reserved for relocations, partner not allowed) instead
+of a bare "invalid command"; the service returns it as `SendResult` from `GameService.send`.
+
 The order lands in **Fleets** in the right-hand sidebar. Before submitting your
 turn, use **Edit order** to change its amount or target, or **Cancel** to remove it.
 **Undo last order change** restores your queue before the most recent command

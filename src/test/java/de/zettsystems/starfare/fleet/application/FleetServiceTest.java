@@ -2,6 +2,8 @@ package de.zettsystems.starfare.fleet.application;
 
 import de.zettsystems.starfare.fleet.values.FleetOrder;
 import de.zettsystems.starfare.fleet.values.ScheduledDeparture;
+import de.zettsystems.starfare.fleet.values.SendRequest;
+import de.zettsystems.starfare.fleet.values.SendResult;
 import de.zettsystems.starfare.game.domain.GameState;
 import de.zettsystems.starfare.game.values.Fleet;
 import de.zettsystems.starfare.game.values.Player;
@@ -88,6 +90,45 @@ class FleetServiceTest {
         assertThat(state.getSystem(1).garrison()).isEqualTo(6);
         assertThat(state.fleets()).hasSize(1);
         assertThat(state.fleets().getFirst().ships()).isEqualTo(4);
+    }
+
+    // --- relocation reserve (send dialog) ---
+
+    @Test
+    void relocationsReserveWhatShipbuildingCannotCover() {
+        relocateFromFirstSystem(6);
+
+        assertThat(service.relocationReserve(state, 1, 1)).as("6 routed - 2 built").isEqualTo(4);
+        assertThat(service.queueSend(state, 1, request(7, false))).isEqualTo(SendResult.RESERVED_FOR_RELOCATIONS);
+        assertThat(state.pendingOrders().getOrDefault(1, List.of())).isEmpty();
+        assertThat(service.queueSend(state, 1, request(6, false))).isEqualTo(SendResult.ACCEPTED);
+        assertThat(service.relocationReserve(state, 1, 1)).as("only 4 left free").isEqualTo(4);
+    }
+
+    @Test
+    void releasedReserveMayBeSentAndTheRelocationShrinksThisRound() {
+        relocateFromFirstSystem(6);
+
+        assertThat(service.queueSend(state, 1, request(10, true))).isEqualTo(SendResult.ACCEPTED);
+        assertThat(service.relocationReserve(state, 1, 1)).isZero();
+        assertThat(service.queueSend(state, 1, request(1, true))).isEqualTo(SendResult.TOO_MANY_SHIPS);
+    }
+
+    @Test
+    void sendRequestsNameTheirReason() {
+        assertThat(service.queueSend(state, 1, new SendRequest(0, 1, 1, 1, null, false))).isEqualTo(SendResult.INVALID_TARGET);
+        assertThat(service.queueSend(state, 1, new SendRequest(0, 1, 2, 1, 7, false))).isEqualTo(SendResult.BENEFICIARY_NOT_ALLOWED);
+        assertThat(service.queueSend(state, 1, new SendRequest(0, 1, 2, 11, null, false))).isEqualTo(SendResult.TOO_MANY_SHIPS);
+        assertThat(service.relocationReserve(state, 99, 1)).isZero();
+    }
+
+    private void relocateFromFirstSystem(int ships) {
+        state.systems().add(new StarSystem(3, "S3", 50, 0, 1, 0, 1, false));
+        state.standingOrders().computeIfAbsent(1, _ -> new ArrayList<>()).add(new StandingOrder(1, 1, 1, 3, ships));
+    }
+
+    private static SendRequest request(int ships, boolean release) {
+        return new SendRequest(0, 1, 2, ships, null, release);
     }
 
     // --- queueSend ---

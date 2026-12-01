@@ -50,6 +50,28 @@ class LogisticsJourneyTest extends AbstractMapJourneyTest {
         assertIncomingFlowAndEditing();
     }
 
+    @Test
+    void sendingHoldsBackWhatTheRelocationsNeedUntilReleased() {
+        createReviewGame();
+        // Beta builds 2 and keeps 3; a relocation of 4 needs 2 of its garrison.
+        registry.writeState(id, state -> state.standingOrders().computeIfAbsent(player, _ -> new java.util.ArrayList<>())
+                .add(new de.zettsystems.starfare.game.values.StandingOrder(1, player, 2, 1, 4)));
+        reloadMap();
+        openSend("Beta", "Alpha", false);
+        assertThat(text("send-fleet-available")).isEqualTo("Verfügbar: 1 · 2 reserviert für Verlegungen");
+        dialogClick("Alle");
+        assertAmount(1, 1);
+        test(find(Checkbox.class, openedDialog()).withClassName("send-fleet-release").single()).click();
+        roundTrip();
+        dialogClick("Alle");
+        assertAmount(3, 3);
+        dialogClick("Flotte senden");
+        java.util.List<de.zettsystems.starfare.fleet.values.FleetOrder> pending =
+                registry.readState(id, state -> java.util.List.copyOf(state.pendingOrders().get(player)));
+        assertThat(pending).singleElement().isInstanceOfSatisfying(de.zettsystems.starfare.fleet.values.FleetOrder.Send.class,
+                send -> assertThat(send.ships()).isEqualTo(3));
+    }
+
     private void assertIncomingFlowAndEditing() {
         openSend("Beta", "Alpha", true);
         assertThat(text("send-fleet-production")).contains("2 (+20/Runde)");

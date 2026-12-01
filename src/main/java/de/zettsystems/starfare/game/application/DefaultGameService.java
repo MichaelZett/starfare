@@ -642,6 +642,24 @@ public class DefaultGameService implements GameService {
                 && fleetService.queueSend(state, player, from, to, ships, beneficiary));
     }
     @Override
+    public de.zettsystems.starfare.fleet.values.SendResult send(GameId id, int player,
+                                                               de.zettsystems.starfare.fleet.values.SendRequest request) {
+        var locked = de.zettsystems.starfare.fleet.values.SendResult.LOCKED;
+        if (!isRunningGame(id)) { return locked; }
+        return registry.writeState(id, state -> {
+            if (state.started() && !state.gameOver() && state.turn() != request.expectedTurn()) {
+                return de.zettsystems.starfare.fleet.values.SendResult.ROUND_CHANGED;
+            }
+            return canPlan(state, player, request.expectedTurn()) ? fleetService.queueSend(state, player, request) : locked;
+        });
+    }
+
+    @Override
+    public int relocationReserve(GameId id, int player, int systemId) {
+        return registry.readState(id, state -> fleetService.relocationReserve(state, player, systemId));
+    }
+
+    @Override
     public List<Player> conquestCandidates(GameId id, int player) {
         return registry.readState(id, state -> state.players().stream()
                 .filter(candidate -> candidate.id() == player || state.allied(player, candidate.id())).toList());
