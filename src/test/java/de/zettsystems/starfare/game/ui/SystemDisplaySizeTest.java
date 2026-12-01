@@ -26,6 +26,16 @@ class SystemDisplaySizeTest {
     }
 
     @Test
+    void ownExtendedSystemsKeepTheirSizeWhileExpanding() {
+        VisibleSystem building = new VisibleSystem(1, "S1", 0, 0, 1, 0, 4, true, null, null, false, null, 0, List.of(),
+                new de.zettsystems.starfare.economy.values.IndustryView(4, 0, 0, 2, 0, false));
+        VisibleSystem expanding = new VisibleSystem(1, "S1", 0, 0, 1, 0, 3, true, null, null, false, null, 0, List.of(),
+                new de.zettsystems.starfare.economy.values.IndustryView(4, 1, 0, 2, 0, false));
+
+        assertThat(SystemDisplaySize.pixelsFor(expanding)).isEqualTo(SystemDisplaySize.pixelsFor(building));
+    }
+
+    @Test
     void unknownSystemsAlwaysUseTheSameSize() {
         VisibleSystem unknown = system(1, null, false, false, 0);
         VisibleSystem lastSeen = system(2, null, false, false, 500);

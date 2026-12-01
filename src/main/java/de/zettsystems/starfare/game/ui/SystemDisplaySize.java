@@ -12,8 +12,11 @@ final class SystemDisplaySize {
     private SystemDisplaySize() {
     }
 
+    /** Own systems grow with their capacity, so shifting capacity into expansion does not shrink them. */
     static int pixelsFor(VisibleSystem system) {
-        Integer production = system.productionPerTurn();
+        var industry = system.industry();
+        Integer production = system.fullyVisible() && industry != null ? Integer.valueOf(industry.capacity())
+                : system.productionPerTurn();
         if (system.fullyVisible() && production != null) {
             return Math.clamp(MIN_EXACT_SIZE + production * 3L, MIN_EXACT_SIZE, MAX_EXACT_SIZE);
         }

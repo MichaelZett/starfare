@@ -447,8 +447,9 @@ final class MapRenderer {
     /**
      * Produktion und — sofern Verlegungen bestehen — der noch freie Teil davon.
      * Ohne die Angabe verplant man dieselbe Produktion versehentlich mehrfach.
+     * In Erweitert folgen die Kapazitätspunkte im Ausbau („↑1“), sonst sähe Ausbau wie gesunkene Produktion aus.
      */
-    private static String productionLabel(VisibleSystem sys) {
+    static String productionLabel(VisibleSystem sys) {
         Integer production = sys.productionPerTurn();
         if (production == null) {
             return "";
@@ -457,10 +458,11 @@ final class MapRenderer {
             return "~P:" + production;
         }
         Integer routed = sys.routedProduction();
-        if (routed == null || routed <= 0) {
-            return "P:" + production;
-        }
-        return "P:" + production + " (" + Math.max(0, production - routed) + ")";
+        String label = routed == null || routed <= 0 ? "P:" + production
+                : "P:" + production + " (" + Math.max(0, production - routed) + ")";
+        var industry = sys.industry();
+        return industry == null || industry.expansionAllocation() == 0 ? label
+                : label + " ↑" + industry.expansionAllocation();
     }
 
     private static void attachSystemInteraction(Div dot, VisibleSystem sys, Inputs in) {

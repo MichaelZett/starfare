@@ -170,7 +170,8 @@ neutrale Systeme sind grau. Die sichtbaren Informationen hängen vom Kriegsnebel
 | Außerhalb der Reichweite | Letzte Aufklärung aus einem Kampf oder unbekannte Werte; das Alter steht im Hinweistext |
 
 Sensorreichweite reicht zwei Reiserunden um eigene Systeme und Flottenziele.
-Die Größe eines Systemzeichens richtet sich nach der sichtbaren Produktion;
+Die Größe eines Systemzeichens richtet sich nach der sichtbaren Produktion, bei eigenen
+Systemen in Erweitert nach der Kapazität;
 unbekannte Systeme haben eine einheitliche Größe.
 
 - Ziehe den Kartenhintergrund mit gedrückter linker Maustaste zum Verschieben.
@@ -543,7 +544,8 @@ Schieberegler von 0 bis zur Kapazität. Der Rest der Kapazität baut Schiffe. Da
 eine Ergebniszeile, etwa „6 Schiffe/Runde · Ausbau 4/10 · fertig in 3 Runden“: Schiffe je
 Runde, der Ausbaufortschritt nach der nächsten Runde und die Runden bis zur nächsten Stufe.
 Ohne Ausbau fehlt die Rundenangabe; bei Kapazität 50 steht dort „Maximale Kapazität
-erreicht“. Nach der Rundenabgabe bleibt nur die Ergebniszeile.
+erreicht“. Nach der Rundenabgabe bleibt nur die Ergebniszeile. Auf der Karte steht der Ausbau
+hinter der Produktion: `P:3 ↑1` heißt 3 Schiffe je Runde und 1 Kapazitätspunkt im Ausbau.
 
 Es gibt keinen Übernehmen-Knopf: Zahlenfeld und Plus/Minus speichern sofort, der
 Schieberegler beim Loslassen. Während des Ziehens zeigt die Ansicht nur eine Vorschau.

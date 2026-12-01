@@ -84,6 +84,7 @@ limit stay Classic-only.
   capped at 50. The system details show one **Expansion** control (number field with
   step buttons and a slider from 0 to the capacity); the rest of the capacity builds
   ships. A result line reads e.g. "6 ships/round · Expansion 4/10 · done in 3 rounds".
+  The map label adds the expansion share after the production, e.g. `P:3 ↑1`.
   Numbers and step buttons save at once, the slider when released; dragging only
   previews. The next level costs `min(2*C, max(2, ceil(C*C/10)))` points at capacity C
   (C=2 costs 2, C=5 costs 3, C=10 costs 10, from C=20 twice the capacity); several levels
