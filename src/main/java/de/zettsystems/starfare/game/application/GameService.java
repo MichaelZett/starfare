@@ -162,6 +162,9 @@ public interface GameService {
     int travelTurns(GameId gameId, int fromId, int toId);
     java.util.Optional<RoutePreview> routeFor(GameId id, int player, int from, int to);
 
+    /** The direct Deep Space flight from an own system (extended rules), else empty. */
+    java.util.Optional<RoutePreview> deepSpaceFor(GameId id, int player, int from, int to);
+
     /**
      * Round in which a fleet sent now from each own system would reach the target, along the same routes the
      * game uses for orders; systems that cannot reach it are left out.

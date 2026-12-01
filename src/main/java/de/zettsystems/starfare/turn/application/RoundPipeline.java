@@ -196,9 +196,9 @@ public class RoundPipeline {
         state.pendingOrders().forEach((_, orders) -> {
             for (FleetOrder order : orders) {
                 switch (order) {
-                    case FleetOrder.Send(int ownerId, int from, int to, int ships, var beneficiary) -> {
+                    case FleetOrder.Send(int ownerId, int from, int to, int ships, var beneficiary, var deepSpace) -> {
                         if (state.ruleset().isExtended()) {
-                            fleetService.sendFleet(state, ownerId, from, to, ships, beneficiary);
+                            fleetService.sendFleet(state, ownerId, from, to, ships, beneficiary, Boolean.TRUE.equals(deepSpace));
                         } else { fleetService.sendFleet(state, ownerId, from, to, ships); }
                     }
                     case FleetOrder.Wait(int ownerId, int fleetId) ->

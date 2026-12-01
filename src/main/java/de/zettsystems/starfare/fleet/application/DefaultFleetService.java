@@ -25,25 +25,28 @@ public class DefaultFleetService implements FleetService {
     @Override
     public boolean queueSend(GameState state, int playerId, int fromId, int toId, int ships,
                              @Nullable Integer beneficiary) {
-        if (check(state, playerId, fromId, toId, ships, beneficiary) != SendResult.ACCEPTED) { return false; }
+        if (check(state, playerId, fromId, toId, ships, beneficiary, false) != SendResult.ACCEPTED) { return false; }
         queue(state, playerId, fromId, toId, ships, beneficiary);
         return true;
     }
 
     @Override
     public SendResult queueSend(GameState state, int playerId, SendRequest request) {
-        SendResult result = check(state, playerId, request.fromId(), request.toId(), request.ships(), request.beneficiary());
+        SendResult result = check(state, playerId, request.fromId(), request.toId(), request.ships(), request.beneficiary(),
+                request.deepSpace());
         if (result != SendResult.ACCEPTED) { return result; }
         if (!request.releaseRelocations() && request.ships() > freeShips(state, playerId, request.fromId())
                 - relocationReserve(state, playerId, request.fromId())) {
             return SendResult.RESERVED_FOR_RELOCATIONS;
         }
-        queue(state, playerId, request.fromId(), request.toId(), request.ships(), request.beneficiary());
+        state.rememberOrders(playerId);
+        pendingFor(state, playerId).add(new FleetOrder.Send(playerId, request.fromId(), request.toId(), request.ships(),
+                request.beneficiary(), request.deepSpace() ? Boolean.TRUE : null));
         return SendResult.ACCEPTED;
     }
 
     private static SendResult check(GameState state, int playerId, int fromId, int toId, int ships,
-                                    @Nullable Integer beneficiary) {
+                                    @Nullable Integer beneficiary, boolean deepSpace) {
         if (!ConquestOrders.allowed(state, playerId, beneficiary)) { return SendResult.BENEFICIARY_NOT_ALLOWED; }
         StarSystem from = state.findSystem(fromId).orElse(null);
         if (from == null || fromId == toId || state.findSystem(toId).isEmpty() || !Objects.equals(from.ownerId(), playerId)
@@ -51,7 +54,12 @@ public class DefaultFleetService implements FleetService {
             return SendResult.INVALID_TARGET;
         }
         if (ships <= 0 || ships > freeShips(state, playerId, fromId)) { return SendResult.TOO_MANY_SHIPS; }
-        return Routes.plan(state, playerId, fromId, toId).isEmpty() ? SendResult.NO_ROUTE : SendResult.ACCEPTED;
+        return route(state, playerId, fromId, toId, deepSpace).isEmpty() ? SendResult.NO_ROUTE : SendResult.ACCEPTED;
+    }
+
+    private static java.util.Optional<de.zettsystems.starfare.navigation.values.RoutePreview> route(
+            GameState state, int playerId, int fromId, int toId, boolean deepSpace) {
+        return deepSpace ? Routes.deepSpace(state, playerId, fromId, toId) : Routes.plan(state, playerId, fromId, toId);
     }
 
     private static void queue(GameState state, int playerId, int fromId, int toId, int ships, @Nullable Integer beneficiary) {
@@ -122,6 +130,12 @@ public class DefaultFleetService implements FleetService {
     @Override
     public boolean sendFleet(GameState state, int playerId, int fromId, int toId, int ships,
                              @Nullable Integer beneficiary) {
+        return sendFleet(state, playerId, fromId, toId, ships, beneficiary, false);
+    }
+
+    @Override
+    public boolean sendFleet(GameState state, int playerId, int fromId, int toId, int ships,
+                             @Nullable Integer beneficiary, boolean deepSpace) {
         // A treaty can expire after planning. Preserve the launch, but fall back to the fleet's owner.
         Integer claim = ConquestOrders.allowed(state, playerId, beneficiary) ? beneficiary : null;
         StarSystem from = state.findSystem(fromId).orElse(null);
@@ -129,11 +143,11 @@ public class DefaultFleetService implements FleetService {
                 || state.destroyed(toId)) {
             return false;
         }
-        if (ships <= 0 || from.garrison() < ships || Routes.plan(state, playerId, fromId, toId).isEmpty()) {
+        if (ships <= 0 || from.garrison() < ships || route(state, playerId, fromId, toId, deepSpace).isEmpty()) {
             return false;
         }
         state.updateSystem(fromId, current -> current.launchFleet(ships));
-        int fleetId = state.addFleet(playerId, fromId, toId, ships);
+        int fleetId = state.addFleet(playerId, fromId, toId, ships, deepSpace);
         if (claim != null) {
             Fleet launched = state.fleets().stream().filter(fleet -> fleet.globalId() == fleetId).findFirst().orElseThrow();
             state.replaceFleet(launched.designateConquest(claim));

@@ -18,6 +18,12 @@ public interface FleetService {
         return sendFleet(state, playerId, fromId, toId, ships);
     }
 
+    /** {@code deepSpace}: directly without range or stations, slower (extended rules). */
+    default boolean sendFleet(GameState state, int playerId, int fromId, int toId, int ships,
+                              @Nullable Integer beneficiary, boolean deepSpace) {
+        return !deepSpace && sendFleet(state, playerId, fromId, toId, ships, beneficiary);
+    }
+
     /** A person's order from the send dialog: the reason on rejection, relocation reserve unless released. */
     de.zettsystems.starfare.fleet.values.SendResult queueSend(GameState state, int playerId,
                                                              de.zettsystems.starfare.fleet.values.SendRequest request);

@@ -599,20 +599,32 @@ nichts automatisch.
 ### Reichweite und Zwischenstationen
 
 Jede erweiterte Partie hat eine feste Reichweite je Reiseabschnitt. Sie wird aus der
-Galaxie berechnet, damit alle Systeme schrittweise erreichbar bleiben. Reisezeit und
-Sensorreichweite sind davon unabhängig.
+Galaxie berechnet: die längste Kante des kürzesten Netzes, das alle Systeme verbindet, mal
+1,5. So bleiben alle Systeme schrittweise erreichbar, und die meisten Systeme haben mehr als
+einen Weg nach draußen. Die Reichweite wird beim Anlegen der Partie festgelegt; laufende
+Partien behalten ihre bisherige. Reisezeit und Sensorreichweite sind davon unabhängig.
 
 Während der Zielwahl zeigt ein gestrichelter Kreis um die Quelle die direkte Reichweite.
 Ziele tragen einen Zustand: durchgezogener Rahmen für direkt erreichbar, gestrichelter
-Rahmen für „nur über Stationen“, abgeblendet für „kein Weg“. Hinweistext und
-Versanddialog nennen ihn als **Direkt erreichbar**, **Über 2 Stationen** oder **Kein Weg**.
+Rahmen für „nur über Stationen“, abgeblendet für Ziele ohne Sternenstraße. Hinweistext und
+Versanddialog nennen ihn als **Direkt erreichbar**, **Über 2 Stationen** oder **Nur über
+Deep Space**.
 
 Für ein entferntes Ziel sucht der Versand automatisch den schnellsten Weg über eigene
 oder verbündete Systeme. Der Dialog zeigt einen Routenstreifen und einmal die
 Ankunftsrunde einschließlich der Aufenthalte; lange Routen klappen mit **+… Stationen**
 auf. Ein Klick auf einen bekannten Systempunkt zentriert die Karte, ohne Menge oder
-Versandart zu ändern. Ohne erreichbaren Weg ist der Versand gesperrt. Unverbündete Systeme
-können angegriffen werden, dienen aber erst nach ihrer Eroberung als Zwischenstationen.
+Versandart zu ändern. Unverbündete Systeme können angegriffen werden, dienen aber erst
+nach ihrer Eroberung als Zwischenstationen.
+
+**Deep Space** ist die zweite Flugart für einzelne Flotten: direkt zum Ziel, ohne
+Reichweitengrenze und ohne Stationen, aber halb so schnell (doppelte Reisezeit der
+Luftlinie). Der Versanddialog zeigt dafür einen Haken mit eigener Ankunftsrunde neben der
+Ankunft über die Sternenstraßen; erreicht keine Sternenstraße das Ziel, ist Deep Space
+schon gewählt, und ohne den Haken bleibt der Versand gesperrt. Deep Space kostet sonst
+nichts. Wie jede Flotte im Flug sieht der Gegner sie unterwegs nicht; die Flottenkarte
+zeigt „Durch Deep Space nach …“. Verlegungen fliegen immer über die Sternenstraßen, und
+Computergegner nutzen Deep Space bisher nicht. Die Werte sind Startwerte zum Ausprobieren.
 
 An jeder Zwischenstation bleibt die Flotte eine volle Runde zum Auftanken. Sie bleibt ein
 eigener Verband und wird nicht zur Garnison. Die Flottendetails zeigen den Reiseplan; mit

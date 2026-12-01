@@ -38,6 +38,8 @@ public record Fleet(
         return new Fleet(globalId, ownerId, localNo, fromSystemId, toSystemId, survivors, launchTurn, arrivalTurn, journey, beneficiaryId);
     }
     public boolean inFlight() { return journey == null || journey.flying(); }
+    /** Launched through Deep Space: one direct leg without range or stations. */
+    public boolean viaDeepSpace() { return journey != null && journey.viaDeepSpace(); }
     /** A hostile intermediate arrival ends the itinerary at the site of combat. */
     public Fleet endJourneyAfterBattle() {
         return new Fleet(globalId, ownerId, localNo, fromSystemId, toSystemId, ships, launchTurn, arrivalTurn, null, beneficiaryId);
@@ -66,7 +68,7 @@ public record Fleet(
     public Fleet beginEvacuation() {
         var route = java.util.Objects.requireNonNull(journey);
         return new Fleet(globalId, ownerId, localNo, fromSystemId, toSystemId, ships, launchTurn, arrivalTurn,
-                new FlightJourney(route.stations(), route.legIndex(), route.phase(), route.readyTurn(), route.finalArrivalTurn(), true), beneficiaryId);
+                new FlightJourney(route.stations(), route.legIndex(), route.phase(), route.readyTurn(), route.finalArrivalTurn(), true, route.deepSpace()), beneficiaryId);
     }
     public Fleet dockAtPartner() {
         var route = journey == null ? new FlightJourney(java.util.List.of(fromSystemId, toSystemId), 1, FlightJourney.Phase.FLYING, 0, arrivalTurn) : journey;
@@ -75,7 +77,7 @@ public record Fleet(
     public Fleet requireReturn() {
         var route = java.util.Objects.requireNonNull(journey);
         return new Fleet(globalId, ownerId, localNo, fromSystemId, toSystemId, ships, launchTurn, arrivalTurn,
-                new FlightJourney(route.stations(), route.legIndex(), FlightJourney.Phase.BLOCKED, Math.max(1, route.readyTurn()), route.finalArrivalTurn(), true), beneficiaryId);
+                new FlightJourney(route.stations(), route.legIndex(), FlightJourney.Phase.BLOCKED, Math.max(1, route.readyTurn()), route.finalArrivalTurn(), true, route.deepSpace()), beneficiaryId);
     }
     /** A space-time quake shortens the flight; only SectorForces fleets without an itinerary are affected. */
     public Fleet acceleratedTo(int arrival) {

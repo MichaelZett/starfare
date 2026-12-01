@@ -342,12 +342,15 @@ public class DefaultPlayerViewBuilder implements PlayerViewBuilder {
         for (int i = 0; i < orders.size(); i++) {
             FleetOrder o = orders.get(i);
             result.add(switch (o) {
-                case FleetOrder.Send(int owner, int from, int to, int ships, Integer beneficiary) -> new PlannedOrder(i, "map.orderType.send",
+                case FleetOrder.Send(int owner, int from, int to, int ships, Integer beneficiary, Boolean deepSpace) -> {
+                    boolean direct = Boolean.TRUE.equals(deepSpace);
+                    yield new PlannedOrder(i, direct ? PlannedOrder.DEEP_SPACE : PlannedOrder.SEND,
                         from, to,
                         sysNames.getOrDefault(from, "?"),
                         sysNames.getOrDefault(to, "?"),
-                        ships, false, null, Routes.plan(state, owner, from, to)
+                        ships, false, null, (direct ? Routes.deepSpace(state, owner, from, to) : Routes.plan(state, owner, from, to))
                                 .map(route -> state.turn() + route.rounds()).orElse(null), beneficiary);
+                }
                 case FleetOrder.Wait wait -> waitOrder(state, i, wait, sysNames);
                 case FleetOrder.Disband _ ->
                         new PlannedOrder(i, "map.orderType.disband", null, null, "-", "-", null, false, null);

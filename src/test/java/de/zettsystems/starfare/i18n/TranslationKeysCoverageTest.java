@@ -27,6 +27,7 @@ class TranslationKeysCoverageTest {
      */
     private static final Set<String> APPLICATION_LAYER_KEYS = Set.of(
             "map.orderType.send",
+            "map.orderType.deepSpace",
             "map.orderType.wait",
             "map.orderType.disband"
     );

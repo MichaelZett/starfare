@@ -644,6 +644,11 @@ public class DefaultGameService implements GameService {
     }
 
     @Override
+    public java.util.Optional<RoutePreview> deepSpaceFor(GameId id, int player, int from, int to) {
+        return registry.readState(id, state -> Routes.deepSpace(state, player, from, to));
+    }
+
+    @Override
     public Map<Integer, Integer> arrivalTurnsTo(GameId id, int player, int target) {
         return registry.readState(id, state -> {
             Map<Integer, Integer> arrivals = new java.util.HashMap<>();

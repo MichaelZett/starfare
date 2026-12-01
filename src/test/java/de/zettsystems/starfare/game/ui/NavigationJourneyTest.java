@@ -1,6 +1,7 @@
 package de.zettsystems.starfare.game.ui;
 
 import com.vaadin.flow.component.button.Button;
+import com.vaadin.flow.component.checkbox.Checkbox;
 import com.vaadin.flow.component.details.Details;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.textfield.IntegerField;
@@ -54,9 +55,41 @@ class NavigationJourneyTest extends AbstractMapJourneyTest {
         dialogClick("Abbrechen");
         openSend("Alpha", "Remote 5", false);
         assertThat(text("send-fleet-duration")).contains("Kein erreichbarer Weg");
-        assertThat(text("send-fleet-range")).isEqualTo("Kein Weg");
+        assertThat(text("send-fleet-range")).isEqualTo("Nur über Deep Space");
+        // Without star roads Deep Space is chosen at once; without it the target cannot be reached.
+        Checkbox deepSpace = find(Checkbox.class, openedDialog()).withClassName("send-fleet-deep-space").single();
+        int direct = games.deepSpaceFor(id, player, 1, 5).orElseThrow().rounds();
+        assertThat(deepSpace.getValue()).isTrue();
+        assertThat(deepSpace.getLabel()).contains("Ankunft Runde " + (1 + direct));
+        assertThat(find(Button.class, openedDialog()).withText("Flotte senden").single().isEnabled()).isTrue();
+        test(deepSpace).click();
         assertThat(find(Button.class, openedDialog()).withText("Flotte senden").single().isEnabled()).isFalse();
         dialogClick("Abbrechen");
+    }
+
+    @Test
+    void deepSpaceFliesDirectlyAtHalfSpeedWithoutStations() {
+        openGame(FleetUiStates.navigation(), "Deep Space Browserless");
+        int direct = games.travelTurns(id, 1, 5);
+        assertThat(games.deepSpaceFor(id, player, 1, 5).orElseThrow().rounds()).isEqualTo(2 * direct);
+        assertThat(games.routeFor(id, player, 1, 5)).isEmpty();
+
+        openSend("Alpha", "Remote 5", false);
+        enterAmount(3);
+        dialogClick("Flotte senden");
+        assertThat(view().plannedOrders()).singleElement().satisfies(order -> {
+            assertThat(order.type()).isEqualTo("map.orderType.deepSpace");
+            assertThat(order.arrivalTurn()).isEqualTo(1 + 2 * direct);
+        });
+        advance();
+        var fleet = registry.<de.zettsystems.starfare.game.values.Fleet>readState(id, state -> state.fleets().getFirst());
+        assertThat(fleet.viaDeepSpace()).isTrue();
+        assertThat(fleet.toSystemId()).isEqualTo(5);
+        assertThat(fleet.arrivalTurn()).isEqualTo(1 + 2 * direct);
+        reloadMap();
+        selectTab("Flotten");
+        assertThat(viewText()).contains("Durch Deep Space nach Remote 5");
+        assertThat(games.viewFor(id, 2).ownFleets()).as("the opponent does not see it").isEmpty();
     }
 
     private void assertRefuellingAndBlock(int arrival) {

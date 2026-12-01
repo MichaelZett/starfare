@@ -1,10 +1,14 @@
 package de.zettsystems.starfare.navigation.domain;
 
 import de.zettsystems.starfare.game.values.StarSystem;
+import de.zettsystems.starfare.navigation.values.FlightRules;
 import de.zettsystems.starfare.navigation.values.NavigationSettings;
 import java.util.List;
 
-/** Longest edge of a minimum spanning tree: the smallest uniform range connecting this galaxy. */
+/**
+ * Longest edge of a minimum spanning tree (the smallest uniform range connecting this galaxy) times
+ * {@link FlightRules#RANGE_FACTOR}, so that a system usually has more than one way out.
+ */
 public final class RangeCalibration {
     private RangeCalibration() { }
     public static NavigationSettings forGalaxy(List<StarSystem> systems) {
@@ -24,7 +28,7 @@ public final class RangeCalibration {
                 if (!visited[target]) { nearest[target] = Math.min(nearest[target], distance); }
             }
         }
-        return new NavigationSettings(Math.max(1, Math.ceil(longest)));
+        return new NavigationSettings(Math.max(1, Math.ceil(longest * FlightRules.RANGE_FACTOR)));
     }
     private static int nextUnvisited(boolean[] visited, double[] nearest) {
         int best = -1;

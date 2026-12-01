@@ -91,7 +91,7 @@ class RangeOverlayTest {
         assertThat(RangeOverlay.describe(target(RangeView.Reach.DIRECT))).isEqualTo("Direkt erreichbar");
         assertThat(RangeOverlay.describe(new RangeView.Target(RangeView.Reach.STATIONS, 1))).isEqualTo("Über 1 Station");
         assertThat(RangeOverlay.describe(new RangeView.Target(RangeView.Reach.STATIONS, 3))).isEqualTo("Über 3 Stationen");
-        assertThat(RangeOverlay.describe(target(RangeView.Reach.NONE))).isEqualTo("Kein Weg");
+        assertThat(RangeOverlay.describe(target(RangeView.Reach.NONE))).isEqualTo("Nur über Deep Space");
     }
 
     private static RangeView.Target target(RangeView.Reach reach) {

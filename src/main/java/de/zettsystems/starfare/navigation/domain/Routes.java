@@ -1,5 +1,6 @@
 package de.zettsystems.starfare.navigation.domain;
 
+import de.zettsystems.starfare.navigation.values.FlightRules;
 import de.zettsystems.starfare.navigation.values.NavigationSettings;
 import de.zettsystems.starfare.game.domain.GameState;
 import de.zettsystems.starfare.game.values.StarSystem;
@@ -24,6 +25,21 @@ public final class Routes {
                 || state.destroyed(to)) { return Optional.empty(); }
         if (withinRange(state, from, to)) { return Optional.of(preview(state, List.of(from, to))); }
         return new Search(state, owner, from, to).find();
+    }
+
+    /**
+     * A direct Deep Space flight from an own or allied system: no range, no stations, {@link FlightRules}
+     * times the straight-line travel time. Only the extended rules know it.
+     */
+    public static Optional<RoutePreview> deepSpace(GameState state, int owner, int from, int to) {
+        if (!limited(state) || from == to || !stationAllowed(state, owner, from)
+                || state.systems().stream().noneMatch(system -> system.id() == to) || state.destroyed(to)) {
+            return Optional.empty();
+        }
+        int rounds = FlightRules.deepSpaceRounds(state.travelRounds(from, to));
+        double range = state.navigationSettings().map(NavigationSettings::range).orElse(0.0);
+        return Optional.of(new RoutePreview(List.of(from, to), List.of(state.getSystem(from).name(), state.getSystem(to).name()),
+                rounds, range, List.of(rounds)));
     }
 
     /** All legal travel durations from one station, without repeating a full search for every destination. */

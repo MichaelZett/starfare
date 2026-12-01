@@ -563,4 +563,35 @@ class FleetServiceTest {
         assertThat(service.removeStandingOrderFrom(state, 1, 1)).isTrue();
         assertThat(state.standingOrders().get(1)).isEmpty();
     }
+
+    @Test
+    void deepSpaceReachesWhatNoStarRoadReachesAtTwiceTheTravelTime() {
+        GameState state = NavigationStates.running();
+        int direct = state.travelRounds(1, 5);
+        assertThat(service.queueSend(state, 1, new SendRequest(state.turn(), 1, 5, 3, null, false))).isEqualTo(SendResult.NO_ROUTE);
+        assertThat(service.queueSend(state, 1, new SendRequest(state.turn(), 1, 5, 3, null, false, true))).isEqualTo(SendResult.ACCEPTED);
+        assertThat(state.pendingOrders().get(1)).singleElement()
+                .isInstanceOfSatisfying(FleetOrder.Send.class, order -> assertThat(order.viaDeepSpace()).isTrue());
+
+        assertThat(service.sendFleet(state, 1, 1, 5, 3, null, true)).isTrue();
+        Fleet fleet = state.fleets().getLast();
+        assertThat(fleet.viaDeepSpace()).isTrue();
+        assertThat(fleet.toSystemId()).isEqualTo(5);
+        assertThat(fleet.arrivalTurn()).isEqualTo(state.turn() + 2 * direct);
+        assertThat(fleet.journey().stations()).containsExactly(1, 5);
+
+        GameState restored = GameState.fromSnapshot(GameState.toSnapshot(state));
+        assertThat(restored.fleets().getLast().viaDeepSpace()).as("beyond the range, but stored").isTrue();
+    }
+
+    @Test
+    void classicKnowsNoDeepSpace() {
+        GameState classic = new GameState();
+        classic.players().add(new Player(1, "Classic", false, "#56b4e9"));
+        classic.systems().addAll(List.of(new StarSystem(1, "Alpha", 100, 100, 1, 10, 4, false),
+                new StarSystem(2, "Beta", 200, 100, null, 5, 4, true)));
+        assertThat(service.queueSend(classic, 1, new SendRequest(classic.turn(), 1, 2, 1, null, false, true)))
+                .isEqualTo(SendResult.NO_ROUTE);
+        assertThat(service.sendFleet(classic, 1, 1, 2, 1, null, true)).isFalse();
+    }
 }

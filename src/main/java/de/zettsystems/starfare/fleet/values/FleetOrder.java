@@ -16,10 +16,17 @@ public sealed interface FleetOrder {
 
     int ownerId();
 
+    /** {@code deepSpace} flies directly without range or stations (extended rules); orders saved before have none. */
     record Send(int ownerId, int fromSystemId, int toSystemId, int ships,
-                @org.jspecify.annotations.Nullable Integer beneficiaryId) implements FleetOrder {
-        public Send(int ownerId, int fromSystemId, int toSystemId, int ships) { this(ownerId, fromSystemId, toSystemId, ships, null); }
+                @org.jspecify.annotations.Nullable Integer beneficiaryId,
+                @org.jspecify.annotations.Nullable Boolean deepSpace) implements FleetOrder {
+        public Send(int ownerId, int fromSystemId, int toSystemId, int ships) { this(ownerId, fromSystemId, toSystemId, ships, null, null); }
+        public Send(int ownerId, int fromSystemId, int toSystemId, int ships,
+                    @org.jspecify.annotations.Nullable Integer beneficiaryId) {
+            this(ownerId, fromSystemId, toSystemId, ships, beneficiaryId, null);
+        }
         public int conquestOwner() { return beneficiaryId == null ? ownerId : beneficiaryId; }
+        public boolean viaDeepSpace() { return Boolean.TRUE.equals(deepSpace); }
     }
 
     record Wait(int ownerId, int fleetId) implements FleetOrder {}

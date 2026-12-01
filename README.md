@@ -99,10 +99,18 @@ limit stay Classic-only.
   shipbuilding. Lowering a system's shipbuilding below its outgoing relocations shortens
   them proportionally and names each change.
 - **Flight range with stations.** Each game has a fixed range per leg, the longest edge
-  of the galaxy's minimum spanning tree. During target selection a dashed circle shows
-  the direct range; targets and the send dialog read **Directly reachable**, **Via N
-  stations** or **No route**. Routes run through owned or allied systems with one full
-  refuelling round per stop; the rules for stops are in the map help.
+  of the galaxy's minimum spanning tree times 1.5 (fixed at creation). During target
+  selection a dashed circle shows the direct range; targets and the send dialog read
+  **Directly reachable**, **Via N stations** or **Deep Space only**. Routes run through
+  owned or allied systems with one full refuelling round per stop; the rules for stops
+  are in the map help.
+- **Deep Space.** A single fleet may fly directly instead, without range or stations, at
+  twice the straight-line travel time and at no other cost. The send dialog shows both
+  arrival rounds and preselects Deep Space when no star road reaches the target.
+  Relocations always use the star roads; computers do not use Deep Space yet. Like every
+  fleet in flight it is invisible to other players. The values are starting values to be
+  tried out and live in `FlightRules` (`RANGE_FACTOR`, `DEEP_SPACE_SLOWDOWN`); the order
+  carries `deepSpace`, the journey a single Deep Space leg.
 - **Alliances.** Unanimous alliance groups with a fixed notice period of three rounds;
   after a departure, stationed and inbound partner fleets return home without fighting.
   Computers accept requests unless they announced their own departure and never found

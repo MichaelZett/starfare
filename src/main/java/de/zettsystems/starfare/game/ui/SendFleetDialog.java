@@ -48,12 +48,23 @@ final class SendFleetDialog {
     }
 
     private record SendContext(GameService game, GameId gameId, int pid,
-                               VisibleSystem from, VisibleSystem to, int openedTurn, SendDialogOutcome outcome) {
+                               VisibleSystem from, VisibleSystem to, int openedTurn, SendDialogOutcome outcome,
+                               Travel travel) {
+        SendContext(GameService game, GameId gameId, int pid, VisibleSystem from, VisibleSystem to, int openedTurn,
+                    SendDialogOutcome outcome) {
+            this(game, gameId, pid, from, to, openedTurn, outcome, new Travel());
+        }
+    }
+
+    /** The chosen way of flying: star roads with stations, or directly through Deep Space. */
+    private static final class Travel {
+        private boolean deepSpace;
     }
 
     private record DialogControls(Input slider, IntegerField shipsInput, Span consequence, Div capacityFill,
                                   Button halfBtn, Button allBtn, Button exceptProductionBtn,
-                                  Checkbox standingCheckbox, Checkbox releaseCheckbox, Button sendBtn) {
+                                  Checkbox standingCheckbox, Checkbox releaseCheckbox, Checkbox deepSpaceCheckbox,
+                                  Button sendBtn) {
     }
 
     private record ConsequenceControls(Span consequence, Div capacityFill, SendContext context,
@@ -142,12 +153,13 @@ final class SendFleetDialog {
         standingCheckbox.addValueChangeListener(event -> conquest.setVisible(conquest.availableFor(ctx.to().ownerId()) && !event.getValue()));
         Checkbox releaseCheckbox = new Checkbox(I18n.t(UiTexts.MAP_SEND_RELEASE_RELOCATIONS, params.reserve()));
         releaseCheckbox.addClassName("send-fleet-release");
+        Checkbox deepSpaceCheckbox = deepSpaceChoice(ctx, relocation);
         Button sendBtn = buildSendButton(ctx, shipsInput, standingCheckbox, releaseCheckbox, dialog, conquest);
         Button cancelBtn = new Button(I18n.t(UiTexts.MAP_DIALOG_CANCEL), _ -> dialog.close());
 
         DialogControls controls = new DialogControls(slider, shipsInput, consequence, capacityFill,
                 halfBtn, allBtn, exceptProductionBtn,
-                standingCheckbox, releaseCheckbox, sendBtn);
+                standingCheckbox, releaseCheckbox, deepSpaceCheckbox, sendBtn);
         standingCheckbox.setValue(relocation || !params.canSend());
         wireStandingToggle(controls, params, amountState);
         applyAmountMode(controls, params, amountState);
@@ -155,6 +167,26 @@ final class SendFleetDialog {
         layoutDialog(dialog, buildHeaderLabels(ctx, params), controls, capacityTrack, cancelBtn, conquest);
         highlightRoute(dialog, ctx);
         dialog.open();
+    }
+
+    /**
+     * Deep Space for a single fleet of the extended rules, with its own arrival round beside the star-road
+     * arrival; chosen from the start when the star roads do not reach the target. Relocations keep the roads.
+     */
+    private static Checkbox deepSpaceChoice(SendContext ctx, boolean relocation) {
+        Checkbox box = new Checkbox();
+        box.addClassName("send-fleet-deep-space");
+        var direct = ctx.game().deepSpaceFor(ctx.gameId(), ctx.pid(), ctx.from().id(), ctx.to().id());
+        if (relocation || direct.isEmpty()) {
+            box.setVisible(false);
+            return box;
+        }
+        int rounds = direct.orElseThrow().rounds();
+        box.setLabel(I18n.t(UiTexts.MAP_SEND_DEEP_SPACE, ctx.openedTurn() + rounds, rounds));
+        boolean roads = ctx.game().routeFor(ctx.gameId(), ctx.pid(), ctx.from().id(), ctx.to().id()).isPresent();
+        ctx.travel().deepSpace = !roads;
+        box.setValue(!roads);
+        return box;
     }
 
     private static void highlightRoute(Dialog dialog, SendContext ctx) {
@@ -182,7 +214,8 @@ final class SendFleetDialog {
         var routeLabel = new de.zettsystems.starfare.navigation.ui.RouteStrip(path, view, ctx.pid(), route.isPresent());
         routeLabel.addClassName("send-fleet-route");
 
-        int travelTurns = travelRounds(ctx);
+        // The star roads' arrival; Deep Space names its own beside its box.
+        int travelTurns = ctx.from().industry() == null ? travelRounds(ctx) : route.map(RoutePreview::rounds).orElse(-1);
         var durationLabel = new Span(travelTurns < 0 ? I18n.t(UiTexts.UX_ROUTE_BLOCKED)
                 : I18n.t(de.zettsystems.starfare.navigation.ui.RouteKeys.ARRIVAL,
                         params.openedTurn() + travelTurns, travelTurns, Math.max(0, path.systems().size() - 2)));
@@ -340,7 +373,8 @@ final class SendFleetDialog {
         // Classic has no conquest partners: its orders carry no claim, as before.
         Integer beneficiary = ctx.from().industry() == null ? null : conquest.beneficiary();
         SendResult result = ctx.game().send(ctx.gameId(), ctx.pid(),
-                new SendRequest(ctx.openedTurn(), ctx.from().id(), ctx.to().id(), ships, beneficiary, release));
+                new SendRequest(ctx.openedTurn(), ctx.from().id(), ctx.to().id(), ships, beneficiary, release,
+                        ctx.travel().deepSpace));
         if (!result.accepted()) {
             Notification.show(rejection(result));
         }
@@ -382,6 +416,10 @@ final class SendFleetDialog {
     private static void wireStandingToggle(DialogControls c, DialogParams params, AmountState state) {
         c.standingCheckbox().addValueChangeListener(_ -> applyAmountMode(c, params, state));
         c.releaseCheckbox().addValueChangeListener(_ -> applyAmountMode(c, params, state));
+        c.deepSpaceCheckbox().addValueChangeListener(event -> {
+            state.consequenceControls.context().travel().deepSpace = Boolean.TRUE.equals(event.getValue());
+            applyAmountMode(c, params, state);
+        });
     }
 
     private static void applyAmountMode(DialogControls c, DialogParams params, AmountState state) {
@@ -389,6 +427,10 @@ final class SendFleetDialog {
         ConsequenceControls consequence = state.consequenceControls;
         int max = standing ? consequence.routingHeadroom() : params.maxShips(Boolean.TRUE.equals(c.releaseCheckbox().getValue()));
         c.releaseCheckbox().setVisible(!standing && params.reserve() > 0);
+        // Relocations always use the star roads.
+        Travel travel = consequence.context().travel();
+        travel.deepSpace = !standing && Boolean.TRUE.equals(c.deepSpaceCheckbox().getValue());
+        c.deepSpaceCheckbox().setEnabled(!standing);
         state.maximum = max;
         state.sliderMax = Math.max(1, max);
         c.slider().getElement().setAttribute("max", String.valueOf(state.sliderMax));
@@ -429,8 +471,10 @@ final class SendFleetDialog {
 
     private static int travelRounds(SendContext ctx) {
         if (ctx.from().industry() == null) { return ctx.game().travelTurns(ctx.gameId(), ctx.from().id(), ctx.to().id()); }
-        return ctx.game().routeFor(ctx.gameId(), ctx.pid(), ctx.from().id(), ctx.to().id())
-                .map(RoutePreview::rounds).orElse(-1);
+        var route = ctx.travel().deepSpace
+                ? ctx.game().deepSpaceFor(ctx.gameId(), ctx.pid(), ctx.from().id(), ctx.to().id())
+                : ctx.game().routeFor(ctx.gameId(), ctx.pid(), ctx.from().id(), ctx.to().id());
+        return route.map(RoutePreview::rounds).orElse(-1);
     }
 
     private static void updateCapacityFill(Div fill, int amount, int capacity) {
@@ -472,7 +516,7 @@ final class SendFleetDialog {
         capacityTrack.getElement().setAttribute("aria-valuemax", "100");
         var body = new VerticalLayout(labels.route(), labels.duration(), labels.available(), labels.production(),
                 c.consequence(), capacityTrack,
-                sliderRow, c.shipsInput(), quickRow, c.releaseCheckbox(), c.standingCheckbox(), conquest,
+                sliderRow, c.shipsInput(), quickRow, c.deepSpaceCheckbox(), c.releaseCheckbox(), c.standingCheckbox(), conquest,
                 labels.details());
         body.setPadding(false);
         body.setSpacing(false);

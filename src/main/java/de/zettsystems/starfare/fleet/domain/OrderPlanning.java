@@ -27,7 +27,7 @@ public final class OrderPlanning {
                 || !Objects.equals(expected.ships(), old.ships())
                 || !Objects.equals(expected.beneficiaryId(), old.beneficiaryId())) { return false; }
         List<FleetOrder> replacement = new ArrayList<>(current);
-        replacement.set(index, new FleetOrder.Send(player, old.fromSystemId(), target, ships, old.beneficiaryId()));
+        replacement.set(index, new FleetOrder.Send(player, old.fromSystemId(), target, ships, old.beneficiaryId(), old.deepSpace()));
         return replace(state, player, replacement);
     }
 
@@ -99,9 +99,9 @@ public final class OrderPlanning {
         java.util.Set<Integer> checked = new java.util.HashSet<>();
         List<ScheduledDeparture> plannedEarlier = new ArrayList<>(state.scheduledDepartures());
         for (FleetOrder order : orders) {
-            if (order instanceof FleetOrder.Send(int owner, int from, int to, int ships, Integer beneficiary)) {
+            if (order instanceof FleetOrder.Send(int owner, int from, int to, int ships, Integer beneficiary, Boolean deepSpace)) {
                 if (owner != player || !ConquestOrders.allowed(state, player, beneficiary)
-                        || !sendable(state, player, from, to, ships)) { return false; }
+                        || !sendable(state, player, from, to, ships, Boolean.TRUE.equals(deepSpace))) { return false; }
                 committed.merge(from, (long) ships, Long::sum);
                 checked.add(from);
             }
@@ -120,8 +120,12 @@ public final class OrderPlanning {
     }
 
     private static boolean sendable(GameState state, int player, int from, int to, int ships) {
+        return sendable(state, player, from, to, ships, false);
+    }
+
+    private static boolean sendable(GameState state, int player, int from, int to, int ships, boolean deepSpace) {
         var source = state.findSystem(from).orElse(null);
         return source != null && Objects.equals(source.ownerId(), player) && ships > 0 && from != to
-                && Routes.plan(state, player, from, to).isPresent();
+                && (deepSpace ? Routes.deepSpace(state, player, from, to) : Routes.plan(state, player, from, to)).isPresent();
     }
 }

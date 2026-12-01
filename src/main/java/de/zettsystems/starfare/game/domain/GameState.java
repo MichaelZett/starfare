@@ -210,7 +210,7 @@ public class GameState {
                     || fleet.ships() <= 0 || journey.finalArrivalTurn() < fleet.arrivalTurn()) {
                 throw new IllegalArgumentException("Fleet and itinerary disagree");
             }
-            for (int leg = 1; leg < journey.stations().size(); leg++) {
+            for (int leg = 1; !journey.viaDeepSpace() && leg < journey.stations().size(); leg++) {
                 if (!Routes.withinRange(this, journey.stations().get(leg - 1), journey.stations().get(leg))) {
                     throw new IllegalArgumentException("Stored itinerary exceeds the fixed flight range");
                 }
@@ -720,10 +720,19 @@ public class GameState {
     }
 
     public int addFleet(int ownerId, int from, int to, int ships) {
+        return addFleet(ownerId, from, to, ships, false);
+    }
+
+    /** {@code deepSpace} flies directly without range or stations, slower (extended rules only). */
+    public int addFleet(int ownerId, int from, int to, int ships, boolean deepSpace) {
         int travelRounds = travelRounds(from, to);        // unverändert
         FlightJourney journey = null;
         int firstTarget = to;
-        if (Routes.limited(this)) {
+        if (deepSpace) {
+            var route = Routes.deepSpace(this, ownerId, from, to).orElseThrow();
+            travelRounds = route.rounds();
+            journey = FlightJourney.deepSpace(from, to, turn + route.rounds());
+        } else if (Routes.limited(this)) {
             var route = Routes.plan(this, ownerId, from, to).orElseThrow();
             firstTarget = route.systems().get(1);
             travelRounds = travelRounds(from, firstTarget);

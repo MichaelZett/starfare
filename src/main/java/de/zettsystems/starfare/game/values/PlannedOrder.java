@@ -16,7 +16,9 @@ public record PlannedOrder(int index, String type,
                         @Nullable Integer standingOrderId, @Nullable Integer arrivalTurn) {
         this(index, type, fromSystemId, toSystemId, fromSystem, toSystem, ships, standing, standingOrderId, arrivalTurn, null);
     }
-    public boolean isSend() { return "map.orderType.send".equals(type); }
+    public static final String SEND = "map.orderType.send";
+    public static final String DEEP_SPACE = "map.orderType.deepSpace";
+    public boolean isSend() { return SEND.equals(type) || DEEP_SPACE.equals(type); }
 
     public PlannedOrder(int index, String type, @Nullable Integer fromSystemId, @Nullable Integer toSystemId,
                         String fromSystem, String toSystem, @Nullable Integer ships,
