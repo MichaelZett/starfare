@@ -63,7 +63,10 @@ gibt, fällt auf die Vorgabe zurück. Der Name wird jedes Mal neu gewürfelt.
 - **Tutorial**: Die Partie zeigt Hilfen zum Lernen, die es im normalen Spiel nicht
   gibt: Die Startkarte erklärt, woraus eine Runde besteht. Neben **Runde abgeben** steht
   der nächste Schritt (System wählen und **Flotte senden**, Ziel anklicken, weitere Flotten
-  oder **Runde abgeben**); das Kreuz daran blendet die Hinweise für dein Konto aus. Eine
+  oder **Runde abgeben**). In Erweitert nennt die Startkarte zusätzlich, was die Regeln
+  ändern, und an eigenen Systemen erklären Hinweise Produktionsaufteilung, Reichweite und
+  Bündnisse. Jeder Hinweis hat einen Haken **Diesen Hinweis nicht mehr anzeigen**; er gilt
+  für dich in dieser Partie, auch nach Neuladen und auf anderen Geräten. Eine
   gestrichelte Raute am System zeigt die Zahl freier Schiffe, wenn dort mehr Schiffe stehen,
   als das System in einer Runde baut. Alle Teilnehmer
   sehen in Warteraum und Kopfzeile, dass es ein Tutorial ist; es zählt nicht in der
@@ -535,8 +538,8 @@ können nicht als Vorlage dienen.
 
 ## Persönliche Einstellungen und Konto
 
-Geschwindigkeit, Ton, Berichtsfilter, Routensuche, Seitenleistenbreite, ausgeblendete
-Tutorial-Hinweise und die Wahl der letzten neuen Partie werden je Konto gespeichert und
+Geschwindigkeit, Ton, Berichtsfilter, Routensuche, Seitenleistenbreite und die Wahl der
+letzten neuen Partie werden je Konto gespeichert und
 bei einer späteren Anmeldung wieder geladen.
 Sprache bleibt sitzungsbezogen; Kartenposition und Zoom werden je Partie in der
 Browsersitzung behalten.

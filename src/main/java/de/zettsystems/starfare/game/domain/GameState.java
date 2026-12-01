@@ -95,6 +95,12 @@ public class GameState {
     /** Seat → the place it held when it timed out; reported with that departure when the game ends. */
     private final Map<Integer, Integer> timedOutPlaces = new HashMap<>();
     public Map<Integer, Integer> timedOutPlaces() { return timedOutPlaces; }
+    /** Tutorial hints each seat chose not to see again in this game, by their stable keys. */
+    private final Map<Integer, Set<String>> dismissedHints = new HashMap<>();
+    public Set<String> dismissedHints(int seat) { return Set.copyOf(dismissedHints.getOrDefault(seat, Set.of())); }
+    public boolean dismissHint(int seat, String key) {
+        return dismissedHints.computeIfAbsent(seat, _ -> new HashSet<>()).add(key);
+    }
     /** Random-event state of SectorForces games: home systems, unstable suns, destroyed systems and pirates. */
     private CosmicState cosmic = CosmicState.EMPTY;
     public CosmicState cosmic() { return cosmic; }
@@ -654,6 +660,7 @@ public class GameState {
         this.industries.clear();
         resignedSeats.clear();
         timedOutPlaces.clear();
+        dismissedHints.clear();
         cosmic = CosmicState.EMPTY;
         navigation = null;
         diplomacy = DiplomacyState.EMPTY;
@@ -818,6 +825,8 @@ public class GameState {
         Map<Integer, ReplayFrame> replayCopy = new HashMap<>(s.replayFrames);
         Map<Integer, List<ScheduledDeparture>> departuresCopy = new HashMap<>();
         s.previousDepartures.forEach((pid, departures) -> departuresCopy.put(pid, List.copyOf(departures)));
+        Map<Integer, Set<String>> hintsCopy = new HashMap<>();
+        s.dismissedHints.forEach((pid, keys) -> hintsCopy.put(pid, Set.copyOf(keys)));
         return new GameStateSnapshot(
                 s.turn, s.nextGlobalFleetId, new HashMap<>(s.nextLocalFleetNo),
                 List.copyOf(s.players), List.copyOf(s.systems), List.copyOf(s.fleets),
@@ -831,7 +840,7 @@ public class GameState {
                 s.battlePresentationEnabled, s.combatRandomnessPercent, s.roundRules, s.stragglerSince,
                   new HashMap<>(s.missedRounds), s.victorySystemPercent, s.originalSetup, new HashMap<>(s.previousOrders), s.ruleset, new HashMap<>(s.industries), s.navigation, s.diplomacy, s.victoryRules(), s.outcome(),
                 Set.copyOf(s.resignedSeats), s.cosmic, Map.copyOf(s.timedOutPlaces), s.extent,
-                List.copyOf(s.scheduledDepartures), departuresCopy);
+                List.copyOf(s.scheduledDepartures), departuresCopy, hintsCopy);
     }
 
     public static GameState fromSnapshot(GameStateSnapshot s) {
@@ -850,6 +859,8 @@ public class GameState {
         if (resigned != null) { c.resignedSeats.addAll(resigned); }
         var timedOutPlaces = s.timedOutPlaces();
         if (timedOutPlaces != null) { c.timedOutPlaces.putAll(timedOutPlaces); }
+        var hints = s.dismissedHints();
+        if (hints != null) { hints.forEach((pid, keys) -> c.dismissedHints.put(pid, new HashSet<>(keys))); }
         c.cosmic = CosmicState.orEmpty(s.cosmic());
         restoreTravel(c, s);
         restoreOrders(c, s);
@@ -1043,6 +1054,7 @@ public class GameState {
         c.industries.putAll(s.industries);
         c.resignedSeats.addAll(s.resignedSeats);
         c.timedOutPlaces.putAll(s.timedOutPlaces);
+        s.dismissedHints.forEach((pid, keys) -> c.dismissedHints.put(pid, new HashSet<>(keys)));
         c.cosmic = s.cosmic;
         c.navigation = s.navigation;
         c.diplomacy = s.diplomacy;

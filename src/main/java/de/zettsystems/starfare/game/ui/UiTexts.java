@@ -370,7 +370,11 @@ public final class UiTexts {
     public static final String TUTORIAL_GUIDE_SOURCE = "tutorial.guide.source";
     public static final String TUTORIAL_GUIDE_TARGET = "tutorial.guide.target";
     public static final String TUTORIAL_GUIDE_SUBMIT = "tutorial.guide.submit";
-    public static final String TUTORIAL_GUIDE_HIDE = "tutorial.guide.hide";
+    public static final String TUTORIAL_HINT_DISMISS = "tutorial.hint.dismiss";
+    public static final String TUTORIAL_HINT_PRODUCTION = "tutorial.hint.extended.production";
+    public static final String TUTORIAL_HINT_RANGE = "tutorial.hint.extended.range";
+    public static final String TUTORIAL_HINT_ALLIANCES = "tutorial.hint.extended.alliances";
+    public static final String START_CARD_TUTORIAL_EXTENDED = "start.card.tutorial.extended";
     public static final String START_CARD_HOME = "start.card.home";
     public static final String START_CARD_OPPONENTS = "start.card.opponents";
     public static final String START_CARD_OPPONENTS_HUMAN = "start.card.opponents.human";

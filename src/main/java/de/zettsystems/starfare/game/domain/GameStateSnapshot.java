@@ -72,7 +72,9 @@ public record GameStateSnapshot(
         @Nullable GalaxyExtent extent,
         // Games saved before joint attacks have no planned later starts.
         @Nullable List<ScheduledDeparture> scheduledDepartures,
-        @Nullable Map<Integer, List<ScheduledDeparture>> previousDepartures) {
+        @Nullable Map<Integer, List<ScheduledDeparture>> previousDepartures,
+        // Games saved before dismissable tutorial hints show all of them.
+        @Nullable Map<Integer, Set<String>> dismissedHints) {
     public GameStateSnapshot(int turn, int nextGlobalFleetId, Map<Integer, Integer> nextLocalFleetNo,
                              List<Player> players, List<StarSystem> systems, List<Fleet> fleets,
                              Map<Integer, TurnReport> reports, Map<Integer, Map<Integer, GameState.Intel>> intel,
@@ -93,6 +95,6 @@ public record GameStateSnapshot(
                 observers, seatByUser, invitedSeats, pendingOrders, standingOrders, nextStandingOrderId,
                 observersAllowed, reentryAllowed, turnStartedAt, visibility, finishedAt, ownershipHistory,
                 replayFrames, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null,
-                null, null);
+                null, null, null);
     }
 }

@@ -221,9 +221,8 @@ fewer ships left, the rest starts. A target that became your own or an ally's is
 still flown to.
 
 With battle speed **Instant**, **Resolve all open battles** acknowledges the complete
-round. Speed, sound, report filters, route search, sidebar width, a hidden tutorial
-guide and the choices of the last new game are saved per account and restored on later
-sign-ins.
+round. Speed, sound, report filters, route search, sidebar width and the choices of the
+last new game are saved per account and restored on later sign-ins.
 
 Use **Use as template / rematch** on your lobby games or in the review of a
 finished game (the bar above the map) to reuse the
@@ -252,7 +251,9 @@ A new game opens with a start card in the same curtain: the own empire, its firs
 (bright on the map) and the number of opponents, of them computers. **Let’s go** frees the
 first round; the card is shown once per account and game. A tutorial adds what a round
 consists of and shows the next step beside **Submit turn** (choose a system and send a fleet,
-click the target, submit); the hint can be hidden for the account.
+click the target, submit). In Extended the start card also names what those rules change, and hints at
+own systems explain the production split, range and alliances. Every tutorial hint has **Don't show this hint
+again**, kept per seat and game in the game state (`GameState.dismissedHints`, stable keys in `TutorialHints`).
 Systems mentioned in a report carry a gold marker on the map. Select a report
 entry to centre the map on it, or select the marker to return to its report
 entry.

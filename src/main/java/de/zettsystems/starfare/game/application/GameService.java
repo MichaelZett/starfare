@@ -143,6 +143,12 @@ public interface GameService {
     /** Whether the game was created as a tutorial and so shows aids for learning the game. */
     boolean isTutorial(GameId gameId);
 
+    /** Keys of the tutorial hints this seat hid in this game. */
+    java.util.Set<String> dismissedHints(GameId gameId, int playerId);
+
+    /** Hides one tutorial hint for this seat in this game; only seated humans of a tutorial, only plain keys. */
+    boolean dismissHint(GameId gameId, int playerId, String key);
+
     boolean isObserver(GameId gameId, @Nullable String playerId);
 
     boolean observersAllowed(GameId gameId);

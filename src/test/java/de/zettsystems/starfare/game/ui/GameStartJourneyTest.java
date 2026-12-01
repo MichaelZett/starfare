@@ -1,6 +1,5 @@
 package de.zettsystems.starfare.game.ui;
 
-import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.html.Div;
 import de.zettsystems.starfare.game.application.BattleAcknowledgementService;
 import org.junit.jupiter.api.Test;
@@ -56,10 +55,11 @@ class GameStartJourneyTest extends AbstractMapJourneyTest {
         assertThat(step()).isEqualTo("submit");
         assertThat(text("tutorial-guide")).contains("„Runde abgeben“");
 
-        test(find(Button.class).withClassName("tutorial-guide-hide").single()).click();
+        test(find(com.vaadin.flow.component.checkbox.Checkbox.class, find(TutorialGuide.class).single()).single()).click();
         assertThat(guideShown()).isFalse();
         reloadMap();
-        assertThat(guideShown()).as("hidden for good").isFalse();
+        assertThat(guideShown()).as("hidden for good in this game").isFalse();
+        assertThat(games.dismissedHints(id, player)).containsExactly("guide.submit");
     }
 
     @Test

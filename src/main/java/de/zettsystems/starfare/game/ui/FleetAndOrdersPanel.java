@@ -55,6 +55,7 @@ final class FleetAndOrdersPanel extends VerticalLayout {
     private boolean readOnly;
     /** The open event of the round walkthrough; while there is one, the panel offers no orders. */
     private RoundWalkthrough.@Nullable Step walkthrough;
+    private TutorialHints hints = TutorialHints.NONE;
     private final de.zettsystems.starfare.economy.values.ProductionInputs productionInputs = new de.zettsystems.starfare.economy.values.ProductionInputs();
     private boolean battlePresentationEnabled;
     private @Nullable GameId gameId;
@@ -274,8 +275,13 @@ final class FleetAndOrdersPanel extends VerticalLayout {
         showReport();
     }
 
+    /** Set before {@link #update}: the tutorial hints the seated player still sees. */
+    void tutorialHints(TutorialHints value) {
+        hints = value;
+    }
+
     /** A fresh card of the open walkthrough event for the curtain in front of the board. */
-    Optional<Div> walkthroughCard(boolean tutorial) {
+    Optional<Div> walkthroughCard() {
         RoundWalkthrough.Step step = walkthrough;
         PlayerViewState view = currentView;
         TurnReport report = view == null ? null : view.report();
@@ -284,7 +290,7 @@ final class FleetAndOrdersPanel extends VerticalLayout {
         }
         boolean replay = battlePresentationEnabled && BattleReplay.from(step.event()).isPresent();
         List<TurnEvent> events = report.events();
-        return Optional.of(RoundWalkthrough.card(step, replay, tutorial, () -> openNextPendingBattle(events, step.eventIndex())));
+        return Optional.of(RoundWalkthrough.card(step, replay, hints, () -> openNextPendingBattle(events, step.eventIndex())));
     }
 
     private static int valueOrZero(@Nullable Integer value) {
@@ -383,6 +389,7 @@ final class FleetAndOrdersPanel extends VerticalLayout {
         owner.addClassName("system-details-owner");
         detailsPage.add(heading, owner, systemHeaderMetrics(system, ProductionFlow.at(system.id(), view.standingOrders())));
         renderSystemActions(system, targetSelectionActive);
+        renderExtendedHints(system);
         renderSystemTransfers(view, system);
         VerticalLayout operations = page();
         VerticalLayout background = page();
@@ -406,6 +413,15 @@ final class FleetAndOrdersPanel extends VerticalLayout {
         }
         renderOwnershipHistory(view, system, background);
         detailsPage.add(backgroundDetails);
+    }
+
+    /** Tutorial only: how range and alliances work, at the player's own systems of the extended rules. */
+    private void renderExtendedHints(VisibleSystem system) {
+        if (readOnly || system.industry() == null || system.availableShips() == null) { return; }
+        hints.hint(TutorialHints.EXTENDED_RANGE, I18n.t(UiTexts.TUTORIAL_HINT_RANGE)).ifPresent(detailsPage::add);
+        if (diplomacyAvailable) {
+            hints.hint(TutorialHints.EXTENDED_ALLIANCES, I18n.t(UiTexts.TUTORIAL_HINT_ALLIANCES)).ifPresent(detailsPage::add);
+        }
     }
 
     private void renderSystemTransfers(PlayerViewState view, VisibleSystem system) {
@@ -482,6 +498,9 @@ final class FleetAndOrdersPanel extends VerticalLayout {
                 split -> onProductionAllocation.apply(new de.zettsystems.starfare.economy.values.ProductionAllocation(system.id(), view.turn(), split.expansion(),
                         input.saved()))), input);
         detailsPage.add(panel);
+        if (editable) {
+            hints.hint(TutorialHints.EXTENDED_PRODUCTION, I18n.t(UiTexts.TUTORIAL_HINT_PRODUCTION)).ifPresent(detailsPage::add);
+        }
     }
 
     private void renderOwnershipHistory(PlayerViewState view, VisibleSystem system, VerticalLayout background) {

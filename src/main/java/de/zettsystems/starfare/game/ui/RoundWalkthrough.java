@@ -169,17 +169,16 @@ final class RoundWalkthrough {
      * other event (and every battle at instant speed) shows its result and continues. {@link RoundCurtain} holds it
      * in front of the board. Only the tutorial explains why the orders wait.
      */
-    static Div card(Step step, boolean replay, boolean tutorial, Runnable action) {
+    static Div card(Step step, boolean replay, TutorialHints hints, Runnable action) {
         Span title = new Span(I18n.t(UiTexts.ROUND_WALKTHROUGH_TITLE, step.turn()));
         title.addClassName("round-walkthrough-title");
         Span progress = new Span(I18n.t(UiTexts.ROUND_WALKTHROUGH_PROGRESS, step.position(), step.total()));
         progress.addClassName("round-walkthrough-progress");
         Div heading = new Div();
-        if (tutorial) {
-            Span hint = new Span(I18n.t(UiTexts.ROUND_WALKTHROUGH_HINT));
+        hints.hint(TutorialHints.WALKTHROUGH_WAITING, I18n.t(UiTexts.ROUND_WALKTHROUGH_HINT)).ifPresent(hint -> {
             hint.addClassName("round-walkthrough-hint");
             heading.add(hint);
-        }
+        });
         heading.add(progress);
         heading.addClassName("round-walkthrough-heading");
         Span text = new Span(RoundEventTexts.text(step.event(), replay));

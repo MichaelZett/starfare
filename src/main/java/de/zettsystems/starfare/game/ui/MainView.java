@@ -105,6 +105,7 @@ public class MainView extends VerticalLayout implements BeforeEnterObserver, Mat
     private RoundWalkthrough.MapMarks walkthroughMarks = RoundWalkthrough.MapMarks.NONE;
     /** Seated players go through the located events of the round before they may give orders. */
     private boolean walkthroughOpen;
+    private TutorialHints hints = TutorialHints.NONE;
     private @Nullable Integer startSystemId;
     /** No orders: the walkthrough is open or the game is decided. */
     private boolean planningLocked;
@@ -678,6 +679,8 @@ public class MainView extends VerticalLayout implements BeforeEnterObserver, Mat
         selectPendingReplayEvent(view);
         boolean newFocus = start != null ? focusStart(start) : focusWalkthrough(view, step);
         fleetsPanel.walkthrough(step);
+        hints = tutorialHints(observer, playerId);
+        fleetsPanel.tutorialHints(hints);
         configureHeader(view, observer, playerId);
         renderMapAndSidebar(view, playerId, observer);
         if (advancedTurn) {
@@ -702,7 +705,16 @@ public class MainView extends VerticalLayout implements BeforeEnterObserver, Mat
         if (start != null) {
             return startCard(view, playerId, start);
         }
-        return fleetsPanel.walkthroughCard(game.isTutorial(gameId)).orElse(null);
+        return fleetsPanel.walkthroughCard().orElse(null);
+    }
+
+    /** The tutorial hints of the seated player; hiding one keeps it hidden for this seat in this game. */
+    private TutorialHints tutorialHints(boolean observer, int playerId) {
+        if (observer || playerId < 0 || !game.isTutorial(gameId)) { return TutorialHints.NONE; }
+        return new TutorialHints(true, game.dismissedHints(gameId, playerId), key -> {
+            game.dismissHint(gameId, playerId, key);
+            refresh();
+        });
     }
 
     /** Alliance actions and allied owners for a seated player; spectators and the review see no diplomacy. */
@@ -759,7 +771,8 @@ public class MainView extends VerticalLayout implements BeforeEnterObserver, Mat
                 .map(Player::empireNameOrName)
                 .orElse("");
         var start = new StartCard.Start(empire, home.name(), others.size(), (int) others.stream().filter(Player::ai).count());
-        return StartCard.card(start, game.isTutorial(gameId), () -> {
+        boolean extended = view.systems().stream().anyMatch(system -> system.industry() != null);
+        return StartCard.card(start, game.isTutorial(gameId), extended, () -> {
             acknowledgements.confirmStart(gameId);
             refresh();
         });
@@ -875,7 +888,7 @@ public class MainView extends VerticalLayout implements BeforeEnterObserver, Mat
         header.setGameName(game.gameNameOf(gameId));
         boolean tutorial = game.isTutorial(gameId);
         header.setTutorial(tutorial);
-        header.showGuide(guideSituation(view, status, tutorial && !observer && !reviewing, playerId));
+        header.showGuide(guideSituation(view, status, tutorial && !observer && !reviewing, playerId), hints);
         header.setEmpireName(observer ? "" : view.players().stream().filter(player -> player.id() == playerId)
                 .map(de.zettsystems.starfare.game.values.Player::empireNameOrName).findFirst().orElse(""));
         header.updateTurnAction(status, playerId, observer, view.gameOver() || walkthroughOpen);

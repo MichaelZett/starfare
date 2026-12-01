@@ -27,7 +27,8 @@ final class StartCard {
                 : UiTexts.START_CARD_OPPONENTS;
     }
 
-    static Div card(Start start, boolean tutorial, Runnable begin) {
+    /** {@code extended} adds, in a tutorial, what the extended rules change. */
+    static Div card(Start start, boolean tutorial, boolean extended, Runnable begin) {
         Span title = new Span(I18n.t(UiTexts.START_CARD_TITLE));
         title.addClassName("round-walkthrough-title");
         Span home = new Span(I18n.t(UiTexts.START_CARD_HOME, start.empire(), start.home()));
@@ -39,6 +40,11 @@ final class StartCard {
             Span firstRound = new Span(I18n.t(UiTexts.START_CARD_TUTORIAL));
             firstRound.addClassName("round-walkthrough-hint");
             card.add(firstRound);
+            if (extended) {
+                Span rules = new Span(I18n.t(UiTexts.START_CARD_TUTORIAL_EXTENDED));
+                rules.addClassName("round-walkthrough-hint");
+                card.add(rules);
+            }
         }
         Button go = new Button(I18n.t(UiTexts.START_CARD_BEGIN), _ -> begin.run());
         go.addThemeVariants(ButtonVariant.PRIMARY);

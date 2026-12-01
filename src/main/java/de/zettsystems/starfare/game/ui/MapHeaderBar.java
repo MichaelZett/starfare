@@ -95,8 +95,8 @@ final class MapHeaderBar extends HorizontalLayout {
     }
 
     /** The next step of a tutorial round beside the button that ends it; nothing outside a tutorial. */
-    void showGuide(TutorialGuide.Situation situation) {
-        guide.show(situation);
+    void showGuide(TutorialGuide.Situation situation, TutorialHints hints) {
+        guide.show(situation, hints);
     }
 
     /** Every seat and every observer sees that the game is a tutorial. */

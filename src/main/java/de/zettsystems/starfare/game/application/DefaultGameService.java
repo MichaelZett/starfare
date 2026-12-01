@@ -567,6 +567,22 @@ public class DefaultGameService implements GameService {
                 .orElse(false);
     }
 
+    private static final java.util.regex.Pattern HINT_KEY = java.util.regex.Pattern.compile("[a-z_]+([.][a-z_]+)*");
+    private static final int MAX_HINT_KEY = 64;
+
+    @Override
+    public java.util.Set<String> dismissedHints(GameId gameId, int playerId) {
+        return registry.find(gameId).map(_ -> registry.readState(gameId, state -> state.dismissedHints(playerId)))
+                .orElse(java.util.Set.of());
+    }
+
+    @Override
+    public boolean dismissHint(GameId gameId, int playerId, String key) {
+        if (key.length() > MAX_HINT_KEY || !HINT_KEY.matcher(key).matches() || registry.find(gameId).isEmpty()) { return false; }
+        return registry.writeState(gameId, state -> state.tutorial() && state.joinedHumanPlayerIds().contains(playerId)
+                && state.dismissHint(playerId, key));
+    }
+
     @Override
     public boolean isTutorial(GameId gameId) {
         return registry.find(gameId).map(s -> s.readState(GameState::tutorial)).orElse(false);

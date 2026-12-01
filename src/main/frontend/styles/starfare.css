@@ -1106,12 +1106,13 @@ html[data-gp-game="starfare"] {
 /* The next step of a tutorial round, beside the button that ends it. */
 .tutorial-guide {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: .25rem;
-    max-width: min(26rem, 42vw);
-    padding: .2rem .25rem .2rem .7rem;
+    column-gap: .5rem;
+    max-width: min(30rem, 46vw);
+    padding: .2rem .7rem;
     border: 1px solid #ffc14f;
-    border-radius: 999px;
+    border-radius: .75rem;
     background: #1c1606;
     color: #ffe3a3;
     font-size: .85rem;
@@ -1119,7 +1120,25 @@ html[data-gp-game="starfare"] {
 }
 
 .tutorial-guide[hidden] { display: none; }
-.tutorial-guide-hide { flex: none; color: #ffe3a3; }
+
+/* A tutorial hint with its own "do not show again" box (per seat and game). */
+.tutorial-hint {
+    display: flex;
+    flex-direction: column;
+    gap: .15rem;
+    margin: .4rem 0;
+    padding: .45rem .7rem;
+    border: 1px solid #ffc14f;
+    border-radius: .6rem;
+    background: #1c1606;
+    color: #ffe3a3;
+    font-size: .85rem;
+    line-height: 1.35;
+}
+
+.tutorial-hint[hidden] { display: none; }
+.tutorial-hint-dismiss { font-size: .75rem; color: #ffe3a3; }
+.tutorial-hint-dismiss::part(label) { color: #ffe3a3; }
 
 @media (max-width: 700px) {
     .tutorial-guide { max-width: 55vw; font-size: .75rem; }
