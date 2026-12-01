@@ -81,9 +81,15 @@ Extended is Classic plus four things; events, start balance by position and the 
 limit stay Classic-only.
 
 - **Industrial expansion.** Every system has a capacity, starting at its production and
-  capped at 50. The system details show one **Expansion** control (number field with
-  step buttons and a slider from 0 to the capacity); the rest of the capacity builds
-  ships. A result line reads e.g. "6 ships/round · Expansion 4/10 · done in 3 rounds".
+  capped at 50. Expansion is planned as a share of the capacity in percent: **Expansion in
+  the empire** sets one share for every system that follows the empire (also systems
+  conquered later), **Like the empire** can be cleared to give a system its own share
+  (number field and slider 0–100 %), and **Expand up to capacity** is an optional target
+  after which everything goes back to shipbuilding. Every round the share becomes whole
+  points of the current capacity, rounded half up (`ExpansionPolicy`, stored per system and
+  player in `GameState`, snapshot field `expansionPlans`; saves from before keep their
+  points as an own share). Computer players still plan points. The rest of the capacity
+  builds ships. A result line reads e.g. "6 ships/round · Expansion 4/10 · done in 3 rounds".
   The map label adds the expansion share after the production, e.g. `P:3 ↑1`.
   Numbers and step buttons save at once, the slider when released; dragging only
   previews. The next level costs `min(2*C, max(2, ceil(C*C/10)))` points at capacity C

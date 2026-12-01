@@ -248,7 +248,8 @@ public class DefaultPlayerViewBuilder implements PlayerViewBuilder {
         IndustryView base = industryView(state.industries(), system, available, reachable);
         if (base == null) { return null; }
         return new IndustryView(base.capacity(), base.expansionAllocation(), base.expansionProgress(),
-                base.expansionCost(), base.nextDelivery(), planned);
+                base.expansionCost(), base.nextDelivery(), planned, state.expansionPolicy(system.id()),
+                state.empireExpansionShare(player));
     }
 
     private static @Nullable IndustryView industryView(@Nullable Map<Integer, Industry> industries,

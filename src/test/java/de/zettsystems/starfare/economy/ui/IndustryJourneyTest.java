@@ -43,12 +43,14 @@ class IndustryJourneyTest extends AbstractEconomyUiTest {
         openGame(EconomyUiStates.industry(), "Industry Browserless");
         assertThat(text("industry-panel")).contains("Kapazität 10 / 50");
         assertThat(text("production-result").strip()).isEqualTo("10 Schiffe/Runde · Ausbau 0/10");
+        assertThat(slider().isEnabled()).as("the system follows the empire").isFalse();
+        ownShare(0);
         // Dragging only previews; nothing is saved until the slider is released.
-        DomEvents.previewRange(slider(), 8);
+        DomEvents.previewRange(slider(), 80);
         assertThat(text("production-result").strip()).isEqualTo("2 Schiffe/Runde · Ausbau 8/10 · fertig in 2 Runden");
         assertThat(savedExpansion()).isZero();
 
-        enter("industry-expansion", 4);
+        enter("industry-expansion", 40);
         assertThat(text("production-save-status")).contains("Gespeichert");
         assertThat(text("production-result").strip()).isEqualTo("6 Schiffe/Runde · Ausbau 4/10 · fertig in 3 Runden");
         assertThat(savedExpansion()).isEqualTo(4);
@@ -57,7 +59,7 @@ class IndustryJourneyTest extends AbstractEconomyUiTest {
         assertThat(text("system-metric-rate")).contains("6 (+0/Runde)");
 
         reloadMap();
-        assertThat(field("industry-expansion").getValue()).isEqualTo(4);
+        assertThat(field("industry-expansion").getValue()).isEqualTo(40);
         test(button("Runde abgeben")).click();
         runPendingUiAccess();
         assertThat(viewText()).contains("Abgegeben");
@@ -70,6 +72,7 @@ class IndustryJourneyTest extends AbstractEconomyUiTest {
         select("Alpha");
         assertThat(viewText()).contains("Runde 4");
         assertThat(text("industry-panel")).contains("Kapazität 11 / 50");
+        // 40 % of the new capacity 11 are still 4 points.
         assertThat(text("production-result").strip()).isEqualTo("7 Schiffe/Runde · Ausbau 6/13 · fertig in 3 Runden");
         assertThat(garrison()).isEqualTo(12);
 

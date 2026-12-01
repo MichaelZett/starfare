@@ -89,9 +89,33 @@ public class DefaultGameService implements GameService {
     private @org.jspecify.annotations.Nullable List<de.zettsystems.starfare.game.values.RelocationAdjustment> allocate(
             GameState state, int player, de.zettsystems.starfare.economy.values.ProductionAllocation plan) {
         int before = state.expectedShipProduction(plan.systemId());
-        if (!economy.allocateExpansion(state, player, plan.systemId(), plan.expansionPoints())) { return null; }
-        if (state.expectedShipProduction(plan.systemId()) >= before) { return List.of(); }
-        return fleetService.trimRelocations(state, player, plan.systemId());
+        if (!economy.planExpansion(state, player, plan.systemId(), plan.policy())) { return null; }
+        return trimmed(state, player, plan.systemId(), before);
+    }
+
+    /** Shortens the system's outgoing relocations when its expected shipbuilding dropped below them. */
+    private List<de.zettsystems.starfare.game.values.RelocationAdjustment> trimmed(GameState state, int player, int systemId, int before) {
+        if (state.expectedShipProduction(systemId) >= before) { return List.of(); }
+        return fleetService.trimRelocations(state, player, systemId);
+    }
+
+    @Override
+    public de.zettsystems.starfare.economy.values.ProductionCommit commitEmpireShare(GameId id, String account, int turn, int share) {
+        var rejected = de.zettsystems.starfare.economy.values.ProductionCommit.REJECTED;
+        if (!isRunningGame(id)) { return rejected; }
+        var result = registry.writeState(id, state -> {
+            Integer player = state.activeSeat(account);
+            if (player == null || !canPlan(state, player, turn)) { return rejected; }
+            Map<Integer, Integer> before = new java.util.HashMap<>();
+            state.systems().forEach(system -> before.put(system.id(), state.expectedShipProduction(system.id())));
+            var changed = economy.planEmpireExpansion(state, player, share);
+            if (changed.isEmpty()) { return rejected; }
+            List<de.zettsystems.starfare.game.values.RelocationAdjustment> relocations = new java.util.ArrayList<>();
+            changed.orElseThrow().forEach(system -> relocations.addAll(trimmed(state, player, system, before.getOrDefault(system, 0))));
+            return new de.zettsystems.starfare.economy.values.ProductionCommit(true, relocations);
+        });
+        if (result.accepted()) { broadcaster.publish(new GameEvent.ProductionAllocationChanged(id)); }
+        return result;
     }
 
     private boolean canPlan(GameState state, int player, int expectedTurn) {

@@ -2,6 +2,8 @@ package de.zettsystems.starfare.game.domain;
 
 import de.zettsystems.starfare.diplomacy.values.DiplomacyState;
 import de.zettsystems.starfare.economy.domain.Industry;
+import de.zettsystems.starfare.economy.values.ExpansionPlans;
+import de.zettsystems.starfare.economy.values.ExpansionPolicy;
 import de.zettsystems.starfare.fleet.values.FleetOrder;
 import de.zettsystems.starfare.fleet.values.ScheduledDeparture;
 import de.zettsystems.starfare.game.values.*;
@@ -97,6 +99,10 @@ public class GameState {
     public Map<Integer, Integer> timedOutPlaces() { return timedOutPlaces; }
     /** Tutorial hints each seat chose not to see again in this game, by their stable keys. */
     private final Map<Integer, Set<String>> dismissedHints = new HashMap<>();
+    /** Expansion policy per system of a human player; absent means "like the empire". */
+    private final Map<Integer, ExpansionPolicy> expansionPolicies = new HashMap<>();
+    /** Expansion share in percent per human player, for every system that follows the empire. */
+    private final Map<Integer, Integer> empireExpansionShares = new HashMap<>();
     public Set<String> dismissedHints(int seat) { return Set.copyOf(dismissedHints.getOrDefault(seat, Set.of())); }
     public boolean dismissHint(int seat, String key) {
         return dismissedHints.computeIfAbsent(seat, _ -> new HashSet<>()).add(key);
@@ -136,6 +142,38 @@ public class GameState {
     public void initializeIndustry() {
         if (!ruleset.isExtended() || !industries.isEmpty()) { return; }
         systems.forEach(system -> industries.put(system.id(), Industry.establish(system.productionPerTurn())));
+    }
+
+    public ExpansionPolicy expansionPolicy(int systemId) {
+        return expansionPolicies.getOrDefault(systemId, ExpansionPolicy.EMPIRE);
+    }
+
+    public int empireExpansionShare(int playerId) { return empireExpansionShares.getOrDefault(playerId, 0); }
+
+    public void chooseExpansionPolicy(int systemId, ExpansionPolicy policy) {
+        if (policy.equals(ExpansionPolicy.EMPIRE)) { expansionPolicies.remove(systemId); }
+        else { expansionPolicies.put(systemId, policy); }
+    }
+
+    public void chooseEmpireExpansionShare(int playerId, int share) {
+        if (!ExpansionPolicy.validShare(share)) { throw new IllegalArgumentException("Invalid expansion share"); }
+        empireExpansionShares.put(playerId, share);
+    }
+
+    /**
+     * Sets the system's split from its owner's policy. Computer players plan points themselves and are left
+     * alone, as are neutral systems.
+     */
+    public void applyExpansionPolicy(int systemId) {
+        Industry current = industries.get(systemId);
+        StarSystem system = findSystem(systemId).orElse(null);
+        if (current == null || system == null || !plansByShare(system.ownerId())) { return; }
+        int points = expansionPolicy(systemId).points(current.capacity(), empireExpansionShare(Objects.requireNonNull(system.ownerId())));
+        if (points != current.expansionAllocation()) { planIndustrialExpansion(systemId, current.allocateExpansion(points)); }
+    }
+
+    private boolean plansByShare(@Nullable Integer ownerId) {
+        return ownerId != null && players.stream().anyMatch(player -> player.id() == ownerId && !player.ai());
     }
 
     public void planIndustrialExpansion(int systemId, Industry planned) {
@@ -661,6 +699,8 @@ public class GameState {
         resignedSeats.clear();
         timedOutPlaces.clear();
         dismissedHints.clear();
+        expansionPolicies.clear();
+        empireExpansionShares.clear();
         cosmic = CosmicState.EMPTY;
         navigation = null;
         diplomacy = DiplomacyState.EMPTY;
@@ -766,9 +806,19 @@ public class GameState {
         throw new IllegalArgumentException("System not found: " + id);
     }
 
-    /** Conquest keeps capacity and progress; the new owner starts with the whole capacity on shipbuilding. */
+    /**
+     * Conquest keeps capacity and progress and drops the former owner's policy; a human conqueror expands with
+     * the empire's share at once, everyone else starts with the whole capacity on shipbuilding.
+     */
     private StarSystem captureIndustry(int id, StarSystem updated) {
-        Industry captured = industries.computeIfPresent(id, (_, industry) -> industry.captured());
+        expansionPolicies.remove(id);
+        Integer owner = updated.ownerId();
+        Industry captured = industries.computeIfPresent(id, (_, industry) -> {
+            Industry cleared = industry.captured();
+            return plansByShare(owner) && !updated.neutral()
+                    ? cleared.allocateExpansion(ExpansionPolicy.EMPIRE.points(cleared.capacity(), empireExpansionShare(Objects.requireNonNull(owner))))
+                    : cleared;
+        });
         return captured == null ? updated : updated.planShipbuilding(captured.shipbuilding());
     }
 
@@ -840,7 +890,24 @@ public class GameState {
                 s.battlePresentationEnabled, s.combatRandomnessPercent, s.roundRules, s.stragglerSince,
                   new HashMap<>(s.missedRounds), s.victorySystemPercent, s.originalSetup, new HashMap<>(s.previousOrders), s.ruleset, new HashMap<>(s.industries), s.navigation, s.diplomacy, s.victoryRules(), s.outcome(),
                 Set.copyOf(s.resignedSeats), s.cosmic, Map.copyOf(s.timedOutPlaces), s.extent,
-                List.copyOf(s.scheduledDepartures), departuresCopy, hintsCopy);
+                List.copyOf(s.scheduledDepartures), departuresCopy, hintsCopy,
+                new ExpansionPlans(s.expansionPolicies, s.empireExpansionShares));
+    }
+
+    /** Games saved before expansion shares keep each human system's points as its own share. */
+    private static void restoreExpansionPlans(GameState c, @Nullable ExpansionPlans plans) {
+        if (plans != null) {
+            c.expansionPolicies.putAll(plans.systems());
+            c.empireExpansionShares.putAll(plans.empire());
+            return;
+        }
+        c.industries.forEach((systemId, industry) -> {
+            Integer owner = c.findSystem(systemId).map(StarSystem::ownerId).orElse(null);
+            if (industry.expansionAllocation() > 0 && c.plansByShare(owner)) {
+                c.expansionPolicies.put(systemId, ExpansionPolicy.share(
+                        ExpansionPolicy.shareFor(industry.capacity(), industry.expansionAllocation())));
+            }
+        });
     }
 
     public static GameState fromSnapshot(GameStateSnapshot s) {
@@ -911,6 +978,7 @@ public class GameState {
         }
         var industry = s.industries();
         if (industry != null) { c.industries.putAll(industry); }
+        restoreExpansionPlans(c, s.expansionPlans());
         s.pendingOrders().forEach((pid, orders) -> c.pendingOrders.put(pid, new ArrayList<>(orders)));
         c.validateIndustry();
     }
@@ -1055,6 +1123,8 @@ public class GameState {
         c.resignedSeats.addAll(s.resignedSeats);
         c.timedOutPlaces.putAll(s.timedOutPlaces);
         s.dismissedHints.forEach((pid, keys) -> c.dismissedHints.put(pid, new HashSet<>(keys)));
+        c.expansionPolicies.putAll(s.expansionPolicies);
+        c.empireExpansionShares.putAll(s.empireExpansionShares);
         c.cosmic = s.cosmic;
         c.navigation = s.navigation;
         c.diplomacy = s.diplomacy;

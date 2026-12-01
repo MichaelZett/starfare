@@ -32,8 +32,9 @@ public final class ProductionInputs {
     public enum Status { NONE, SAVED, NOT_SAVED }
 
     public static final class Input {
-        private AllocationSplit saved;
-        private AllocationSplit allocation;
+        private AllocationSplit savedSplit;
+        private ExpansionPolicy saved;
+        private ExpansionPolicy policy;
         private IndustryView industry;
         private int turn;
         private @Nullable Integer focus;
@@ -42,39 +43,50 @@ public final class ProductionInputs {
 
         private Input(int turn, IndustryView industry) {
             this.turn = turn; this.industry = industry;
-            saved = AllocationSplit.saved(industry); allocation = saved;
+            savedSplit = AllocationSplit.saved(industry);
+            saved = industry.policy(); policy = saved;
         }
-        public AllocationSplit allocation() { return allocation; }
-        public AllocationSplit saved() { return saved; }
+        /** The split the current policy gives at the current capacity. */
+        public AllocationSplit allocation() {
+            int points = policy.points(industry.capacity(), industry.empireShare());
+            return new AllocationSplit(industry.capacity() - points, points);
+        }
+        /** The split the server holds; a commit is only accepted on top of it. */
+        public AllocationSplit saved() { return savedSplit; }
+        public ExpansionPolicy policy() { return policy; }
         public IndustryView industry() { return industry; }
         public int turn() { return turn; }
-        public boolean changed() { return !allocation.equals(saved); }
+        public boolean changed() { return !policy.equals(saved); }
         public @Nullable Integer focus() { return focus; }
         public void focus(@Nullable Integer control) { focus = control; }
         public Status status() { return status; }
         public List<RelocationAdjustment> relocations() { return relocations; }
-        /** Sets the expansion share; shipbuilding receives the rest of the capacity. */
-        public void expansion(int value) {
-            allocation = allocation.adjust(AllocationSplit.EXPANSION_INDEX, value, AllocationSplit.limits(industry));
+        /** An own share in percent; the system no longer follows the empire. */
+        public void share(int percent) {
+            policy = new ExpansionPolicy(Math.clamp(percent, 0, ExpansionPolicy.MAX_SHARE), policy.target());
             status = Status.NONE;
         }
-        public boolean valid() {
-            int[] limits = AllocationSplit.limits(industry);
-            return allocation.total() == industry.capacity()
-                    && allocation.ships() <= limits[AllocationSplit.SHIPS_INDEX]
-                    && allocation.expansion() <= limits[AllocationSplit.EXPANSION_INDEX];
+        /** Back to the empire's share, or an own share that starts at the empire's. */
+        public void followEmpire(boolean follow) {
+            policy = new ExpansionPolicy(follow ? null : industry.empireShare(), policy.target());
+            status = Status.NONE;
         }
-        /** The server accepted the current allocation; it is the expected base of the next save. */
+        /** Expand only up to this capacity; null expands without end. */
+        public void target(@Nullable Integer capacity) {
+            policy = policy.withTarget(capacity == null ? null : Math.clamp(capacity, 2, EconomyRules.MAX_CAPACITY));
+            status = Status.NONE;
+        }
+        /** The server accepted the current policy; it is the expected base of the next save. */
         public void accepted(List<RelocationAdjustment> shortened) {
-            saved = allocation; status = Status.SAVED; relocations = List.copyOf(shortened);
+            saved = policy; savedSplit = allocation(); status = Status.SAVED; relocations = List.copyOf(shortened);
         }
         /** The server refused: show the stored plan again, never the refused wish. */
-        public void rejected() { allocation = saved; status = Status.NOT_SAVED; relocations = List.of(); }
+        public void rejected() { policy = saved; status = Status.NOT_SAVED; relocations = List.of(); }
         /** A server update always wins; a new round also clears the previous feedback. */
         public void observe(int currentTurn, IndustryView current) {
             if (currentTurn != turn) { status = Status.NONE; relocations = List.of(); focus = null; }
             turn = currentTurn; industry = current;
-            saved = AllocationSplit.saved(current); allocation = saved;
+            savedSplit = AllocationSplit.saved(current); saved = current.policy(); policy = saved;
         }
     }
 }

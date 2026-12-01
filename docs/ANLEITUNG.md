@@ -556,17 +556,28 @@ Lage und Rundenlimit gibt es nur in Klassisch. Partien der früheren erweiterten
 
 ### Industrie
 
-Jedes System hat eine Kapazität, anfangs so groß wie seine Produktion, höchstens 50. In den
-Systemdetails eines eigenen Systems steht unter **Industrie** die Kapazität (etwa
-„Kapazität 10 / 50“) und ein einziger Regler **Ausbau**: Zahlenfeld mit Plus/Minus und
-Schieberegler von 0 bis zur Kapazität. Der Rest der Kapazität baut Schiffe. Darunter steht
+Jedes System hat eine Kapazität, anfangs so groß wie seine Produktion, höchstens 50. Der
+Ausbau wird als Anteil der Kapazität in Prozent geplant, nicht in Punkten; der Rest der
+Kapazität baut Schiffe. In den Systemdetails eines eigenen Systems steht unter **Industrie**
+die Kapazität (etwa „Kapazität 10 / 50“) und darunter:
+
+- **Ausbau im Reich**: ein Anteil für alle Systeme, die dem Reich folgen, auch für später
+  eroberte. Eine Änderung hier wirkt sofort auf alle diese Systeme.
+- **Wie Reich (25 %)**: Vorgabe für jedes System. Wer den Haken entfernt, gibt dem System
+  einen eigenen Anteil im Feld **Ausbau** (Zahlenfeld mit Plus/Minus und Schieberegler von 0
+  bis 100 %).
+- **Ausbau bis Kapazität**: optionales Ziel. Ist die Kapazität erreicht, geht der ganze Anteil
+  wieder in den Schiffbau. Leer heißt ohne Ziel.
+
+Die Punkte ergeben sich jede Runde aus Anteil und aktueller Kapazität, kaufmännisch gerundet
+(25 % von 10 sind 3 Punkte); der Anteil wächst also mit der Kapazität mit. Darunter steht
 eine Ergebniszeile, etwa „6 Schiffe/Runde · Ausbau 4/10 · fertig in 3 Runden“: Schiffe je
 Runde, der Ausbaufortschritt nach der nächsten Runde und die Runden bis zur nächsten Stufe.
 Ohne Ausbau fehlt die Rundenangabe; bei Kapazität 50 steht dort „Maximale Kapazität
 erreicht“. Nach der Rundenabgabe bleibt nur die Ergebniszeile. Auf der Karte steht der Ausbau
 hinter der Produktion: `P:3 ↑1` heißt 3 Schiffe je Runde und 1 Kapazitätspunkt im Ausbau.
 
-Es gibt keinen Übernehmen-Knopf: Zahlenfeld und Plus/Minus speichern sofort, der
+Es gibt keinen Übernehmen-Knopf: Zahlenfelder, Plus/Minus, Haken und Ziel speichern sofort, der
 Schieberegler beim Loslassen. Während des Ziehens zeigt die Ansicht nur eine Vorschau.
 „Gespeichert“ bestätigt die Änderung; wird sie abgelehnt, etwa nach Rundenabgabe, erscheint
 „Änderung nicht gespeichert“ mit dem gespeicherten Plan.
@@ -575,8 +586,9 @@ Die Ausbaupunkte sammeln sich. Die nächste Stufe kostet bei Kapazität C
 `min(2C, max(2, aufrunden(C²/10)))` Punkte: bei Kapazität 2 nur 2, bei 5 sind es 3, bei 10
 sind es 10, ab 20 das Doppelte der Kapazität. Mehrere Stufen können in derselben Runde
 fertig werden; Restfortschritt bleibt erhalten. Neue Kapazität wirkt ab der folgenden
-Runde. Der Fortschritt bleibt bei Umschaltung und Eroberung erhalten; ein Eroberer beginnt
-mit vollem Schiffbau. Neutrale Systeme bauen nicht aus.
+Runde. Der Fortschritt bleibt bei Umschaltung und Eroberung erhalten; ein erobertes System
+folgt dem Anteil des Reichs seines neuen Besitzers, der eigene Anteil des Vorbesitzers
+verfällt. Computergegner planen ihren Ausbau selbst. Neutrale Systeme bauen nicht aus.
 
 Senkt mehr Ausbau den Schiffbau eines Systems so weit, dass seine ausgehenden Verlegungen
 nicht mehr aus Schiffbau und Zulieferung gedeckt sind, werden sie anteilig gekürzt, etwa

@@ -23,6 +23,9 @@ public interface GameService {
 
     boolean allocateExpansion(GameId id, int playerId, int expectedTurn, int systemId, int points);
 
+    /** The expansion share for every own system that follows the empire; shortened relocations are named. */
+    de.zettsystems.starfare.economy.values.ProductionCommit commitEmpireShare(GameId id, String account, int turn, int share);
+
     de.zettsystems.starfare.game.values.RulesetCatalog rulesets();
 
     boolean editOrder(GameId gameId, int playerId, int expectedTurn, PlannedOrder expected, int target, int ships);

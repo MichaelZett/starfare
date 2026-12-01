@@ -2,6 +2,7 @@ package de.zettsystems.starfare.game.application;
 
 import de.zettsystems.starfare.AbstractIntegrationTest;
 import de.zettsystems.starfare.diplomacy.values.DiplomacyOrder;
+import de.zettsystems.starfare.economy.values.ExpansionPolicy;
 import de.zettsystems.starfare.economy.values.ProductionAllocation;
 import de.zettsystems.starfare.fleet.values.SendRequest;
 import de.zettsystems.starfare.fleet.values.SendResult;
@@ -39,7 +40,7 @@ class GameServiceRejectedInputTest extends AbstractIntegrationTest {
         assertThat(games.joinGame(lobby, HOST)).isPresent();
 
         for (GameId id : List.of(lobby, GameId.newId())) {
-            assertThat(games.commitProduction(id, HOST, new ProductionAllocation(1, 1, 0)).accepted()).isFalse();
+            assertThat(games.commitProduction(id, HOST, new ProductionAllocation(1, 1, ExpansionPolicy.share(0))).accepted()).isFalse();
             assertThat(games.allocateExpansion(id, 1, 1, 1, 0)).isFalse();
             assertThat(games.diplomacyOrder(id, HOST, 1, new DiplomacyOrder(DiplomacyOrder.Action.FOUND, 2))).isFalse();
             assertThat(games.sendFleet(id, 1, 1, 1, 2, 1, 1)).isFalse();
@@ -106,8 +107,8 @@ class GameServiceRejectedInputTest extends AbstractIntegrationTest {
         PlannedOrder planned = new PlannedOrder(0, "send", own, target, "From", "To", 1, false, null, null, null);
         GameStateSnapshot before = snapshot(id);
 
-        assertThat(games.commitProduction(id, STRANGER, new ProductionAllocation(own, 1, 0)).accepted()).isFalse();
-        assertThat(games.commitProduction(id, HOST, new ProductionAllocation(own, 1, 0)).accepted())
+        assertThat(games.commitProduction(id, STRANGER, new ProductionAllocation(own, 1, ExpansionPolicy.share(0))).accepted()).isFalse();
+        assertThat(games.commitProduction(id, HOST, new ProductionAllocation(own, 1, ExpansionPolicy.share(0))).accepted())
                 .as("without the expected plan").isFalse();
         assertThat(games.diplomacyOrder(id, STRANGER, 1, new DiplomacyOrder(DiplomacyOrder.Action.FOUND, seat))).isFalse();
 

@@ -16,14 +16,14 @@ class ProductionPlanningJourneyTest extends AbstractEconomyUiTest {
     void expansionTrimsRelocationsAndSurvivesNavigationUntilTheRoundIsSubmitted() {
         openGame(EconomyUiStates.directProduction(), "Direct production Browserless");
         assertThat(text(IndustryPanel.RESULT_CLASS).strip()).isEqualTo("10 Schiffe/Runde · Ausbau 0/10");
-        enter(IndustryPanel.ALLOCATION_ID, 4);
+        ownShare(40);
         assertThat(text("production-save-status")).contains("Verlegung nach Beta: 6 → 4/Runde", "Verlegung nach Enemy: 4 → 2/Runde");
         assertThat(routes()).containsEntry(2, 4).containsEntry(3, 2);
         assertThat(text(IndustryPanel.RESULT_CLASS).strip()).isEqualTo("6 Schiffe/Runde · Ausbau 4/10 · fertig in 3 Runden");
         select("Beta");
         select("Alpha");
         reloadMap();
-        assertThat(field(IndustryPanel.ALLOCATION_ID).getValue()).isEqualTo(4);
+        assertThat(field(IndustryPanel.ALLOCATION_ID).getValue()).isEqualTo(40);
         test(button("Runde abgeben")).click();
         runPendingUiAccess();
         assertThat(viewText()).contains("Abgegeben");

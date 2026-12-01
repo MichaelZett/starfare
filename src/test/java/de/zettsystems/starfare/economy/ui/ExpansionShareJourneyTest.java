@@ -1,0 +1,57 @@
+package de.zettsystems.starfare.economy.ui;
+
+import com.vaadin.flow.component.checkbox.Checkbox;
+import de.zettsystems.starfare.economy.values.ExpansionPolicy;
+import de.zettsystems.starfare.testsupport.ExtendedStates;
+import org.junit.jupiter.api.Test;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+/** One share for the whole empire, own shares where a system differs, and a target capacity. */
+class ExpansionShareJourneyTest extends AbstractEconomyUiTest {
+
+    private int points(int system) {
+        return registry.readState(id, state -> state.industries().get(system).expansionAllocation());
+    }
+
+    @Test
+    void theEmpireShareReachesEverySystemThatFollowsIt() {
+        openGame(ExtendedStates.running(), "Empire share Browserless");
+        assertThat(follow().getValue()).isTrue();
+
+        enter(IndustryPanel.EMPIRE_SHARE_ID, 50);
+        assertThat(points(1)).isEqualTo(5);
+        assertThat(points(2)).as("half of Beta's 4").isEqualTo(2);
+        assertThat(follow().getLabel()).isEqualTo("Wie Reich (50 %)");
+        assertThat(field(IndustryPanel.ALLOCATION_ID).getValue()).isEqualTo(50);
+        assertThat(field(IndustryPanel.ALLOCATION_ID).isEnabled()).isFalse();
+
+        select("Beta");
+        ownShare(0);
+        assertThat(points(2)).isZero();
+        enter(IndustryPanel.EMPIRE_SHARE_ID, 20);
+        assertThat(points(1)).isEqualTo(2);
+        assertThat(points(2)).as("own share stays").isZero();
+
+        test(follow()).click();
+        runPendingUiAccess();
+        assertThat(points(2)).as("20 % of 4, rounded half up").isOne();
+    }
+
+    @Test
+    void aTargetIsSavedWithThePlan() {
+        openGame(ExtendedStates.running(), "Target Browserless");
+        enter(IndustryPanel.EMPIRE_SHARE_ID, 40);
+        enter(IndustryPanel.TARGET_ID, 11);
+
+        ExpansionPolicy saved = registry.readState(id, state -> state.expansionPolicy(1));
+        assertThat(saved).isEqualTo(new ExpansionPolicy(null, 11));
+        assertThat(points(1)).isEqualTo(4);
+        reloadMap();
+        assertThat(field(IndustryPanel.TARGET_ID).getValue()).isEqualTo(11);
+    }
+
+    private Checkbox follow() {
+        return find(Checkbox.class).withId(IndustryPanel.FOLLOW_EMPIRE_ID).single();
+    }
+}

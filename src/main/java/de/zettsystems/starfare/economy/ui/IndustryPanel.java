@@ -3,8 +3,8 @@ package de.zettsystems.starfare.economy.ui;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.H3;
 import com.vaadin.flow.component.html.Span;
-import de.zettsystems.starfare.economy.values.AllocationSplit;
 import de.zettsystems.starfare.economy.values.EconomyRules;
+import de.zettsystems.starfare.economy.values.ExpansionPolicy;
 import de.zettsystems.starfare.economy.values.IndustryView;
 import de.zettsystems.starfare.economy.values.ProductionCommit;
 import de.zettsystems.starfare.economy.values.ProductionInputs;
@@ -13,6 +13,7 @@ import de.zettsystems.starfare.game.ui.UiTexts;
 import de.zettsystems.starfare.i18n.I18n;
 import java.util.Optional;
 import java.util.function.Function;
+import java.util.function.IntConsumer;
 
 /**
  * Capacity, the expansion share and one line with its result. Editable before the round is
@@ -20,10 +21,15 @@ import java.util.function.Function;
  */
 public final class IndustryPanel extends Div {
     private static final long serialVersionUID = 1L;
+    /** The system's share in percent. */
     public static final String ALLOCATION_ID = "industry-expansion";
+    public static final String EMPIRE_SHARE_ID = "industry-empire-share";
+    public static final String FOLLOW_EMPIRE_ID = "industry-follow-empire";
+    public static final String TARGET_ID = "industry-target";
     static final String RESULT_CLASS = "production-result";
-    public record Actions(Function<AllocationSplit, Optional<ProductionPlanPreview>> preview,
-                          Function<AllocationSplit, ProductionCommit> commit) { }
+    /** Preview and save of one system's plan, and the save of the empire's share. */
+    public record Actions(Function<ExpansionPolicy, Optional<ProductionPlanPreview>> preview,
+                          Function<ExpansionPolicy, ProductionCommit> commit, IntConsumer empire) { }
     public IndustryPanel(IndustryView industry, boolean editable, Actions actions) {
         this(industry, editable, actions, new ProductionInputs().forSystem(0, 0, industry));
     }
@@ -33,12 +39,17 @@ public final class IndustryPanel extends Div {
         add(new H3(I18n.t(UiTexts.ECONOMY_TITLE)),
                 new Span(I18n.t(UiTexts.ECONOMY_CAPACITY, industry.capacity(), EconomyRules.MAX_CAPACITY)));
         if (editable) {
-            add(new ProductionEditor(input, actions.preview(), actions.commit()));
+            add(new ProductionEditor(input, actions));
         } else {
             Span result = new Span(result(industry));
             result.addClassName(RESULT_CLASS);
             add(result);
         }
+    }
+
+    /** One shortened or removed relocation, as the save confirmation names it. */
+    public static String relocation(de.zettsystems.starfare.game.values.RelocationAdjustment adjustment) {
+        return ProductionEditor.relocation(adjustment);
     }
 
     /** Ships per round, expansion progress after the next round and the rounds until the level completes. */

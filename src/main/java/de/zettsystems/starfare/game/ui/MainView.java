@@ -161,6 +161,7 @@ public class MainView extends VerticalLayout implements BeforeEnterObserver, Mat
         });
         fleetsPanel.onDiplomacySelected(this::openDiplomacy);
         fleetsPanel.onProductionAllocation(this::allocateExpansion);
+        fleetsPanel.onEmpireShare(this::chooseEmpireShare);
         fleetsPanel.onProductionPreview(plan -> game.previewProduction(gameId, UserContext.currentPlayerId().orElse(""), plan));
         planningActions.addClassName("planning-actions");
         planningActions.add(iconAction(VaadinIcon.ROTATE_LEFT, UiTexts.PLAN_UNDO, () -> {
@@ -441,6 +442,20 @@ public class MainView extends VerticalLayout implements BeforeEnterObserver, Mat
         }
         if (!ok) {
             Notification.show(I18n.t(UiTexts.MAP_CANCEL_ORDER_FAILED));
+        }
+        refresh();
+    }
+
+    /** The empire's share changes other systems too, so the map and the panel show the result at once. */
+    private void chooseEmpireShare(int turn, int share) {
+        var result = currentSeat() < 0 ? de.zettsystems.starfare.economy.values.ProductionCommit.REJECTED
+                : game.commitEmpireShare(gameId, UserContext.currentPlayerId().orElse(""), turn, share);
+        if (!result.accepted()) {
+            Notification.show(I18n.t(de.zettsystems.starfare.economy.ui.ProductionKeys.NOT_SAVED));
+        } else if (!result.relocations().isEmpty()) {
+            Notification.show(result.relocations().stream()
+                    .map(de.zettsystems.starfare.economy.ui.IndustryPanel::relocation)
+                    .collect(java.util.stream.Collectors.joining(" · ")));
         }
         refresh();
     }

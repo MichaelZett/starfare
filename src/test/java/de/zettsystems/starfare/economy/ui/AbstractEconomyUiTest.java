@@ -72,6 +72,18 @@ abstract class AbstractEconomyUiTest extends AbstractBrowserlessTest {
         expandDetails();
     }
 
+    /** Leaves the empire's share for an own one, then sets it in percent. */
+    protected void ownShare(int percent) {
+        com.vaadin.flow.component.checkbox.Checkbox follow = find(com.vaadin.flow.component.checkbox.Checkbox.class)
+                .withId(IndustryPanel.FOLLOW_EMPIRE_ID).single();
+        if (Boolean.TRUE.equals(follow.getValue())) {
+            test(follow).click();
+            runPendingUiAccess();
+            expandDetails();
+        }
+        enter(IndustryPanel.ALLOCATION_ID, percent);
+    }
+
     protected IntegerField field(String fieldId) {
         return find(IntegerField.class).withId(fieldId).single();
     }

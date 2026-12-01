@@ -30,7 +30,7 @@ class EconomyLaunchJourneyTest extends AbstractEconomyUiTest {
         var home = before.systems().stream().filter(system -> Integer.valueOf(1).equals(system.ownerId()))
                 .findFirst().orElseThrow();
         select(home.name());
-        enter(IndustryPanel.ALLOCATION_ID, 1);
+        ownShare(25);
         assertThat(text("production-save-status")).contains("Gespeichert");
         test(button("Runde abgeben")).click();
         runPendingUiAccess();
@@ -38,7 +38,7 @@ class EconomyLaunchJourneyTest extends AbstractEconomyUiTest {
         assertThat(after.turn()).isEqualTo(before.turn() + 1);
         var industry = after.industries().get(home.id());
         assertThat(industry.capacity() > before.industries().get(home.id()).capacity()
-                || industry.expansionProgress() == 1).as("the expansion point was invested").isTrue();
+                || industry.expansionProgress() > 0).as("the expansion share was invested").isTrue();
     }
 
     @SuppressWarnings("unchecked") // rationale: the rules cards contain RulesetDefinition values.

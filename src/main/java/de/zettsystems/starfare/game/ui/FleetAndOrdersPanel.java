@@ -89,6 +89,9 @@ final class FleetAndOrdersPanel extends VerticalLayout {
     private java.util.function.Function<de.zettsystems.starfare.economy.values.ProductionAllocation, java.util.Optional<de.zettsystems.starfare.economy.values.ProductionPlanPreview>> onPreview = _ -> java.util.Optional.empty();
     void onProductionPreview(java.util.function.Function<de.zettsystems.starfare.economy.values.ProductionAllocation, java.util.Optional<de.zettsystems.starfare.economy.values.ProductionPlanPreview>> action) { onPreview = action; }
     void onProductionAllocation(java.util.function.Function<de.zettsystems.starfare.economy.values.ProductionAllocation, de.zettsystems.starfare.economy.values.ProductionCommit> action) { onProductionAllocation = action; }
+    /** Round and share in percent for every system that follows the empire. */
+    private java.util.function.BiConsumer<Integer, Integer> onEmpireShare = (_, _) -> { };
+    void onEmpireShare(java.util.function.BiConsumer<Integer, Integer> action) { onEmpireShare = action; }
 
     private IntConsumer onFleetWait = _ -> { };
     private IntConsumer onFleetDisband = _ -> { };
@@ -494,9 +497,10 @@ final class FleetAndOrdersPanel extends VerticalLayout {
                 && !view.roundStatus().hasSubmitted(owner);
         var input = productionInputs.forSystem(system.id(), view.turn(), industry);
         var panel = new IndustryPanel(industry, editable, new IndustryPanel.Actions(
-                split -> onPreview.apply(new de.zettsystems.starfare.economy.values.ProductionAllocation(system.id(), view.turn(), split.expansion())),
-                split -> onProductionAllocation.apply(new de.zettsystems.starfare.economy.values.ProductionAllocation(system.id(), view.turn(), split.expansion(),
-                        input.saved()))), input);
+                policy -> onPreview.apply(new de.zettsystems.starfare.economy.values.ProductionAllocation(system.id(), view.turn(), policy)),
+                policy -> onProductionAllocation.apply(new de.zettsystems.starfare.economy.values.ProductionAllocation(system.id(), view.turn(), policy,
+                        input.saved())),
+                share -> onEmpireShare.accept(view.turn(), share)), input);
         detailsPage.add(panel);
         if (editable) {
             hints.hint(TutorialHints.EXTENDED_PRODUCTION, I18n.t(UiTexts.TUTORIAL_HINT_PRODUCTION)).ifPresent(detailsPage::add);
