@@ -68,7 +68,7 @@ test('coalition playback reveals the stored survivors and member losses together
         const number = {textContent: ''};
         const members = side.members.map(member => ({textContent: 'initial', dataset: {coalitionFinal: `${member.remaining} remaining`}}));
         return {classes, number, members, classList: {add: value => classes.add(value)},
-            querySelector: () => number, querySelectorAll: () => members};
+            querySelector: () => number, querySelectorAll: () => members, hasAttribute: () => false};
     });
     const result = new Set();
     const root = {querySelector(selector) {
@@ -84,4 +84,24 @@ test('coalition playback reveals the stored survivors and member losses together
     assert.ok(result.has('battle-replay-result-visible'));
     assert.equal(window.starfareBattleAudio.enabled, false);
     assert.equal(JSON.stringify(sides), before);
+});
+
+test('without survivors the holding side keeps the victor marker', () => {
+    const sides = [
+        {id: 1, members: [{playerId: 1, ships: 10, remaining: 0}]},
+        {id: 0, members: [{playerId: 0, ships: 9, remaining: 0}]}
+    ];
+    const panels = sides.map(side => {
+        const classes = new Set();
+        return {classes, classList: {add: value => classes.add(value)}, querySelector: () => ({textContent: ''}),
+            querySelectorAll: () => [], hasAttribute: name => name === 'data-coalition-holds' && side.id === 0};
+    });
+    const root = {querySelector(selector) {
+        if (selector === '[data-battle-result]') return {classList: {add() {}}};
+        return panels[sides.findIndex(side => selector === `[data-coalition-side="${side.id}"]`)];
+    }};
+    window.matchMedia = () => ({matches: true});
+    window.starfarePlayCoalition(root, sides, false);
+    assert.ok(panels[0].classes.has('coalition-defeated'));
+    assert.ok(panels[1].classes.has('coalition-survived'));
 });

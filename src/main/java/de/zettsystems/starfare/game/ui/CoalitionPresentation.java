@@ -8,7 +8,7 @@ import de.zettsystems.starfare.report.values.CoalitionSide;
 import de.zettsystems.starfare.report.values.TurnEvent;
 import java.util.List;
 
-/** Battle facts only; the ownership outcome is shown by the report after acknowledgement. */
+/** Battle facts and who won or keeps the system; the map reveals the new owner after acknowledgement. */
 final class CoalitionPresentation {
     private CoalitionPresentation() { }
     static void populate(Div visual, de.zettsystems.starfare.report.values.BattleReplay replay) {
@@ -48,8 +48,31 @@ final class CoalitionPresentation {
         if (sides.size() > 2 && replay.defenderSideId() != null) {
             visual.add(new Span(I18n.t(UiTexts.BATTLE_MULTIPLE_ATTACKERS)));
         }
-        Span result = new Span(I18n.t(UiTexts.COALITION_RESOLVED));
+        if (holdsWithoutSurvivors(replay)) {
+            visual.getChildren().flatMap(column -> column.getChildren())
+                    .filter(card -> Integer.toString(java.util.Objects.requireNonNull(replay.defenderSideId()))
+                            .equals(card.getElement().getAttribute(HtmlAttributes.COALITION_SIDE)))
+                    .forEach(card -> card.getElement().setAttribute(HtmlAttributes.COALITION_HOLDS, ""));
+        }
+        Span result = new Span(outcome(replay));
         result.addClassName("battle-replay-result"); result.getElement().setAttribute(HtmlAttributes.BATTLE_RESULT, ""); visual.add(result);
+    }
+
+    /** Without survivors nobody conquers: the defending side keeps the system, as the turn engine decides. */
+    private static boolean holdsWithoutSurvivors(de.zettsystems.starfare.report.values.BattleReplay replay) {
+        return replay.defenderSideId() != null && replay.coalitions().stream().allMatch(side -> side.remaining() == 0);
+    }
+
+    /** Who won, or who keeps the system when no ship is left on any side. */
+    static String outcome(de.zettsystems.starfare.report.values.BattleReplay replay) {
+        List<CoalitionSide> standing = replay.coalitions().stream().filter(side -> side.remaining() > 0).toList();
+        if (standing.size() == 1) { return I18n.t(UiTexts.COALITION_RESOLVED_WINNER, identity(standing.getFirst())); }
+        if (!standing.isEmpty()) { return I18n.t(UiTexts.COALITION_RESOLVED); }
+        Integer defender = replay.defenderSideId();
+        var holder = replay.coalitions().stream().filter(side -> Integer.valueOf(side.id()).equals(defender)).findFirst();
+        if (holder.isEmpty()) { return I18n.t(UiTexts.COALITION_RESOLVED_UNCHANGED, replay.systemName()); }
+        return holder.get().contains(0) ? I18n.t(UiTexts.COALITION_RESOLVED_NEUTRAL, replay.systemName())
+                : I18n.t(UiTexts.COALITION_RESOLVED_HELD, replay.systemName(), identity(holder.get()));
     }
     static String identity(CoalitionSide side) {
         return side.members().stream().map(CoalitionPresentation::memberName).reduce((a, b) -> a + " + " + b).orElse("");

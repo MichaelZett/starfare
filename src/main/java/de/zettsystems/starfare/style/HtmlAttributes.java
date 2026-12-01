@@ -23,6 +23,7 @@ public final class HtmlAttributes {
     public static final String COALITION_COUNT = "data-coalition-count";
     public static final String COALITION_MEMBER = "data-coalition-member";
     public static final String COALITION_FINAL = "data-coalition-final";
+    public static final String COALITION_HOLDS = "data-coalition-holds";
 
     public static final String MAP_ROUTE = "data-map-route";
     public static final String MAP_PAIR = "data-map-pair";

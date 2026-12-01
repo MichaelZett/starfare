@@ -115,7 +115,8 @@ window.starfarePlayCoalition = (root, sides, sound, speed = 1) => {
     const finish = () => {
         panels.forEach(({panel, remaining}) => {
             panel.querySelector('[data-coalition-count]').textContent = String(remaining);
-            panel.classList.add(remaining > 0 ? 'coalition-survived' : 'coalition-defeated');
+            // Without survivors the defending side keeps the system and earns the marker.
+            panel.classList.add(remaining > 0 || panel.hasAttribute('data-coalition-holds') ? 'coalition-survived' : 'coalition-defeated');
             panel.querySelectorAll('[data-coalition-member]').forEach(member => {
                 member.textContent = member.dataset.coalitionFinal;
             });

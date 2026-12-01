@@ -539,6 +539,10 @@ public final class UiTexts {
     public static final String COALITION_MEMBER_START = "coalition.member.start";
     public static final String COALITION_MEMBER_END = "coalition.member.end";
     public static final String COALITION_RESOLVED = "coalition.resolved";
+    public static final String COALITION_RESOLVED_WINNER = "coalition.resolved.winner";
+    public static final String COALITION_RESOLVED_HELD = "coalition.resolved.held";
+    public static final String COALITION_RESOLVED_NEUTRAL = "coalition.resolved.neutral";
+    public static final String COALITION_RESOLVED_UNCHANGED = "coalition.resolved.unchanged";
     public static final String COALITION_SIDE_RESULT = "coalition.side.result";
     public static final String COALITION_REPORT = "coalition.report";
     public static final String CONQUEST_BENEFICIARY = "conquest.beneficiary";

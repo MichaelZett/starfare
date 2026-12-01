@@ -399,7 +399,9 @@ Klicke die Meldung an, um die Wiedergabe zu öffnen, und bestätige mit
 **Ergebnis übernehmen**. Die Wiedergabe nennt oben hervorgehoben die Produktion des Systems,
 soweit du sie kennst; hast du das System verloren, die Produktion, die es bei dir hatte. Am Ende
 steht über dem Gewinner groß **Sieger**, ein Lorbeerkranz umrahmt seine verbliebenen Schiffe. Bleibt
-auf keiner Seite ein Schiff, zeigt die Markierung, wer das System hält. Einen eigenen
+auf keiner Seite ein Schiff, zeigt die Markierung, wer das System hält; in gemeinsamen Schlachten
+(Erweitert) sagt die Ergebniszeile es zusätzlich, etwa „Keine Seite hat Schiffe übrig – Proxima
+Centauri bleibt neutral“. Ohne Überlebende erobert niemand, der Verteidiger behält das System. Einen eigenen
 Eroberungsdialog gibt es nicht. Die
 Auswahl verändert ausschließlich die Darstellung; die Runde ist zu diesem Zeitpunkt
 bereits berechnet.
