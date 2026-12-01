@@ -63,12 +63,9 @@ public final class ProductionEditor extends Div {
         target.setPlaceholder(I18n.t(ProductionKeys.TARGET_NONE));
         target.setAriaLabel(I18n.t(ProductionKeys.TARGET));
         listen();
-        Div empireRow = new Div(new Span(I18n.t(ProductionKeys.EMPIRE_SHARE)), empire);
-        empireRow.addClassName("production-allocation-row");
-        Div row = new Div(new Span(label), amount, slider);
-        row.addClassName("production-allocation-row");
-        Div targetRow = new Div(new Span(I18n.t(ProductionKeys.TARGET)), target);
-        targetRow.addClassName("production-allocation-row");
+        Div empireRow = row(new Span(I18n.t(ProductionKeys.EMPIRE_SHARE)), empire);
+        Div row = row(new Span(label), amount, slider);
+        Div targetRow = row(new Span(I18n.t(ProductionKeys.TARGET)), target);
         result.addClassName(IndustryPanel.RESULT_CLASS);
         notes.addClassName("production-notes");
         status.addClassName("production-save-status");
@@ -78,6 +75,12 @@ public final class ProductionEditor extends Div {
         restoreFocus();
     }
 
+    private static Div row(com.vaadin.flow.component.Component... parts) {
+        Div row = new Div(parts);
+        row.addClassName("production-allocation-row");
+        return row;
+    }
+
     private static void percentField(IntegerField field, String label) {
         field.setMin(0); field.setMax(ExpansionPolicy.MAX_SHARE); field.setStepButtonsVisible(true);
         field.setSuffixComponent(new Span(PERCENT));
@@ -85,12 +88,28 @@ public final class ProductionEditor extends Div {
     }
 
     private void listen() {
+        listenToPlan();
+        listenToShare();
+        track(amount, FIELD_CONTROL); track(empire, EMPIRE_CONTROL); track(target, TARGET_CONTROL);
+        slider.getElement().addEventListener("focus", _ -> input.focus(SLIDER_CONTROL));
+        slider.getElement().addEventListener("blur", _ -> input.focus(null));
+    }
+
+    /** The empire's share, the box "like the empire" and the target. */
+    private void listenToPlan() {
         empire.addValueChangeListener(event -> {
             if (!updating && event.isFromClient() && event.getValue() != null) { saveEmpire(event.getValue()); }
         });
         followEmpire.addValueChangeListener(event -> {
             if (!updating && event.isFromClient()) { input.followEmpire(event.getValue()); save(); }
         });
+        target.addValueChangeListener(event -> {
+            if (!updating && event.isFromClient()) { input.target(event.getValue()); save(); }
+        });
+    }
+
+    /** The system's own share: the number saves at once, the slider previews while dragged. */
+    private void listenToShare() {
         amount.addValueChangeListener(event -> {
             if (!updating && event.isFromClient() && event.getValue() != null) { input.share(event.getValue()); save(); }
         });
@@ -100,12 +119,6 @@ public final class ProductionEditor extends Div {
         slider.getElement().addEventListener("change", event -> {
             if (!updating) { input.share(event.getEventData().path(VALUE).asInt()); save(); }
         }).addEventData(VALUE);
-        target.addValueChangeListener(event -> {
-            if (!updating && event.isFromClient()) { input.target(event.getValue()); save(); }
-        });
-        track(amount, FIELD_CONTROL); track(empire, EMPIRE_CONTROL); track(target, TARGET_CONTROL);
-        slider.getElement().addEventListener("focus", _ -> input.focus(SLIDER_CONTROL));
-        slider.getElement().addEventListener("blur", _ -> input.focus(null));
     }
 
     private void track(IntegerField field, int control) {

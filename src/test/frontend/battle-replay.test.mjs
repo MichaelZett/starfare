@@ -68,7 +68,7 @@ test('coalition playback reveals the stored survivors and member losses together
         const number = {textContent: ''};
         const members = side.members.map(member => ({textContent: 'initial', dataset: {coalitionFinal: `${member.remaining} remaining`}}));
         return {classes, number, members, classList: {add: value => classes.add(value)},
-            querySelector: () => number, querySelectorAll: () => members, hasAttribute: () => false};
+            querySelector: () => number, querySelectorAll: () => members, dataset: {}};
     });
     const result = new Set();
     const root = {querySelector(selector) {
@@ -94,7 +94,7 @@ test('without survivors the holding side keeps the victor marker', () => {
     const panels = sides.map(side => {
         const classes = new Set();
         return {classes, classList: {add: value => classes.add(value)}, querySelector: () => ({textContent: ''}),
-            querySelectorAll: () => [], hasAttribute: name => name === 'data-coalition-holds' && side.id === 0};
+            querySelectorAll: () => [], dataset: side.id === 0 ? {coalitionHolds: ''} : {}};
     });
     const root = {querySelector(selector) {
         if (selector === '[data-battle-result]') return {classList: {add() {}}};

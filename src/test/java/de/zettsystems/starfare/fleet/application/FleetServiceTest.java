@@ -566,21 +566,21 @@ class FleetServiceTest {
 
     @Test
     void deepSpaceReachesWhatNoStarRoadReachesAtTwiceTheTravelTime() {
-        GameState state = NavigationStates.running();
-        int direct = state.travelRounds(1, 5);
-        assertThat(service.queueSend(state, 1, new SendRequest(state.turn(), 1, 5, 3, null, false))).isEqualTo(SendResult.NO_ROUTE);
-        assertThat(service.queueSend(state, 1, new SendRequest(state.turn(), 1, 5, 3, null, false, true))).isEqualTo(SendResult.ACCEPTED);
-        assertThat(state.pendingOrders().get(1)).singleElement()
+        GameState extended = NavigationStates.running();
+        int direct = extended.travelRounds(1, 5);
+        assertThat(service.queueSend(extended, 1, new SendRequest(extended.turn(), 1, 5, 3, null, false))).isEqualTo(SendResult.NO_ROUTE);
+        assertThat(service.queueSend(extended, 1, new SendRequest(extended.turn(), 1, 5, 3, null, false, true))).isEqualTo(SendResult.ACCEPTED);
+        assertThat(extended.pendingOrders().get(1)).singleElement()
                 .isInstanceOfSatisfying(FleetOrder.Send.class, order -> assertThat(order.viaDeepSpace()).isTrue());
 
-        assertThat(service.sendFleet(state, 1, 1, 5, 3, null, true)).isTrue();
-        Fleet fleet = state.fleets().getLast();
+        assertThat(service.sendFleet(extended, 1, 1, 5, 3, null, true)).isTrue();
+        Fleet fleet = extended.fleets().getLast();
         assertThat(fleet.viaDeepSpace()).isTrue();
         assertThat(fleet.toSystemId()).isEqualTo(5);
-        assertThat(fleet.arrivalTurn()).isEqualTo(state.turn() + 2 * direct);
+        assertThat(fleet.arrivalTurn()).isEqualTo(extended.turn() + 2 * direct);
         assertThat(fleet.journey().stations()).containsExactly(1, 5);
 
-        GameState restored = GameState.fromSnapshot(GameState.toSnapshot(state));
+        GameState restored = GameState.fromSnapshot(GameState.toSnapshot(extended));
         assertThat(restored.fleets().getLast().viaDeepSpace()).as("beyond the range, but stored").isTrue();
     }
 

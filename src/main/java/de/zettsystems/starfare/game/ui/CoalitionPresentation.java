@@ -49,7 +49,7 @@ final class CoalitionPresentation {
             visual.add(new Span(I18n.t(UiTexts.BATTLE_MULTIPLE_ATTACKERS)));
         }
         if (holdsWithoutSurvivors(replay)) {
-            visual.getChildren().flatMap(column -> column.getChildren())
+            visual.getChildren().flatMap(com.vaadin.flow.component.Component::getChildren)
                     .filter(card -> Integer.toString(java.util.Objects.requireNonNull(replay.defenderSideId()))
                             .equals(card.getElement().getAttribute(HtmlAttributes.COALITION_SIDE)))
                     .forEach(card -> card.getElement().setAttribute(HtmlAttributes.COALITION_HOLDS, ""));
