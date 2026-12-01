@@ -6,6 +6,37 @@ Alle nennenswerten Änderungen an Starfare. Format nach
 `## Unreleased` in `## <appVersion> - <Datum>` umbenannt; der Release-Job
 verwendet diesen Abschnitt als Release-Notes und bricht ohne ihn ab.
 
+## 0.5.1 - 2026-12-01
+
+Rückmeldungen aus einer Testpartie mit den erweiterten Regeln.
+
+- **Deep Space (Erweitert):** Eine einzelne Flotte kann direkt zu jedem Ziel fliegen, ohne Reichweitengrenze und
+  ohne Stationen, braucht dafür aber die doppelte Reisezeit der Luftlinie. Der Versanddialog zeigt die Ankunft über
+  die Sternenstraßen und über Deep Space nebeneinander und wählt Deep Space vor, wenn keine Sternenstraße das Ziel
+  erreicht. Verlegungen fliegen weiter über die Sternenstraßen; Computergegner nutzen Deep Space noch nicht. Die
+  Werte sind Startwerte zum Ausprobieren.
+- **Größere Reichweite (Erweitert):** Die Reichweite je Abschnitt ist 1,5-mal so groß wie bisher, damit Systeme
+  mehr als einen Weg nach draußen haben und keine langen Stränge entstehen. Gilt für neue Partien; laufende
+  behalten ihre Reichweite.
+- **Ausbau als Anteil (Erweitert):** Der Ausbau wird in Prozent der Kapazität geplant statt in Punkten und wächst
+  mit der Kapazität mit. „Ausbau im Reich“ gilt für alle Systeme, auch für später eroberte; einzelne Systeme können
+  einen eigenen Anteil bekommen. Optional baut ein System nur bis zu einer Zielkapazität aus und baut danach wieder
+  voll Schiffe. Laufende Partien behalten ihre Ausbaupunkte als eigenen Anteil.
+- **Ausbau auf der Karte (Erweitert):** Die Beschriftung zeigt den Ausbau hinter der Produktion (`P:3 ↑1`), und
+  eigene Systeme sind so groß wie ihre Kapazität, statt beim Ausbau kleiner zu werden.
+- **Schlachtende erklärt:** Am Ende einer Koalitionsschlacht steht, wer gewonnen hat oder wem das System bleibt,
+  auch wenn keine Seite Schiffe übrig hat („… bleibt neutral“).
+- **Schiffe für Verlegungen zurückgehalten:** Der Versanddialog hält die Schiffe zurück, die die Verlegungen des
+  Systems in der nächsten Runde brauchen, und nennt sie („3 reserviert für Verlegungen“). Ein Haken gibt sie
+  bewusst frei. Gilt in beiden Regelwerken.
+- **Abgelehnte Befehle mit Grund:** Statt „Ungültiger Befehl“ nennt die Meldung den Grund, etwa zu viele Schiffe,
+  kein Weg, Runde schon abgegeben oder für Verlegungen reserviert.
+- **Lieferengpass mit Zahlen:** Können Verlegungen nicht voll beliefert werden, steht bei den Verlegungen des
+  Systems „nur 8 von 10 Schiffen“ mit der Ursache.
+- **Tutorial-Hinweise abschaltbar:** Jeder Hinweis hat einen Haken „Diesen Hinweis nicht mehr anzeigen“; er gilt
+  für diesen Platz in dieser Partie. Das Tutorial in Erweitert erklärt zusätzlich Produktionsaufteilung,
+  Reichweite und Bündnisse.
+
 ## 0.5.0 - 2026-11-30
 
 - **Seltenere Galaxie-Ereignisse:** In zehn Runden treten über die ganze Partie im Mittel noch etwa 0,8 (Wenig),
