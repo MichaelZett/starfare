@@ -353,6 +353,11 @@ Start eines gemeinsamen Angriffs vorgemerkt hat. Nicht versandte
 Produktion bleibt am System. Die Karte zeigt die Routen
 violett gestrichelt mit ihrer Menge; der Reiter **Verlegungen** listet alle Routen.
 
+Verlegungen starten vor den Ankünften: Eingehende Schiffe gehen frühestens eine Runde nach
+ihrer Ankunft weiter. Reichen Schiffbau und freie Garnison in Erweitert nicht, steht unter den
+Verlegungen des Systems etwa „Verlegungen nächste Runde: nur 7 von 14 Schiffen“. Beim
+Verschieben des Ausbaureglers erscheint dieselbe Zeile als Vorschau unter **Industrie**.
+
 ## Runden, Fristen und Kommunikation
 
 Nach **Runde abgeben** ist der Knopf gesperrt. Die Rundenleiste zeigt abgegebene

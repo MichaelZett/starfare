@@ -137,7 +137,10 @@ public final class ProductionEditor extends Div {
         } else {
             IndustryView after = forecast.map(ProductionPlanPreview::industry).orElse(input.industry());
             result.setText(IndustryPanel.result(after));
-            if (after.deliveryBottleneck()) { note(I18n.t(UiTexts.UX_DELIVERY_SHORTAGE), true); }
+            // A saved shortage stands with the system's relocations; here only what the unsaved split would cause.
+            if (forecast.isPresent() && after.deliveryBottleneck()) {
+                note(I18n.t(UiTexts.UX_DELIVERY_SHORTAGE, after.nextDelivery(), after.plannedDelivery()), true);
+            }
             forecast.ifPresent(plan -> plan.relocations().forEach(adjustment -> note(relocation(adjustment), false)));
         }
         notes.setVisible(notes.getChildren().findAny().isPresent());

@@ -248,7 +248,7 @@ public class DefaultPlayerViewBuilder implements PlayerViewBuilder {
         IndustryView base = industryView(state.industries(), system, available, reachable);
         if (base == null) { return null; }
         return new IndustryView(base.capacity(), base.expansionAllocation(), base.expansionProgress(),
-                base.expansionCost(), base.nextDelivery(), base.nextDelivery() < planned);
+                base.expansionCost(), base.nextDelivery(), planned);
     }
 
     private static @Nullable IndustryView industryView(@Nullable Map<Integer, Industry> industries,
@@ -257,7 +257,7 @@ public class DefaultPlayerViewBuilder implements PlayerViewBuilder {
         if (industry == null) { return null; }
         int delivery = Math.clamp(available + (long) system.productionPerTurn(), 0, routed);
         return new IndustryView(industry.capacity(), industry.expansionAllocation(), industry.expansionProgress(),
-                industry.expansionCost(), delivery, delivery < routed);
+                industry.expansionCost(), delivery, routed);
     }
 
     private static List<SystemOwnership> ownershipHistory(GameState state, int systemId) {

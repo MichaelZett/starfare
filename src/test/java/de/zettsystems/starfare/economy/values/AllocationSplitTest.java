@@ -7,7 +7,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 class AllocationSplitTest {
     private static IndustryView industry(int capacity, int expansion) {
-        return new IndustryView(capacity, expansion, 0, EconomyRules.expansionCost(capacity), 0, false);
+        return new IndustryView(capacity, expansion, 0, EconomyRules.expansionCost(capacity), 0, 0);
     }
 
     @Test void theSavedSplitIsShipbuildingAndExpansionOfTheIndustry() {

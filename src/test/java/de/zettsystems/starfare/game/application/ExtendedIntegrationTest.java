@@ -96,6 +96,7 @@ class ExtendedIntegrationTest extends AbstractIntegrationTest {
         economy.allocateExpansion(state, 1, 1, 4);
         var view = views.forPlayer(state, 1); var own = view.systems().getFirst();
         assertThat(own.industry().nextDelivery()).isEqualTo(8);
+        assertThat(own.industry().plannedDelivery()).isEqualTo(10);
         assertThat(own.industry().deliveryBottleneck()).isTrue();
         assertThat(view.systems().get(2).industry()).isNull();
         var before = GameState.toSnapshot(state);

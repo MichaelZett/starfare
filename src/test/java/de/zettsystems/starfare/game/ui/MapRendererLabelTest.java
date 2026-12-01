@@ -13,13 +13,13 @@ class MapRendererLabelTest {
 
     @Test
     void expansionShareFollowsTheShipProduction() {
-        assertThat(MapRenderer.productionLabel(own(3, null, new IndustryView(4, 1, 0, 2, 0, false)))).isEqualTo("P:3 ↑1");
-        assertThat(MapRenderer.productionLabel(own(3, 2, new IndustryView(4, 1, 0, 2, 0, false)))).isEqualTo("P:3 (1) ↑1");
+        assertThat(MapRenderer.productionLabel(own(3, null, new IndustryView(4, 1, 0, 2, 0, 0)))).isEqualTo("P:3 ↑1");
+        assertThat(MapRenderer.productionLabel(own(3, 2, new IndustryView(4, 1, 0, 2, 0, 0)))).isEqualTo("P:3 (1) ↑1");
     }
 
     @Test
     void noMarkerWithoutExpansionOrIndustry() {
-        assertThat(MapRenderer.productionLabel(own(4, null, new IndustryView(4, 0, 0, 2, 0, false)))).isEqualTo("P:4");
+        assertThat(MapRenderer.productionLabel(own(4, null, new IndustryView(4, 0, 0, 2, 0, 0)))).isEqualTo("P:4");
         assertThat(MapRenderer.productionLabel(own(4, 3, null))).isEqualTo("P:4 (1)");
     }
 

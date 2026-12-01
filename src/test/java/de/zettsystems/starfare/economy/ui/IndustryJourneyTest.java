@@ -23,6 +23,22 @@ class IndustryJourneyTest extends AbstractEconomyUiTest {
     }
 
     @Test
+    void savedShortageStandsWithTheRelocationsAndNamesTheNumbers() {
+        var state = de.zettsystems.starfare.testsupport.ExtendedStates.running();
+        state.updateSystem(1, system -> system.afterDefense(2));
+        var fleets = new de.zettsystems.starfare.fleet.application.DefaultFleetService();
+        assertThat(fleets.addStandingOrder(state, 1, 1, 3, 7)).isPositive();
+        assertThat(fleets.addStandingOrder(state, 1, 1, 4, 3)).isPositive();
+        new de.zettsystems.starfare.economy.application.DefaultEconomyService().allocateExpansion(state, 1, 1, 4);
+
+        openGame(state, "Shortage Browserless");
+
+        assertThat(text("system-transfer-shortage").strip())
+                .isEqualTo("Verlegungen nächste Runde: nur 8 von 10 Schiffen – Schiffbau und freie Garnison reichen nicht.");
+        assertThat(text("industry-panel")).doesNotContain("Verlegungen nächste Runde");
+    }
+
+    @Test
     void allocationPersistsLocksAfterSubmissionAndGrowsWithoutPrematureShips() {
         openGame(EconomyUiStates.industry(), "Industry Browserless");
         assertThat(text("industry-panel")).contains("Kapazität 10 / 50");

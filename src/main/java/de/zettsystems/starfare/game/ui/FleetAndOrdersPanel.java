@@ -418,6 +418,12 @@ final class FleetAndOrdersPanel extends VerticalLayout {
                             ? UiTexts.SYSTEM_TRANSFER_INCOMING : UiTexts.SYSTEM_TRANSFER_OUTGOING)));
                     detailsPage.add(row);
                 });
+        var industry = system.industry();
+        if (industry != null && industry.deliveryBottleneck()) {
+            Paragraph shortage = new Paragraph(I18n.t(UiTexts.UX_DELIVERY_SHORTAGE, industry.nextDelivery(), industry.plannedDelivery()));
+            shortage.addClassNames("system-transfer-shortage", "production-warning");
+            detailsPage.add(shortage);
+        }
     }
 
     private static Div systemHeaderMetrics(VisibleSystem system, ProductionFlow flow) {

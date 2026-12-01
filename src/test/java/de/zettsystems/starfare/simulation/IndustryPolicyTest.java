@@ -53,6 +53,6 @@ class IndustryPolicyTest {
     }
 
     private static IndustryView industry(int capacity, int progress) {
-        return new IndustryView(capacity, 0, progress, capacity * 2, 0, false);
+        return new IndustryView(capacity, 0, progress, capacity * 2, 0, 0);
     }
 }
