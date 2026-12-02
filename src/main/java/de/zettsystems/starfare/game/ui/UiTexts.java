@@ -88,6 +88,7 @@ public final class UiTexts {
     public static final String MAP_SIDEBAR_COUNTED_SHIPS = "map.sidebar.countedShips";
     public static final String MAP_SIDEBAR_LAST_CONTACT = "map.sidebar.lastContact";
     public static final String MAP_SIDEBAR_INTELLIGENCE = "map.sidebar.intelligence";
+    public static final String MAP_SIDEBAR_ALLIED_SYSTEM = "map.sidebar.alliedSystem";
     public static final String MAP_SIDEBAR_LAST_SEEN_TURN = "map.sidebar.lastSeenTurn";
     public static final String MAP_SIDEBAR_OWNED_SINCE = "map.sidebar.ownedSince";
     public static final String MAP_SIDEBAR_PREVIOUS_OWNER = "map.sidebar.previousOwner";
@@ -243,6 +244,14 @@ public final class UiTexts {
 
     // Map — send-fleet dialog
     public static final String MAP_SEND_FLEET = "map.sendFleet";
+    public static final String MAP_MOVE_FLEET = "map.moveFleet";
+    public static final String MAP_MOVE_FLEET_SUMMARY = "map.moveFleet.summary";
+    public static final String MAP_MOVE_FLEET_ARRIVAL = "map.moveFleet.arrival";
+    public static final String MAP_MOVE_FLEET_NO_ROUTE = "map.moveFleet.noRoute";
+    public static final String MAP_MOVE_FLEET_REJECTED = "map.moveFleet.rejected";
+    public static final String MAP_ACTION_MOVE_FLEET = "map.action.moveFleet";
+    public static final String MAP_ACTION_RECALL_FLEET = "map.action.recallFleet";
+    public static final String MAP_ACTION_RECALL_FLEET_FAILED = "map.action.recallFleet.failed";
     public static final String MAP_ADD_RELOCATION = "map.addRelocation";
     public static final String MAP_TARGET_SELECTION_HINT = "map.targetSelection.hint";
     public static final String MAP_TARGET_SELECTION_CANCEL = "map.targetSelection.cancel";
@@ -549,6 +558,7 @@ public final class UiTexts {
     public static final String ROUND_EVENT_JOINT_REDUCED = "joint.event.reduced";
     public static final String ROUND_EVENT_EMPIRE_MET = "round.event.empireMet";
     public static final String ROUND_EVENT_ALLIANCE_FOUNDED = "round.event.alliance.founded";
+    public static final String ROUND_EVENT_FLEET_DOCKED = "round.event.fleetDocked";
     public static final String ROUND_EVENT_ALLIANCE_JOINED = "round.event.alliance.joined";
     public static final String ROUND_EVENT_ALLIANCE_JOINED_SELF = "round.event.alliance.joined.self";
     public static final String ROUND_EVENT_ALLIANCE_REJECTED = "round.event.alliance.rejected";

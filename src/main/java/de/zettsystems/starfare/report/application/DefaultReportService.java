@@ -73,6 +73,8 @@ public class DefaultReportService implements ReportService {
                     departure.systemName(), departure.targetName(), departure.sent(), departure.planned());
             case TurnEvent.EmpireMet met -> "Getroffen: %s bei %s.".formatted(met.otherName(), met.systemName());
             case TurnEvent.AllianceChanged changed -> allianceText(changed);
+            case TurnEvent.FleetDocked docked -> "%s mit %d Schiffen angedockt bei %s (%s).".formatted(
+                    docked.fleetLabel(), docked.ships(), docked.systemName(), docked.hostName());
             case TurnEvent.FinalScore(var round, var lines) -> "Wertung nach Runde %d: %s".formatted(round, lines.stream()
                     .map(line -> line.name() + " " + line.points()).collect(java.util.stream.Collectors.joining(", ")));
         };

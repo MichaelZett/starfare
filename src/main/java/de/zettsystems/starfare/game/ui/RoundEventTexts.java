@@ -32,6 +32,8 @@ final class RoundEventTexts {
             case TurnEvent.JointDeparture departure -> jointDeparture(departure);
             case TurnEvent.EmpireMet met -> I18n.t(UiTexts.ROUND_EVENT_EMPIRE_MET, met.otherName(), met.systemName());
             case TurnEvent.AllianceChanged changed -> alliance(changed);
+            case TurnEvent.FleetDocked docked -> I18n.t(UiTexts.ROUND_EVENT_FLEET_DOCKED, docked.fleetLabel(), docked.ships(),
+                    docked.systemName(), docked.hostName());
         };
     }
 
@@ -61,7 +63,7 @@ final class RoundEventTexts {
             case TurnEvent.CoalitionBattle _, TurnEvent.Production _, TurnEvent.Reinforcement _,
                  TurnEvent.Victory _, TurnEvent.Defeat _, TurnEvent.EconomySummary _,
                  TurnEvent.Cosmic _, TurnEvent.FinalScore _, TurnEvent.JointDeparture _, TurnEvent.EmpireMet _,
-                 TurnEvent.AllianceChanged _ ->
+                 TurnEvent.AllianceChanged _, TurnEvent.FleetDocked _ ->
                     new BattleReplayDialog.BattleSides("", "");
         };
     }

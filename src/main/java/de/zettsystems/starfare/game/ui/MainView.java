@@ -88,6 +88,8 @@ public class MainView extends VerticalLayout implements BeforeEnterObserver, Mat
     private boolean routeRules;
     private @Nullable VisibleSystem selectedSystem;
     private @Nullable VisibleSystem selectedFrom;
+    /** A fleet docked at an ally that flies on from {@link #selectedFrom} (K11i); null when a system sends. */
+    private @Nullable Fleet movingFleet;
     private TargetSelection targetSelection = TargetSelection.NONE;
     private @Nullable Integer highlightedFleetId;
     /** Arrival rounds at the last badge target, asked again only for a new target or round. */
@@ -157,6 +159,8 @@ public class MainView extends VerticalLayout implements BeforeEnterObserver, Mat
         fleetsPanel.onCancelDeparture(this::cancelDeparture);
         fleetsPanel.onFleetWait(id -> executeFleetAction(id, false));
         fleetsPanel.onFleetDisband(id -> executeFleetAction(id, true));
+        fleetsPanel.onFleetMove(this::selectFleetToMove);
+        fleetsPanel.onFleetRecall(this::recallFleet);
         fleetsPanel.onSystemSelected(id -> {
             var view = viewForCurrentMode();
             if (view != null) { view.systems().stream().filter(system -> system.id() == id).findFirst().ifPresent(system -> {
@@ -339,6 +343,30 @@ public class MainView extends VerticalLayout implements BeforeEnterObserver, Mat
                 : game.setFleetWait(gameId, pid, fleetId));
         if (!accepted) {
             Notification.show(I18n.t(disband ? UiTexts.MAP_DISBAND_FAILED : UiTexts.MAP_WAIT_FAILED));
+        }
+        refresh();
+    }
+
+    /** The map asks for the target of a docked fleet; its station is the source, like a system's garrison. */
+    private void selectFleetToMove(Fleet fleet) {
+        var view = viewForCurrentMode();
+        if (planningLocked || view == null) { return; }
+        view.systems().stream().filter(system -> system.id() == fleet.toSystemId()).findFirst().ifPresent(station -> {
+            selectedSystem = station;
+            selectedFrom = station;
+            movingFleet = fleet;
+            targetSelection = TargetSelection.FLEET;
+            highlightedFleetId = null;
+            fleetsPanel.showDetails();
+            refresh();
+        });
+    }
+
+    private void recallFleet(Fleet fleet) {
+        var view = viewForCurrentMode();
+        int pid = currentSeat();
+        if (view == null || pid < 0 || !game.recallFleet(gameId, pid, view.turn(), fleet.globalId())) {
+            Notification.show(I18n.t(UiTexts.MAP_ACTION_RECALL_FLEET_FAILED));
         }
         refresh();
     }
@@ -1095,6 +1123,7 @@ public class MainView extends VerticalLayout implements BeforeEnterObserver, Mat
     private void selectSource(VisibleSystem system) {
         if (planningLocked) { return; }
         selectedFrom = selectedFrom != null && selectedFrom.id() == system.id() ? null : system;
+        movingFleet = null;
         targetSelection = selectedFrom == null ? TargetSelection.NONE : TargetSelection.FLEET;
         selectedSystem = system;
         highlightedFleetId = null;
@@ -1114,6 +1143,7 @@ public class MainView extends VerticalLayout implements BeforeEnterObserver, Mat
         if (planningLocked) { return; }
         selectedSystem = system;
         selectedFrom = system;
+        movingFleet = null;
         targetSelection = selection;
         highlightedFleetId = null;
         fleetsPanel.showDetails();
@@ -1122,6 +1152,7 @@ public class MainView extends VerticalLayout implements BeforeEnterObserver, Mat
 
     private void cancelTargetSelection() {
         selectedFrom = null;
+        movingFleet = null;
         targetSelection = TargetSelection.NONE;
     }
 
@@ -1194,11 +1225,17 @@ public class MainView extends VerticalLayout implements BeforeEnterObserver, Mat
         if (pid < 0) {
             return;
         }
-        SendFleetDialog.open(game, gameId, pid, from, to, new SendDialogOutcome(() -> {
+        var outcome = new SendDialogOutcome(() -> {
             cancelTargetSelection();
             selectedSystem = from;
             refresh();
-        }, this::refresh));
+        }, this::refresh);
+        Fleet fleet = movingFleet;
+        if (fleet != null) {
+            MoveFleetDialog.open(game, gameId, pid, fleet, from, to, outcome);
+            return;
+        }
+        SendFleetDialog.open(game, gameId, pid, from, to, outcome);
     }
 
     private void openRelocation(VisibleSystem from, VisibleSystem to) {

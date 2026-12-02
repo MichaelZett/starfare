@@ -32,7 +32,8 @@ import java.util.OptionalInt;
         @JsonSubTypes.Type(value = TurnEvent.FinalScore.class, name = "finalScore"),
         @JsonSubTypes.Type(value = TurnEvent.JointDeparture.class, name = "jointDeparture"),
         @JsonSubTypes.Type(value = TurnEvent.EmpireMet.class, name = "empireMet"),
-        @JsonSubTypes.Type(value = TurnEvent.AllianceChanged.class, name = "allianceChanged")
+        @JsonSubTypes.Type(value = TurnEvent.AllianceChanged.class, name = "allianceChanged"),
+        @JsonSubTypes.Type(value = TurnEvent.FleetDocked.class, name = "fleetDocked")
 })
 public sealed interface TurnEvent {
 
@@ -49,6 +50,7 @@ public sealed interface TurnEvent {
             case Cosmic event -> event.system();
             case JointDeparture event -> OptionalInt.of(event.systemId());
             case EmpireMet event -> OptionalInt.of(event.systemId());
+            case FleetDocked event -> OptionalInt.of(event.systemId());
             case Victory _, Defeat _, EconomySummary _, FinalScore _, AllianceChanged _ -> OptionalInt.empty();
         };
     }
@@ -67,7 +69,7 @@ public sealed interface TurnEvent {
             case DefenseHeld event -> Optional.of(new BattleSite(event.systemId(), event.systemName()));
             case CoalitionBattle event -> Optional.of(new BattleSite(event.systemId(), event.systemName()));
             case Production _, Reinforcement _, Victory _, Defeat _, EconomySummary _, Cosmic _, FinalScore _,
-                 JointDeparture _, EmpireMet _, AllianceChanged _ -> Optional.empty();
+                 JointDeparture _, EmpireMet _, AllianceChanged _, FleetDocked _ -> Optional.empty();
         };
     }
 
@@ -403,6 +405,15 @@ public sealed interface TurnEvent {
 
         /** Whether the player did it themselves. */
         public boolean ownAction() { return subjectId == playerId; }
+    }
+
+    /**
+     * An own fleet docked at an allied system (K11i): it waits there, keeps its ships and can be sent on or home.
+     *
+     * @param hostName the empire that owns the system
+     */
+    record FleetDocked(int playerId, int systemId, String systemName, String hostName, int ships, String fleetLabel)
+            implements TurnEvent {
     }
 
     /** End-of-game notice sent to every player other than the winner. */

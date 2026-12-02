@@ -69,7 +69,8 @@ public class DefaultPlayerViewBuilder implements PlayerViewBuilder {
         return new PlayerViewState(turn, players, vis, ownFleets, report, state.gameOver(), state.winnerId(),
                 plannedOrders, standing, empireStats(state, playerId, ownFleets), waitingFleetIds(state, orders),
                 state.battlePresentationEnabled(), roundStatus(state), state.outcome(), SkyMarks.of(state.cosmic()),
-                state.extent(), plannedDepartures(departures, sysNames));
+                state.extent(), plannedDepartures(departures, sysNames),
+                state.players().stream().map(Player::id).filter(other -> state.allied(playerId, other)).collect(Collectors.toSet()));
     }
 
     @Override
@@ -344,9 +345,23 @@ public class DefaultPlayerViewBuilder implements PlayerViewBuilder {
                 case FleetOrder.Wait wait -> waitOrder(state, i, wait, sysNames);
                 case FleetOrder.Disband _ ->
                         new PlannedOrder(i, "map.orderType.disband", null, null, "-", "-", null, false, null);
+                case FleetOrder.Move move -> moveOrder(state, i, move, sysNames);
             });
         }
         return List.copyOf(result);
+    }
+
+    /** An onward flight from the allied station; it disappears from the map when the fleet left the station. */
+    private static PlannedOrder moveOrder(GameState state, int index, FleetOrder.Move order, Map<Integer, String> names) {
+        var fleet = state.fleets().stream().filter(candidate -> candidate.globalId() == order.fleetId()).findFirst();
+        Integer from = fleet.map(Fleet::toSystemId).orElse(null);
+        Integer arrival = fleet.flatMap(docked -> order.viaDeepSpace()
+                        ? Routes.deepSpace(state, order.ownerId(), docked.toSystemId(), order.toSystemId())
+                        : Routes.plan(state, order.ownerId(), docked.toSystemId(), order.toSystemId()))
+                .map(route -> state.turn() + route.rounds()).orElse(null);
+        return new PlannedOrder(index, PlannedOrder.MOVE, from, order.toSystemId(),
+                from == null ? "?" : names.getOrDefault(from, "?"), names.getOrDefault(order.toSystemId(), "?"),
+                fleet.map(Fleet::ships).orElse(null), false, null, arrival);
     }
 
     private static PlannedOrder waitOrder(GameState state, int index, FleetOrder.Wait order,

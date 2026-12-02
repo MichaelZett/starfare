@@ -18,7 +18,12 @@ public record PlannedOrder(int index, String type,
     }
     public static final String SEND = "map.orderType.send";
     public static final String DEEP_SPACE = "map.orderType.deepSpace";
-    public boolean isSend() { return SEND.equals(type) || DEEP_SPACE.equals(type); }
+    /** A docked fleet flying on from an allied system (K11i). */
+    public static final String MOVE = "map.orderType.move";
+    /** Ships that leave this round: sends from a system and onward flights of a docked fleet. */
+    public boolean isSend() { return SEND.equals(type) || DEEP_SPACE.equals(type) || MOVE.equals(type); }
+    /** Only a send from a system can be changed in place; an onward flight is planned anew. */
+    public boolean editable() { return SEND.equals(type) || DEEP_SPACE.equals(type); }
 
     public PlannedOrder(int index, String type, @Nullable Integer fromSystemId, @Nullable Integer toSystemId,
                         String fromSystem, String toSystem, @Nullable Integer ships,

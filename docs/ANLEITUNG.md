@@ -681,6 +681,15 @@ Produktion genau, und was ihre Systeme und Flottenziele sehen, siehst du auch. I
 Befehle bleiben verborgen. Eine offene Anfrage verrät nichts; nach dem Austritt gilt wieder die
 eigene Sicht.
 
+Eine Flotte, die ein verbündetes System erreicht (auch nach einer gemeinsamen Eroberung, die
+dem Partner zufällt), dockt dort an. Der Rundenbericht meldet „F3 mit 12 Schiffen angedockt bei
+Gamma (Partner)“, die Flottenkarte zeigt „Angedockt bei Partner in Gamma“. Mit **Senden** an der
+Flotte wählst du auf der Karte ein beliebiges Ziel wie bei einem eigenen System; die Flotte
+fliegt immer als Ganzes, auf Wunsch durch Deep Space. **Heimkehren** plant den Flug zum nächsten
+erreichbaren eigenen System. Beides geschieht zu Beginn der Auswertung; ein späterer Befehl für
+dieselbe Flotte ersetzt den früheren, und im Reiter **Flotten** lässt er sich als „Weiterflug“
+zurücknehmen. Computer schicken ihre angedockten Flotten von selbst heim.
+
 Nach wirksamem Austritt treten fremd stationierte Schiffe automatisch die kürzeste erlaubte
 Heimreise zu einem eigenen System an, auch bereits anfliegende Unterstützung; die Kündigung
 macht daraus keinen Angriff. Ohne erreichbares eigenes Ziel bleibt die Heimreise gesperrt.

@@ -106,6 +106,48 @@ public class DefaultFleetService implements FleetService {
     }
 
     @Override
+    public boolean queueMove(GameState state, int playerId, int fleetId, int toId, boolean deepSpace) {
+        if (onwardRoute(state, playerId, fleetId, toId, deepSpace).isEmpty()) { return false; }
+        state.rememberOrders(playerId);
+        List<FleetOrder> orders = pendingFor(state, playerId);
+        orders.removeIf(order -> order instanceof FleetOrder.Move move && move.fleetId() == fleetId);
+        orders.add(new FleetOrder.Move(playerId, fleetId, toId, deepSpace ? Boolean.TRUE : null));
+        return true;
+    }
+
+    @Override
+    public boolean moveFleet(GameState state, int playerId, int fleetId, int toId, boolean deepSpace) {
+        var route = onwardRoute(state, playerId, fleetId, toId, deepSpace);
+        if (route.isEmpty()) { return false; }
+        Fleet fleet = docked(state, playerId, fleetId).orElseThrow();
+        var path = route.orElseThrow();
+        int firstArrival = state.turn() + (deepSpace ? path.rounds() : state.travelRounds(path.systems().getFirst(), path.systems().get(1)));
+        state.replaceFleet(fleet.departFromStation(path, state.turn(), firstArrival, deepSpace));
+        state.waitThisTurn().remove(fleetId);
+        return true;
+    }
+
+    @Override
+    public Optional<Integer> homeFor(GameState state, int playerId, int fleetId) {
+        return docked(state, playerId, fleetId)
+                .flatMap(fleet -> Routes.returnHome(state, playerId, fleet.toSystemId()))
+                .map(route -> route.systems().getLast());
+    }
+
+    /** The route of an onward flight: the fleet docks at a system that is still allied, and the target is reachable. */
+    private static Optional<de.zettsystems.starfare.navigation.values.RoutePreview> onwardRoute(
+            GameState state, int playerId, int fleetId, int toId, boolean deepSpace) {
+        return docked(state, playerId, fleetId)
+                .filter(fleet -> fleet.toSystemId() != toId && Routes.stationAllowed(state, playerId, fleet.toSystemId()))
+                .flatMap(fleet -> route(state, playerId, fleet.toSystemId(), toId, deepSpace));
+    }
+
+    private static Optional<Fleet> docked(GameState state, int playerId, int fleetId) {
+        return state.fleets().stream().filter(fleet -> fleet.globalId() == fleetId && fleet.ownerId() == playerId && fleet.docked())
+                .findFirst();
+    }
+
+    @Override
     public boolean queueDisband(GameState state, int playerId, int fleetId) {
         Fleet f = state.fleets().stream()
                 .filter(x -> x.globalId() == fleetId && x.ownerId() == playerId && canDisband(state, x))

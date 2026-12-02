@@ -229,4 +229,13 @@ public interface GameService {
     boolean cancelOrder(GameId gameId, int playerId, int orderIndex);
 
     boolean disbandFleet(GameId gameId, int playerId, int fleetId);
+
+    /**
+     * Plans the fleet docked at an allied system to fly on to {@code toId} as a whole (K11i), in the round the person
+     * saw; a later order for the same fleet replaces it.
+     */
+    boolean moveFleet(GameId gameId, int playerId, int expectedTurn, int fleetId, int toId, boolean deepSpace);
+
+    /** Plans the docked fleet's flight to the nearest reachable own system; false without one. */
+    boolean recallFleet(GameId gameId, int playerId, int expectedTurn, int fleetId);
 }

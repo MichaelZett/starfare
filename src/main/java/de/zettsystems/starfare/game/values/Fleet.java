@@ -65,6 +65,19 @@ public record Fleet(
         return new Fleet(globalId, ownerId, localNo, route.systems().getFirst(), route.systems().get(1), ships,
                 turn, firstArrival, new FlightJourney(route.systems(), 1, FlightJourney.Phase.FLYING, 0, turn + route.rounds(), true), beneficiaryId);
     }
+    /**
+     * Leaves the allied station where the fleet is docked along a new route (K11i); unlike the automatic return it
+     * is an ordinary flight that may attack. A planned conquest for someone else ends with the old target.
+     */
+    public Fleet departFromStation(RoutePreview route, int turn, int firstArrival, boolean deepSpace) {
+        int from = route.systems().getFirst();
+        int to = route.systems().getLast();
+        FlightJourney flight = deepSpace ? FlightJourney.deepSpace(from, to, turn + route.rounds())
+                : new FlightJourney(route.systems(), 1, FlightJourney.Phase.FLYING, 0, turn + route.rounds());
+        return new Fleet(globalId, ownerId, localNo, from, route.systems().get(1), ships, turn, firstArrival, flight, null);
+    }
+    /** Docked at an allied system: the fleet waits there for an order to fly on. */
+    public boolean docked() { return journey != null && journey.phase() == FlightJourney.Phase.PARTNER && !journey.evacuating(); }
     public Fleet beginEvacuation() {
         var route = java.util.Objects.requireNonNull(journey);
         return new Fleet(globalId, ownerId, localNo, fromSystemId, toSystemId, ships, launchTurn, arrivalTurn,

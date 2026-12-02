@@ -38,7 +38,17 @@ public class DefaultExtendedPlanning implements ExtendedPlanning {
     @Override
     public void plan(GameState state, FleetService fleets) {
         diplomacy.answerAiProposals(state);
-        state.players().stream().filter(Player::ai).forEach(player -> planPlayer(state, fleets, player));
+        state.players().stream().filter(Player::ai).forEach(player -> {
+            recallDockedFleets(state, fleets, player);
+            planPlayer(state, fleets, player);
+        });
+    }
+
+    /** A fleet docked at an ally would otherwise wait there for good; computers bring it home (K11i). */
+    private static void recallDockedFleets(GameState state, FleetService fleets, Player player) {
+        state.fleets().stream().filter(fleet -> fleet.ownerId() == player.id() && fleet.docked()).toList()
+                .forEach(fleet -> fleets.homeFor(state, player.id(), fleet.globalId())
+                        .ifPresent(home -> fleets.queueMove(state, player.id(), fleet.globalId(), home, false)));
     }
     private void planPlayer(GameState state, FleetService fleets, Player player) {
         if (player.aiStrategy() != de.zettsystems.starfare.ai.values.AiStrategy.BASELINE) {

@@ -1037,6 +1037,21 @@ public class DefaultGameService implements GameService {
     }
 
     @Override
+    public boolean moveFleet(GameId gameId, int playerId, int expectedTurn, int fleetId, int toId, boolean deepSpace) {
+        if (!isRunningGame(gameId)) { return false; }
+        return registry.writeState(gameId, state -> canPlan(state, playerId, expectedTurn)
+                && fleetService.queueMove(state, playerId, fleetId, toId, deepSpace));
+    }
+
+    @Override
+    public boolean recallFleet(GameId gameId, int playerId, int expectedTurn, int fleetId) {
+        if (!isRunningGame(gameId)) { return false; }
+        return registry.writeState(gameId, state -> canPlan(state, playerId, expectedTurn)
+                && fleetService.homeFor(state, playerId, fleetId)
+                        .map(home -> fleetService.queueMove(state, playerId, fleetId, home, false)).orElse(false));
+    }
+
+    @Override
     public boolean disbandFleet(GameId gameId, int playerId, int fleetId) {
         if (!isRunningGame(gameId)) {
             return false;
@@ -1382,7 +1397,8 @@ public class DefaultGameService implements GameService {
                     }
                     case TurnEvent.Reinforcement _, TurnEvent.Victory _, TurnEvent.EconomySummary _,
                             TurnEvent.Defeat _, TurnEvent.Cosmic _, TurnEvent.FinalScore _, TurnEvent.JointDeparture _,
-                            TurnEvent.EmpireMet _, TurnEvent.AllianceChanged _ -> { }
+                            TurnEvent.EmpireMet _, TurnEvent.AllianceChanged _,
+                            TurnEvent.FleetDocked _ -> { }
                 }
             }
         }

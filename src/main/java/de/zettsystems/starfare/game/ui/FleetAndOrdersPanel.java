@@ -106,6 +106,11 @@ final class FleetAndOrdersPanel extends VerticalLayout {
     void onEditOrder(Consumer<PlannedOrder> action) { onEditOrder = action; }
     private Consumer<PlannedDeparture> onCancelDeparture = _ -> { };
     void onCancelDeparture(Consumer<PlannedDeparture> action) { onCancelDeparture = action; }
+    private Consumer<Fleet> onFleetMove = _ -> { };
+    /** "Send" at a fleet docked at an ally: the map then asks for the target (K11i). */
+    void onFleetMove(Consumer<Fleet> action) { onFleetMove = action; }
+    private Consumer<Fleet> onFleetRecall = _ -> { };
+    void onFleetRecall(Consumer<Fleet> action) { onFleetRecall = action; }
 
     private static final String NO_EVENT_CATEGORY = "-";
 
@@ -346,10 +351,12 @@ final class FleetAndOrdersPanel extends VerticalLayout {
                 return;
             }
             if (!system.fullyVisible()) {
+                boolean allied = view.alliedWith(system.ownerId());
                 detailsPage.add(header(UiTexts.MAP_SIDEBAR_DETAILS),
-                        detail(I18n.t(UiTexts.MAP_SIDEBAR_SYSTEM), system.name()), intelligenceHeader(),
+                        detail(I18n.t(UiTexts.MAP_SIDEBAR_SYSTEM), system.name()),
+                        intelligenceHeader(allied ? UiTexts.MAP_SIDEBAR_ALLIED_SYSTEM : UiTexts.MAP_SIDEBAR_INTELLIGENCE),
                         detail(I18n.t(UiTexts.MAP_SIDEBAR_OWNER), ownerName(view, system.ownerId())),
-                        detail(I18n.t(system.approximate() ? UiTexts.MAP_SIDEBAR_ESTIMATED_SHIPS
+                        detail(I18n.t(allied ? UiTexts.MAP_COLUMN_SHIPS : system.approximate() ? UiTexts.MAP_SIDEBAR_ESTIMATED_SHIPS
                                         : UiTexts.MAP_SIDEBAR_COUNTED_SHIPS), shipValue(system)),
                         detail(I18n.t(UiTexts.MAP_SIDEBAR_PRODUCTION), productionValue(system)),
                         detail(I18n.t(UiTexts.MAP_SIDEBAR_LAST_CONTACT), contactAge(system)));
@@ -640,7 +647,7 @@ final class FleetAndOrdersPanel extends VerticalLayout {
             case TurnEvent.CoalitionBattle _, TurnEvent.BattleWon _, TurnEvent.BattleLost _, TurnEvent.SystemLost _, TurnEvent.DefenseHeld _ -> 1;
             case TurnEvent.Victory _, TurnEvent.Defeat _, TurnEvent.FinalScore _ -> 2;
             case TurnEvent.Cosmic _, TurnEvent.JointDeparture _, TurnEvent.EmpireMet _, TurnEvent.AllianceChanged _ -> 3;
-            case TurnEvent.Reinforcement _ -> 3;
+            case TurnEvent.Reinforcement _, TurnEvent.FleetDocked _ -> 3;
             case TurnEvent.Production _, TurnEvent.EconomySummary _ -> 4;
         };
     }
@@ -687,7 +694,7 @@ final class FleetAndOrdersPanel extends VerticalLayout {
             case TurnEvent.DefenseHeld _ -> EventCategory.DEFENSE_HELD;
             case TurnEvent.Victory _, TurnEvent.Defeat _, TurnEvent.EconomySummary _, TurnEvent.Cosmic _,
                  TurnEvent.FinalScore _, TurnEvent.JointDeparture _, TurnEvent.EmpireMet _,
-                 TurnEvent.AllianceChanged _ -> null;
+                 TurnEvent.AllianceChanged _, TurnEvent.FleetDocked _ -> null;
         });
     }
 
@@ -795,6 +802,7 @@ final class FleetAndOrdersPanel extends VerticalLayout {
             case TurnEvent.JointDeparture _ -> "⏱";
             case TurnEvent.EmpireMet _ -> "👁";
             case TurnEvent.AllianceChanged _ -> "🤝";
+            case TurnEvent.FleetDocked _ -> "⚓";
         };
     }
 
@@ -817,6 +825,7 @@ final class FleetAndOrdersPanel extends VerticalLayout {
             case TurnEvent.JointDeparture _ -> "event-joint-departure";
             case TurnEvent.EmpireMet _ -> "event-contact";
             case TurnEvent.AllianceChanged _ -> "event-alliance";
+            case TurnEvent.FleetDocked _ -> "event-reinforcement";
         };
     }
 
@@ -993,6 +1002,15 @@ final class FleetAndOrdersPanel extends VerticalLayout {
                 actions.add(new Button(I18n.t(de.zettsystems.starfare.navigation.ui.RouteKeys.ALLIANCES), _ -> onDiplomacySelected.run()));
             }
         }
+        if (fleet.docked()) {
+            // Docked at an ally the fleet waits anyway; it can only fly on, as a whole.
+            Button send = new Button(I18n.t(UiTexts.MAP_ACTION_MOVE_FLEET), _ -> onFleetMove.accept(fleet));
+            send.addThemeVariants(ButtonVariant.SMALL, ButtonVariant.PRIMARY);
+            Button home = new Button(I18n.t(UiTexts.MAP_ACTION_RECALL_FLEET), _ -> onFleetRecall.accept(fleet));
+            home.addThemeVariants(ButtonVariant.SMALL);
+            actions.add(send, home);
+            return actions;
+        }
         boolean waiting = view.waitingFleetIds().contains(fleet.globalId());
         Button wait = new Button(I18n.t(waiting ? UiTexts.MAP_ACTION_WAITING : UiTexts.MAP_ACTION_WAIT),
                 _ -> onFleetWait.accept(fleet.globalId()));
@@ -1032,7 +1050,7 @@ final class FleetAndOrdersPanel extends VerticalLayout {
             Button cancel = new Button(I18n.t(UiTexts.MAP_ACTION_CANCEL_ORDER), _ -> onCancelOrder.accept(order));
             cancel.addThemeVariants(ButtonVariant.ERROR, ButtonVariant.SMALL, ButtonVariant.TERTIARY);
             card.add(cancel);
-            if (order.isSend()) {
+            if (order.editable()) {
                 card.add(new Button(I18n.t(UiTexts.PLAN_EDIT), _ -> onEditOrder.accept(order)));
             }
         }
@@ -1167,8 +1185,8 @@ final class FleetAndOrdersPanel extends VerticalLayout {
         return title;
     }
 
-    private static H2 intelligenceHeader() {
-        H2 title = new H2(I18n.t(UiTexts.MAP_SIDEBAR_INTELLIGENCE));
+    private static H2 intelligenceHeader(String key) {
+        H2 title = new H2(I18n.t(key));
         title.addClassName("map-sidebar-intelligence-title");
         return title;
     }

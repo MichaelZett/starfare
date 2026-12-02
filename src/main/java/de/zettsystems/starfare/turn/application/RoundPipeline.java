@@ -212,6 +212,8 @@ public class RoundPipeline {
                             fleetService.setFleetWait(state, ownerId, fleetId);
                     case FleetOrder.Disband(int ownerId, int fleetId) ->
                             fleetService.disbandFleet(state, ownerId, fleetId);
+                    case FleetOrder.Move move ->
+                            fleetService.moveFleet(state, move.ownerId(), move.fleetId(), move.toSystemId(), move.viaDeepSpace());
                 }
             }
         });

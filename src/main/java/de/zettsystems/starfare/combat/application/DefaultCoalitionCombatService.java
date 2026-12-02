@@ -52,16 +52,14 @@ public class DefaultCoalitionCombatService implements CoalitionCombatService {
 
     private void returnArrival(GameState state, Fleet fleet) {
         if (!fleet.inFlight() || fleet.arrivalTurn() != state.turn() + 1) { return; }
-        if (!navigation.interceptStationArrival(state, fleet)) { reinforce(state, fleet, true); }
+        arrive(state, fleet, true);
     }
 
     private void resolvePlace(GameState state, int location, List<Fleet> fleets) {
         StarSystem target = state.getSystem(location);
         var forces = forces(state, target, fleets);
         if (forces.size() == 1) {
-            fleets.stream().filter(Fleet::inFlight).forEach(fleet -> {
-                if (!navigation.interceptStationArrival(state, fleet)) { reinforce(state, fleet, true); }
-            });
+            fleets.stream().filter(Fleet::inFlight).forEach(fleet -> arrive(state, fleet, true));
             return;
         }
         var result = CoalitionResolver.resolve(forces, state.combatRandomnessPercent(), roll);
@@ -144,12 +142,28 @@ public class DefaultCoalitionCombatService implements CoalitionCombatService {
             }
             state.replaceFleet(survived);
             if (survived.inFlight()) {
-                if (!navigation.interceptStationArrival(state, survived)) { reinforce(state, survived, false); }
+                arrive(state, survived, false);
             } else if (Objects.equals(state.getSystem(fleet.toSystemId()).ownerId(), fleet.ownerId())
                     && java.util.Objects.requireNonNull(survived.journey()).stationed()) {
                 reinforce(state, survived, false);
             }
         }
+    }
+
+    /** A fleet reaches its stop: it lands at a station, docks at a partner or joins the own garrison. */
+    private void arrive(GameState state, Fleet fleet, boolean report) {
+        if (!navigation.interceptStationArrival(state, fleet)) { reinforce(state, fleet, report); }
+        state.fleets().stream().filter(candidate -> candidate.globalId() == fleet.globalId() && candidate.docked()).findFirst()
+                .ifPresent(docked -> reportDocking(state, docked));
+    }
+
+    /** The owner learns where the fleet waits now; it can fly on from there (K11i). */
+    private void reportDocking(GameState state, Fleet docked) {
+        var station = state.getSystem(docked.toSystemId());
+        String host = state.players().stream().filter(player -> Objects.equals(player.id(), station.ownerId())).findFirst()
+                .map(de.zettsystems.starfare.game.values.Player::empireNameOrName).orElse("");
+        reports.appendEvent(state, docked.ownerId(), new TurnEvent.FleetDocked(docked.ownerId(), station.id(), station.name(),
+                host, docked.ships(), "F" + docked.localNo()));
     }
 
     private void reinforce(GameState state, Fleet fleet, boolean report) {

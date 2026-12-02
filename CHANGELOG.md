@@ -10,6 +10,10 @@ verwendet diesen Abschnitt als Release-Notes und bricht ohne ihn ab.
 
 Rückmeldungen aus der Testpartie mit 0.5.1 (erweiterte Regeln).
 
+- **Angedockte Flotten weiterschicken (Erweitert):** Eine Flotte an einem verbündeten System meldet sich im
+  Bericht („angedockt bei …“) und lässt sich mit „Senden“ an jedes Ziel schicken, immer als Ganzes, oder mit
+  „Heimkehren“ zum nächsten eigenen System. Computer holen ihre angedockten Flotten heim. Die Seitenleiste zeigt
+  verbündete Systeme als „Verbündetes System“ statt als Aufklärung.
 - **Verbündete teilen die Sicht (Erweitert):** Systeme der Verbündeten zeigen Garnison und Produktion genau, und
   ihre Systeme und Flottenziele erweitern die eigene Aufklärung. Ihre Flotten und Befehle bleiben verborgen.
 - **Bündnismeldungen (Erweitert):** Gründung, Beitritt, abgelehnte oder zurückgezogene Anfrage, Kündigung,

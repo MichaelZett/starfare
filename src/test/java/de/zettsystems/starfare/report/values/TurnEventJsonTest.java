@@ -57,6 +57,18 @@ class TurnEventJsonTest {
     }
 
     @Test
+    void dockedFleetsRoundTripAndPointAtTheirStationWithoutABattle() {
+        TurnEvent event = new TurnEvent.FleetDocked(1, 4, "Vega", "Vesper", 12, "F3");
+        String json = mapper.writeValueAsString(event);
+        assertThat(json).contains("\"type\":\"fleetDocked\"");
+        TurnEvent restored = mapper.readValue(json, TurnEvent.class);
+        assertThat(restored).isEqualTo(event);
+        assertThat(restored.affectedSystemId()).hasValue(4);
+        assertThat(restored.battleSystemId()).isEmpty();
+        assertThat(BattleReplay.from(restored)).isEmpty();
+    }
+
+    @Test
     void economySummariesRoundTripWithoutAnySystemOrBattle() {
         TurnEvent summary = new TurnEvent.EconomySummary(2, 1);
         String json = mapper.writeValueAsString(summary);

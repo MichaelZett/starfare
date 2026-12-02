@@ -46,6 +46,53 @@ class AlliedNavigationTest {
         }
         assertThat(state.takePendingEvents()).as("told once").isEmpty();
     }
+    @Test void aDockedFleetIsReportedAndFliesOnAsAWholeWhenOrdered() {
+        var state = allied();
+        assertThat(fleets.sendFleet(state, 1, 1, 2, 10)).isTrue();
+        int fleetId = state.fleets().getFirst().globalId();
+        while (!state.fleets().getFirst().docked()) { advance(state); }
+        assertThat(state.reports().get(1).events()).contains(
+                new de.zettsystems.starfare.report.values.TurnEvent.FleetDocked(1, 2, "Beta", "Opponent", 10, "F1"));
+
+        assertThat(fleets.queueMove(state, 1, fleetId, 2, false)).as("already there").isFalse();
+        assertThat(fleets.queueMove(state, 2, fleetId, 3, false)).as("not the partner's fleet").isFalse();
+        assertThat(fleets.queueMove(state, 1, fleetId, 3, true)).isTrue();
+        assertThat(fleets.queueMove(state, 1, fleetId, 1, false)).isTrue();
+        assertThat(state.pendingOrders().get(1)).as("the later order replaces the first")
+                .containsExactly(new de.zettsystems.starfare.fleet.values.FleetOrder.Move(1, fleetId, 1, null));
+        assertThat(fleets.homeFor(state, 1, fleetId)).hasValue(1);
+
+        int alpha = state.getSystem(1).garrison();
+        int turn = state.turn();
+        advance(state);
+        var flying = state.fleets().getFirst();
+        assertThat(flying.inFlight()).isTrue();
+        assertThat(flying.fromSystemId()).isEqualTo(2);
+        assertThat(flying.ships()).isEqualTo(10);
+        assertThat(flying.launchTurn()).isEqualTo(turn);
+        while (!state.fleets().isEmpty()) { advance(state); }
+        assertThat(state.getSystem(1).garrison()).as("home with every ship").isGreaterThanOrEqualTo(alpha + 10);
+    }
+    @Test void computersBringTheirDockedFleetsHome() {
+        var state = allied();
+        assertThat(fleets.sendFleet(state, 1, 1, 2, 10)).isTrue();
+        while (!state.fleets().getFirst().docked()) { advance(state); }
+        int fleetId = state.fleets().getFirst().globalId();
+        state.players().set(0, state.players().getFirst().asAi());
+        new de.zettsystems.starfare.ai.application.DefaultExtendedPlanning(new DefaultEconomyService(),
+                new de.zettsystems.starfare.game.application.DefaultPlayerViewBuilder()).plan(state, fleets);
+        assertThat(state.pendingOrders().get(1)).contains(new de.zettsystems.starfare.fleet.values.FleetOrder.Move(1, fleetId, 1, null));
+    }
+    @Test void anOnwardFlightNeedsTheStationToStayAllied() {
+        var state = allied();
+        assertThat(fleets.sendFleet(state, 1, 1, 2, 10)).isTrue();
+        while (!state.fleets().getFirst().docked()) { advance(state); }
+        int fleetId = state.fleets().getFirst().globalId();
+        assertThat(fleets.queueMove(state, 1, fleetId, 3, false)).isTrue();
+        state.agreeTreaties(DiplomacyState.EMPTY);
+        assertThat(fleets.moveFleet(state, 1, fleetId, 3, false)).isFalse();
+        assertThat(state.fleets().getFirst().docked()).isTrue();
+    }
     @Test void alliedStationsAllowTransitButKeepShipsAndSystemsOwnedSeparately() {
         var state = allied(); assertThat(Routes.plan(state, 1, 1, 4).orElseThrow().systems()).containsExactly(1, 2, 3, 4);
         assertThat(fleets.sendFleet(state, 1, 1, 4, 10)).isTrue(); through(state, 3);

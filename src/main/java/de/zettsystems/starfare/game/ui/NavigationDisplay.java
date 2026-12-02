@@ -25,7 +25,7 @@ final class NavigationDisplay {
         var journey = fleet.journey();
         if (journey == null) { return ""; }
         if (journey.evacuating()) { return I18n.t(journey.blocked() ? UiTexts.NAV_RETURN_BLOCKED : UiTexts.NAV_RETURN, name(view, fleet.toSystemId())); }
-        if (journey.stationed()) { return I18n.t(UiTexts.NAV_ALLIED_STATION, name(view, fleet.toSystemId())); }
+        if (journey.stationed()) { return I18n.t(UiTexts.NAV_ALLIED_STATION, name(view, fleet.toSystemId()), host(view, fleet.toSystemId())); }
         String key = switch (journey.phase()) {
             case FLYING -> journey.viaDeepSpace() ? UiTexts.NAV_DEEP_SPACE : UiTexts.NAV_FLYING;
             case PARTNER -> UiTexts.NAV_ALLIED_STATION;
@@ -43,6 +43,13 @@ final class NavigationDisplay {
         }
         return text;
     }
+    /** The empire that owns the system, as far as the player sees it. */
+    private static String host(PlayerViewState view, int id) {
+        return view.systems().stream().filter(system -> system.id() == id).map(VisibleSystem::ownerId).filter(java.util.Objects::nonNull)
+                .findFirst().flatMap(owner -> view.players().stream().filter(player -> player.id() == owner).findFirst())
+                .map(de.zettsystems.starfare.game.values.Player::empireNameOrName).orElse("?");
+    }
+
     private static String name(PlayerViewState view, int id) {
         return view.systems().stream().filter(system -> system.id() == id).map(VisibleSystem::name).findFirst().orElse("?");
     }

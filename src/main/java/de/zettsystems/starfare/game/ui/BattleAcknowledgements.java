@@ -39,6 +39,7 @@ final class BattleAcknowledgements {
     }
 
     /** Verwirft den geladenen Stand; der nächste Zugriff liest ihn neu. */
+    @SuppressWarnings("ReferenceEquality") // rationale: one reload per request object, not per equal request
     void reload() {
         Object request = VaadinRequest.getCurrent();
         if (request != null && request == reloadedIn) {

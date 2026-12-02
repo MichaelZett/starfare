@@ -219,6 +219,17 @@ class GameStateSnapshotJsonTest extends AbstractIntegrationTest {
     }
 
     @Test
+    void plannedOnwardFlightsSurviveJson() {
+        GameState state = sampleState();
+        var move = new de.zettsystems.starfare.fleet.values.FleetOrder.Move(1, 7, 1, true);
+        state.pendingOrders().put(1, new ArrayList<>(List.of(move)));
+        ObjectNode json = (ObjectNode) objectMapper.valueToTree(GameState.toSnapshot(state));
+        assertThat(json.get("pendingOrders").get("1").get(0).get("type").asString()).isEqualTo("move");
+        GameState restored = GameState.fromSnapshot(objectMapper.treeToValue(json, GameStateSnapshot.class));
+        assertThat(restored.pendingOrders().get(1)).containsExactly(move);
+    }
+
+    @Test
     void queuedTreatyReportsSurviveJsonAndOldSnapshotsHaveNone() {
         GameState state = sampleState();
         var founded = new de.zettsystems.starfare.report.values.TurnEvent.AllianceChanged(1,

@@ -35,6 +35,18 @@ public interface FleetService {
 
     boolean queueDisband(GameState state, int playerId, int fleetId);
 
+    /**
+     * Plans a fleet docked at an allied system to fly on to {@code toId} as a whole (K11i); a second order for the
+     * same fleet replaces the first. False when the fleet is not docked there any more or no route leads there.
+     */
+    boolean queueMove(GameState state, int playerId, int fleetId, int toId, boolean deepSpace);
+
+    /** Executes a planned onward flight at the start of the round; false when it is no longer possible. */
+    boolean moveFleet(GameState state, int playerId, int fleetId, int toId, boolean deepSpace);
+
+    /** The nearest own system a docked fleet can fly home to, if any. */
+    java.util.Optional<Integer> homeFor(GameState state, int playerId, int fleetId);
+
     boolean sendFleet(GameState state, int playerId, int fromId, int toId, int ships);
 
     boolean setFleetWait(GameState state, int playerId, int fleetId);

@@ -10,7 +10,8 @@ import com.fasterxml.jackson.annotation.JsonTypeInfo;
 @JsonSubTypes({
         @JsonSubTypes.Type(value = FleetOrder.Send.class, name = "send"),
         @JsonSubTypes.Type(value = FleetOrder.Wait.class, name = "wait"),
-        @JsonSubTypes.Type(value = FleetOrder.Disband.class, name = "disband")
+        @JsonSubTypes.Type(value = FleetOrder.Disband.class, name = "disband"),
+        @JsonSubTypes.Type(value = FleetOrder.Move.class, name = "move")
 })
 public sealed interface FleetOrder {
 
@@ -32,4 +33,13 @@ public sealed interface FleetOrder {
     record Wait(int ownerId, int fleetId) implements FleetOrder {}
 
     record Disband(int ownerId, int fleetId) implements FleetOrder {}
+
+    /**
+     * Sends a fleet docked at an allied system on to any target (K11i), always as a whole; {@code deepSpace} flies
+     * directly without range or stations. The fleet conquers for its owner.
+     */
+    record Move(int ownerId, int fleetId, int toSystemId,
+                @org.jspecify.annotations.Nullable Boolean deepSpace) implements FleetOrder {
+        public boolean viaDeepSpace() { return Boolean.TRUE.equals(deepSpace); }
+    }
 }
