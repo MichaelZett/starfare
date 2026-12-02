@@ -90,7 +90,7 @@ limit stay Classic-only.
   player in `GameState`, snapshot field `expansionPlans`; saves from before keep their
   points as an own share). Computer players still plan points. The rest of the capacity
   builds ships. A result line reads e.g. "6 ships/round · Expansion 4/10 · done in 3 rounds".
-  The map label adds the expansion share after the production, e.g. `P:3 ↑1`.
+  The map label adds the expansion share after the production (cog symbol), e.g. `3 ↑1`.
   Numbers and step buttons save at once, the slider when released; dragging only
   previews. The next level costs `min(2*C, max(2, ceil(C*C/10)))` points at capacity C
   (C=2 costs 2, C=5 costs 3, C=10 costs 10, from C=20 twice the capacity); several levels

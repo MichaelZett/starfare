@@ -32,7 +32,7 @@ class MapHeaderActionsJourneyTest extends AbstractMapJourneyTest {
         assertThat(find(Button.class).all()).noneMatch(button -> CHAT.equals(button.getText()))
                 .as("no logistics map mode").noneMatch(button -> "Logistik".equals(button.getText()));
         assertThat(menuEntries()).as("the legend lives in the map help").doesNotContain("Legende", "Logistik");
-        assertThat(elementText(find(MapControls.class).single().getElement())).contains("Kartenhilfe", "G: Garnison");
+        assertThat(elementText(find(MapControls.class).single().getElement())).contains("Kartenhilfe", "Garnison · ");
     }
 
     @Test
@@ -149,6 +149,20 @@ class MapHeaderActionsJourneyTest extends AbstractMapJourneyTest {
         assertThat(getCurrentView()).isInstanceOf(LobbyView.class);
         assertThat(notifications()).isEmpty();
         assertThat(games.hasActiveGame(id)).as("the seated players keep playing").isTrue();
+    }
+
+    @Test
+    void systemsShowGarrisonAndProductionAsSymbolsAfterTheirName() {
+        createReviewGame();
+        var alpha = view().systems().stream().filter(system -> system.name().equals("Alpha")).findFirst().orElseThrow();
+        var dot = mapSystem("Alpha").getElement();
+        var stats = dot.getChildren().filter(child -> child.getClassList().contains("sys-stat")).toList();
+        assertThat(stats).extracting(child -> child.getClassList().contains("sys-garrison"), com.vaadin.flow.dom.Element::getText)
+                .containsExactly(org.assertj.core.groups.Tuple.tuple(true, String.valueOf(alpha.garrison())),
+                        org.assertj.core.groups.Tuple.tuple(false, String.valueOf(alpha.productionPerTurn())));
+        assertThat(dot.getAttribute("aria-label"))
+                .isEqualTo("Alpha, Garnison " + alpha.garrison() + ", Produktion " + alpha.productionPerTurn());
+        assertThat(viewText()).doesNotContain("G:", "P:");
     }
 
     @Test

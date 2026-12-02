@@ -16,7 +16,7 @@ final class MapControls extends Div {
         stations.setVisible(false);
         Details help = new Details(I18n.t(UiTexts.MAP_HELP), new Div(
                 action(UiTexts.MAP_RESET, canvas::resetViewport),
-                new Paragraph(I18n.t(UiTexts.MAP_LEGEND_TEXT)), stations));
+                MapLegend.text(UiTexts.MAP_LEGEND_TEXT), stations));
         help.addOpenedChangeListener(_ -> stations.setVisible(routeRules.getAsBoolean()));
         add(action(UiTexts.MAP_ZOOM_IN, () -> canvas.zoom(1.2)),
                 action(UiTexts.MAP_ZOOM_OUT, () -> canvas.zoom(1 / 1.2)),

@@ -89,6 +89,11 @@ public final class UiTexts {
     public static final String MAP_SIDEBAR_LAST_CONTACT = "map.sidebar.lastContact";
     public static final String MAP_SIDEBAR_INTELLIGENCE = "map.sidebar.intelligence";
     public static final String MAP_SIDEBAR_ALLIED_SYSTEM = "map.sidebar.alliedSystem";
+    public static final String MAP_SYSTEM_ARIA = "map.system.aria";
+    public static final String MAP_SYSTEM_ARIA_GARRISON = "map.system.ariaGarrison";
+    public static final String MAP_SYSTEM_ABOUT = "map.system.about";
+    public static final String MAP_LEGEND_GARRISON = "map.legend.garrison";
+    public static final String MAP_LEGEND_PRODUCTION = "map.legend.production";
     public static final String MAP_SIDEBAR_LAST_SEEN_TURN = "map.sidebar.lastSeenTurn";
     public static final String MAP_SIDEBAR_OWNED_SINCE = "map.sidebar.ownedSince";
     public static final String MAP_SIDEBAR_PREVIOUS_OWNER = "map.sidebar.previousOwner";

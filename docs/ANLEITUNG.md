@@ -170,8 +170,11 @@ neutrale Systeme sind grau. Die sichtbaren Informationen hängen vom Kriegsnebel
 | --- | --- |
 | Eigenes System | Garnison und Produktion genau |
 | System eines Verbündeten (Erweitert) | Garnison und Produktion genau, ohne Steuerung |
-| Sensorreichweite | Aktueller Besitzer, geschätzte Garnison und Produktion (`~G:`, `~P:`) |
+| Sensorreichweite | Aktueller Besitzer, geschätzte Garnison und Produktion (mit `~`, etwa `~19`) |
 | Außerhalb der Reichweite | Letzte Aufklärung aus einem Kampf oder unbekannte Werte; das Alter steht im Hinweistext |
+
+Auf der Karte steht unter dem Systemnamen die Garnison hinter einem Schild und die Produktion
+hinter einem Zahnrad, wie in der Seitenleiste; die Kartenhilfe zeigt beide Symbole.
 
 Sensorreichweite reicht zwei Reiserunden um eigene Systeme und Flottenziele; Verbündete teilen
 ihre Sicht, ihre Systeme und Flottenziele zählen also mit. Flotten der Verbündeten bleiben unsichtbar.
@@ -582,7 +585,7 @@ eine Ergebniszeile, etwa „6 Schiffe/Runde · Ausbau 4/10 · fertig in 3 Runden
 Runde, der Ausbaufortschritt nach der nächsten Runde und die Runden bis zur nächsten Stufe.
 Ohne Ausbau fehlt die Rundenangabe; bei Kapazität 50 steht dort „Maximale Kapazität
 erreicht“. Nach der Rundenabgabe bleibt nur die Ergebniszeile. Auf der Karte steht der Ausbau
-hinter der Produktion: `P:3 ↑1` heißt 3 Schiffe je Runde und 1 Kapazitätspunkt im Ausbau.
+hinter der Produktion: Zahnrad `3 ↑1` heißt 3 Schiffe je Runde und 1 Kapazitätspunkt im Ausbau.
 
 Es gibt keinen Übernehmen-Knopf: Zahlenfelder, Plus/Minus, Haken und Ziel speichern sofort, der
 Schieberegler beim Loslassen. Während des Ziehens zeigt die Ansicht nur eine Vorschau.

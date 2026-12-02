@@ -16,8 +16,12 @@ class MapLegendTest extends AbstractBrowserlessTest {
         Dialog dialog = openedDialog();
 
         assertThat(dialog.getHeaderTitle()).isEqualTo("Kartenhilfe");
-        assertThat(elementText(dialog.getElement())).contains("G: Garnison", "P: Produktion")
-                .doesNotContain("Zwischenstationen");
+        assertThat(elementText(dialog.getElement())).contains("Garnison ·", "Produktion ·", "~: geschätzt")
+                .doesNotContain("G:", "P:", "Zwischenstationen");
+        assertThat(find(com.vaadin.flow.component.html.Span.class, dialog).withClassName("map-legend-symbol").all())
+                .as("the same shield and cog as on the map")
+                .anySatisfy(symbol -> assertThat(symbol.hasClassName("sys-garrison")).isTrue())
+                .anySatisfy(symbol -> assertThat(symbol.hasClassName("sys-production")).isTrue());
 
         test(find(Button.class).withText("Schließen").single()).click();
         assertThat(dialog.isOpened()).isFalse();

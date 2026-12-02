@@ -5,6 +5,7 @@ import com.vaadin.flow.component.dnd.DragSource;
 import com.vaadin.flow.component.dnd.DropTarget;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.notification.Notification;
+import com.vaadin.flow.dom.Element;
 import de.zettsystems.starfare.game.application.GameService;
 import de.zettsystems.starfare.game.values.*;
 import de.zettsystems.starfare.i18n.I18n;
@@ -185,7 +186,11 @@ final class MapRenderer {
             applyFogDotStyle(dot, display);
         }
 
-        dot.setText(pendingBattle ? sys.name() + "\n⚔" : systemLabel(display));
+        if (pendingBattle) {
+            dot.setText(sys.name() + "\n⚔");
+        } else {
+            label(dot, display);
+        }
         dot.getElement().setProperty(HtmlAttributes.TITLE, pendingBattle
                 ? I18n.t(UiTexts.ROUND_EVENT_BATTLE_READY, sys.name())
                 : UiMapper.systemTooltip(display, in.view().turn()));
@@ -430,18 +435,36 @@ final class MapRenderer {
                 neutralFog ? "0 2px 3px rgba(0,0,0,0.75)" : "0 1px 0 rgba(255,255,255,0.6)");
     }
 
-    private static String systemLabel(VisibleSystem sys) {
-        if (sys.fullyVisible()) {
-            return String.join("\n", sys.name(), "G:" + sys.garrison(), productionLabel(sys));
-        }
+    /**
+     * The name stays the first text node (tests and the map script find systems by it); garrison and production
+     * follow as two plain elements whose shield and cog symbols come from CSS, so the map builds no extra
+     * components (K11f). The aria label reads the values out in words.
+     */
+    private static void label(Div dot, VisibleSystem sys) {
+        dot.setText(sys.name());
         Integer garrison = sys.garrison();
-        if (garrison == null) {
-            return sys.name();
-        }
-        String prefix = sys.approximate() ? "~G:" : "G:";
+        if (garrison == null) { return; }
+        boolean estimated = sys.approximate() && !sys.fullyVisible();
+        dot.getElement().appendChild(stat("sys-garrison", (estimated ? "~" : "") + garrison));
         String production = productionLabel(sys);
-        return production.isEmpty() ? String.join("\n", sys.name(), prefix + garrison)
-                : String.join("\n", sys.name(), prefix + garrison, production);
+        if (!production.isEmpty()) { dot.getElement().appendChild(stat("sys-production", production)); }
+        dot.getElement().setAttribute(HtmlAttributes.ARIA_LABEL, ariaLabel(sys, garrison, estimated));
+    }
+
+    private static Element stat(String kind, String text) {
+        Element stat = new Element("span");
+        stat.getClassList().add("sys-stat");
+        stat.getClassList().add(kind);
+        stat.setText(text);
+        return stat;
+    }
+
+    static String ariaLabel(VisibleSystem sys, int garrison, boolean estimated) {
+        String ships = estimated ? I18n.t(UiTexts.MAP_SYSTEM_ABOUT, garrison) : String.valueOf(garrison);
+        Integer production = sys.productionPerTurn();
+        if (production == null) { return I18n.t(UiTexts.MAP_SYSTEM_ARIA_GARRISON, sys.name(), ships); }
+        String rate = estimated ? I18n.t(UiTexts.MAP_SYSTEM_ABOUT, production) : String.valueOf(production);
+        return I18n.t(UiTexts.MAP_SYSTEM_ARIA, sys.name(), ships, rate);
     }
 
     /**
@@ -455,11 +478,11 @@ final class MapRenderer {
             return "";
         }
         if (sys.approximate()) {
-            return "~P:" + production;
+            return "~" + production;
         }
         Integer routed = sys.routedProduction();
-        String label = routed == null || routed <= 0 ? "P:" + production
-                : "P:" + production + " (" + Math.max(0, production - routed) + ")";
+        String label = routed == null || routed <= 0 ? String.valueOf(production)
+                : production + " (" + Math.max(0, production - routed) + ")";
         var industry = sys.industry();
         return industry == null || industry.expansionAllocation() == 0 ? label
                 : label + " ↑" + industry.expansionAllocation();

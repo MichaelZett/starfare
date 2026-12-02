@@ -10,6 +10,8 @@ verwendet diesen Abschnitt als Release-Notes und bricht ohne ihn ab.
 
 Rückmeldungen aus der Testpartie mit 0.5.1 (erweiterte Regeln).
 
+- **Symbole auf der Karte:** Garnison und Produktion stehen unter dem Systemnamen mit Schild und Zahnrad statt
+  „G:“ und „P:“, wie in der Seitenleiste; der Ausbaupfeil ↑ bleibt. Kartenhilfe und Vorlesetext ziehen mit.
 - **Bündnisauswertung:** Nach einem Bündnissieg zeigt das Ergebnis je Mitglied Systeme, Anteil und
   Schiffssummen, die Summe gegen die Siegschwelle und die Runde der Gründung. In der Nachbetrachtung öffnet
   „Auswertung“ das Ergebnis erneut.

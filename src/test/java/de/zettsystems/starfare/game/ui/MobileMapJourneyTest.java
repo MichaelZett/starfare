@@ -42,6 +42,6 @@ class MobileMapJourneyTest extends AbstractMapJourneyTest {
         test(find(Button.class).withAriaLabel("Kartenhilfe").single()).click();
         var help = openedDialog();
         assertThat(help.getHeaderTitle()).isEqualTo("Kartenhilfe");
-        assertThat(elementText(help.getElement())).contains("G: Garnison");
+        assertThat(elementText(help.getElement())).contains("Garnison · ");
     }
 }
