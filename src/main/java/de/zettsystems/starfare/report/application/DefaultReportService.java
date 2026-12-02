@@ -71,6 +71,7 @@ public class DefaultReportService implements ReportService {
                     "Hyperraum-Ticker: %s %s".formatted(kind, systemName).strip();
             case TurnEvent.JointDeparture departure -> "Geplanter Start %s → %s: %d von %d Schiffen.".formatted(
                     departure.systemName(), departure.targetName(), departure.sent(), departure.planned());
+            case TurnEvent.EmpireMet met -> "Getroffen: %s bei %s.".formatted(met.otherName(), met.systemName());
             case TurnEvent.FinalScore(var round, var lines) -> "Wertung nach Runde %d: %s".formatted(round, lines.stream()
                     .map(line -> line.name() + " " + line.points()).collect(java.util.stream.Collectors.joining(", ")));
         };

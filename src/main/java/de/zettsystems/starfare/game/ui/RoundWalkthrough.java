@@ -129,6 +129,8 @@ final class RoundWalkthrough {
             case TurnEvent.Cosmic news -> news.system();
             // A planned joint start that was cancelled or reduced changes the player's attack.
             case TurnEvent.JointDeparture departure -> OptionalInt.of(departure.systemId());
+            // Meeting an empire opens alliances with it; the map shows where it was seen.
+            case TurnEvent.EmpireMet met -> OptionalInt.of(met.systemId());
             default -> event.battleSystemId();
         };
     }

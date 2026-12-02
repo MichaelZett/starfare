@@ -158,6 +158,12 @@
     background: rgba(255, 200, 87, 0.08);
 }
 
+/* First contact with another empire: diplomacy news, kept apart from battles. */
+.event-contact {
+    border-left-color: #8fd3ff;
+    background: rgba(143, 211, 255, 0.08);
+}
+
 #map vaadin-button.sys-joint-send {
     position: absolute;
     z-index: 6;

@@ -72,6 +72,7 @@ public final class StrategyBenchmark {
             var state = scenario.create(seats.size());
             if (alliance) {
                 var diplomacy = new DefaultDiplomacyService();
+                de.zettsystems.starfare.testsupport.Contacts.meetEveryone(state);
                 boolean found = diplomacy.act(state, 1, new DiplomacyOrder(DiplomacyOrder.Action.FOUND, 2));
                 if (!found) { throw new IllegalStateException("Alliance setup failed"); }
                 int proposal = state.diplomacy().proposals().getFirst().id();

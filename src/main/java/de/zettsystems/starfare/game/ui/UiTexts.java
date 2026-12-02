@@ -547,6 +547,7 @@ public final class UiTexts {
     public static final String ROUND_EVENT_JOINT_NO_SHIPS = "joint.event.noShips";
     public static final String ROUND_EVENT_JOINT_NO_ROUTE = "joint.event.noRoute";
     public static final String ROUND_EVENT_JOINT_REDUCED = "joint.event.reduced";
+    public static final String ROUND_EVENT_EMPIRE_MET = "round.event.empireMet";
     public static final String COALITION_FILTER = "coalition.filter";
     public static final String COALITION_MEMBER_START = "coalition.member.start";
     public static final String COALITION_MEMBER_END = "coalition.member.end";

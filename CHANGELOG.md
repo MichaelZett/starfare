@@ -10,6 +10,10 @@ verwendet diesen Abschnitt als Release-Notes und bricht ohne ihn ab.
 
 Rückmeldungen aus der Testpartie mit 0.5.1 (erweiterte Regeln).
 
+- **Reiche treffen:** Liegt ein System eines anderen Reichs am Rundenende in deiner Aufklärung oder erreicht
+  seine Flotte eines deiner Systeme, habt ihr euch getroffen. Der Rundenbericht meldet das einmal für beide Seiten,
+  in beiden Regeln. In den erweiterten Regeln sind Bündnisse nur mit getroffenen Reichen möglich; Computer lehnen
+  Anfragen von Reichen ab, die sie nicht getroffen haben.
 - **Bündnissieg erst bei 80 % (Erweitert):** Ein Bündnis braucht in neuen Partien gemeinsam 80 % aller Systeme,
   ein einzelnes Reich weiter 70 %.
 - **Bündnisknopf auffälliger:** Der Knopf über den Reitern heißt jetzt „Bündnisse“ und zeigt die Zahl der

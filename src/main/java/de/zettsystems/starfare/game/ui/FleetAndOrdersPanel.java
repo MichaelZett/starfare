@@ -639,7 +639,7 @@ final class FleetAndOrdersPanel extends VerticalLayout {
         return switch (event) {
             case TurnEvent.CoalitionBattle _, TurnEvent.BattleWon _, TurnEvent.BattleLost _, TurnEvent.SystemLost _, TurnEvent.DefenseHeld _ -> 1;
             case TurnEvent.Victory _, TurnEvent.Defeat _, TurnEvent.FinalScore _ -> 2;
-            case TurnEvent.Cosmic _, TurnEvent.JointDeparture _ -> 3;
+            case TurnEvent.Cosmic _, TurnEvent.JointDeparture _, TurnEvent.EmpireMet _ -> 3;
             case TurnEvent.Reinforcement _ -> 3;
             case TurnEvent.Production _, TurnEvent.EconomySummary _ -> 4;
         };
@@ -686,7 +686,7 @@ final class FleetAndOrdersPanel extends VerticalLayout {
             case TurnEvent.SystemLost _ -> EventCategory.SYSTEM_LOST;
             case TurnEvent.DefenseHeld _ -> EventCategory.DEFENSE_HELD;
             case TurnEvent.Victory _, TurnEvent.Defeat _, TurnEvent.EconomySummary _, TurnEvent.Cosmic _,
-                 TurnEvent.FinalScore _, TurnEvent.JointDeparture _ -> null;
+                 TurnEvent.FinalScore _, TurnEvent.JointDeparture _, TurnEvent.EmpireMet _ -> null;
         });
     }
 
@@ -792,6 +792,7 @@ final class FleetAndOrdersPanel extends VerticalLayout {
             case TurnEvent.Cosmic _ -> "☄";
             case TurnEvent.FinalScore _ -> "🏁";
             case TurnEvent.JointDeparture _ -> "⏱";
+            case TurnEvent.EmpireMet _ -> "👁";
         };
     }
 
@@ -812,6 +813,7 @@ final class FleetAndOrdersPanel extends VerticalLayout {
             case TurnEvent.Cosmic _ -> "event-cosmic";
             case TurnEvent.FinalScore _ -> "event-victory";
             case TurnEvent.JointDeparture _ -> "event-joint-departure";
+            case TurnEvent.EmpireMet _ -> "event-contact";
         };
     }
 

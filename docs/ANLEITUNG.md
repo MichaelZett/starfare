@@ -650,6 +650,15 @@ beantragen** fragt bei einem bestehenden Bündnis an. **Bündnis kündigen** ver
 Bestätigung mit der genauen Austrittsrunde und den Folgen für stationierte Flotten. Die
 allgemeinen Regeln stehen im aufklappbaren Bereich **Bündnisregeln**.
 
+Bündnisse gibt es nur mit Imperien, die du getroffen hast. Getroffen hast du ein Imperium,
+sobald eines seiner Systeme am Rundenende in deiner Aufklärung liegt (zwei Reiserunden um
+eigene Systeme und Flottenziele) oder eine seiner Flotten eines deiner Systeme erreicht. Das
+gilt für beide Seiten zugleich und bleibt, auch wenn die Sicht wieder abreißt; der
+Rundenbericht meldet es einmal („Vesper Syndicate getroffen bei Vega“), auch in den
+klassischen Regeln. Der Dialog zeigt nur getroffene Imperien und fremde Bündnisse mit
+mindestens einem getroffenen Mitglied; einem Bündnis beitreten kannst du, sobald du eines
+seiner Mitglieder getroffen hast.
+
 Ein Imperium gehört höchstens einem Bündnis an; alle Mitglieder sind miteinander verbündet.
 Eine Gründung braucht beide Partner, eine Aufnahme die Zustimmung aller Mitglieder.
 Ablehnen oder Zurückziehen verwirft den offenen Vorschlag. Die Kündigungsfrist beträgt fest
@@ -667,7 +676,8 @@ macht daraus keinen Angriff. Ohne erreichbares eigenes Ziel bleibt die Heimreise
 Heimkehrende Flotten greifen nicht an, unterstützen keine Verteidigung und können weder
 warten noch aufgelöst werden.
 
-Computer stimmen Anfragen zu, solange sie nicht selbst einen Austritt angekündigt haben;
+Computer stimmen Anfragen von Imperien zu, die sie getroffen haben, solange sie nicht selbst
+einen Austritt angekündigt haben;
 sie gründen keine Bündnisse von sich aus. Übernimmt der Computer einen menschlichen Sitz,
 bleiben dessen Verträge samt Kündigungen gültig.
 

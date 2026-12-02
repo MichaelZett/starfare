@@ -32,6 +32,18 @@ class TurnEventJsonTest {
     }
 
     @Test
+    void firstContactsRoundTripAndPointAtWhereTheEmpireWasSeen() {
+        TurnEvent event = new TurnEvent.EmpireMet(1, 2, "Vesper Syndicate", 4, "Vega");
+        String json = mapper.writeValueAsString(event);
+        assertThat(json).contains("\"type\":\"empireMet\"");
+        TurnEvent restored = mapper.readValue(json, TurnEvent.class);
+        assertThat(restored).isEqualTo(event);
+        assertThat(restored.affectedSystemId()).hasValue(4);
+        assertThat(restored.battleSystemId()).isEmpty();
+        assertThat(BattleReplay.from(restored)).isEmpty();
+    }
+
+    @Test
     void economySummariesRoundTripWithoutAnySystemOrBattle() {
         TurnEvent summary = new TurnEvent.EconomySummary(2, 1);
         String json = mapper.writeValueAsString(summary);

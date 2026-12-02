@@ -59,14 +59,21 @@ public class DiplomacyDialog extends Dialog {
             content.add(new H3(I18n.t(DiplomacyKeys.OWN)), cards.group(view, group));
         });
         Div others = new Div(); others.addClassName("diplomacy-others");
+        // Only empires the player has met (K11d): a foreign alliance shows once one of its members is known.
         view.treaties().groups().stream().filter(group -> !group.members().contains(view.player()))
+                .filter(group -> group.members().stream().anyMatch(view::hasMet))
                 .sorted(java.util.Comparator.comparingInt(AllianceGroup::id)).forEach(group -> others.add(cards.group(view, group)));
         if (view.treaties().groupFor(view.player()).isEmpty()) {
-            view.players().stream().filter(player -> player.id() != view.player() && view.treaties().groupFor(player.id()).isEmpty())
+            view.players().stream().filter(player -> player.id() != view.player() && view.hasMet(player.id())
+                            && view.treaties().groupFor(player.id()).isEmpty())
                     .forEach(player -> others.add(!view.aiAlliancesAllowed() && player.ai()
                             ? cards.blockedPartner(view, player) : cards.partner(view, player)));
         }
         if (others.getChildren().findAny().isPresent()) { content.add(new H3(I18n.t(DiplomacyKeys.OTHERS)), others); }
+        else if (view.met().isEmpty()) {
+            Span nobody = new Span(I18n.t(DiplomacyKeys.NOBODY_MET)); nobody.addClassName("diplomacy-nobody-met");
+            content.add(nobody);
+        }
         content.add(new Details(I18n.t(DiplomacyKeys.BACKGROUND),
                 new Span(I18n.t(UiTexts.DIP_RULES, AllianceGroup.NOTICE_ROUNDS))));
     }

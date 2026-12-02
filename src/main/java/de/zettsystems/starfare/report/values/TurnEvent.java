@@ -30,7 +30,8 @@ import java.util.OptionalInt;
         @JsonSubTypes.Type(value = TurnEvent.Defeat.class, name = "defeat"),
         @JsonSubTypes.Type(value = TurnEvent.Cosmic.class, name = "cosmic"),
         @JsonSubTypes.Type(value = TurnEvent.FinalScore.class, name = "finalScore"),
-        @JsonSubTypes.Type(value = TurnEvent.JointDeparture.class, name = "jointDeparture")
+        @JsonSubTypes.Type(value = TurnEvent.JointDeparture.class, name = "jointDeparture"),
+        @JsonSubTypes.Type(value = TurnEvent.EmpireMet.class, name = "empireMet")
 })
 public sealed interface TurnEvent {
 
@@ -46,6 +47,7 @@ public sealed interface TurnEvent {
             case CoalitionBattle event -> OptionalInt.of(event.systemId());
             case Cosmic event -> event.system();
             case JointDeparture event -> OptionalInt.of(event.systemId());
+            case EmpireMet event -> OptionalInt.of(event.systemId());
             case Victory _, Defeat _, EconomySummary _, FinalScore _ -> OptionalInt.empty();
         };
     }
@@ -64,7 +66,7 @@ public sealed interface TurnEvent {
             case DefenseHeld event -> Optional.of(new BattleSite(event.systemId(), event.systemName()));
             case CoalitionBattle event -> Optional.of(new BattleSite(event.systemId(), event.systemName()));
             case Production _, Reinforcement _, Victory _, Defeat _, EconomySummary _, Cosmic _, FinalScore _,
-                 JointDeparture _ -> Optional.empty();
+                 JointDeparture _, EmpireMet _ -> Optional.empty();
         };
     }
 
@@ -370,6 +372,15 @@ public sealed interface TurnEvent {
             /** Fewer ships than planned were left; those launched. */
             REDUCED
         }
+    }
+
+    /**
+     * First contact with another empire: one of its systems came into sight, or its fleet reached one of ours.
+     * Alliances need it; it is reported once per pair and to both sides.
+     *
+     * @param systemId where the other empire was seen first
+     */
+    record EmpireMet(int playerId, int otherId, String otherName, int systemId, String systemName) implements TurnEvent {
     }
 
     /** End-of-game notice sent to every player other than the winner. */

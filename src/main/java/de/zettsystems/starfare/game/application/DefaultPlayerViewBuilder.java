@@ -18,15 +18,11 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
-import java.util.stream.Stream;
 import org.jspecify.annotations.Nullable;
 import org.springframework.stereotype.Component;
 
 @Component
 public class DefaultPlayerViewBuilder implements PlayerViewBuilder {
-
-    /** Reiserunden, die eigene Systeme und Flotten an Sensorreichweite abdecken. */
-    private static final int SENSOR_RANGE_ROUNDS = 2;
 
     /**
      * Wie viele Runden Kampfaufklärung als frisch gilt. Ein Kampf schreibt seine Intel
@@ -56,7 +52,7 @@ public class DefaultPlayerViewBuilder implements PlayerViewBuilder {
         Map<Integer, Integer> reservedBySystem = new HashMap<>();
         departures.forEach(departure -> reservedBySystem.merge(departure.fromSystemId(), departure.ships(), Integer::sum));
 
-        Set<Integer> sensorCoverage = sensorCoverage(state, playerId);
+        Set<Integer> sensorCoverage = de.zettsystems.starfare.game.domain.Sight.coverage(state, playerId);
         var vis = state.systems().stream()
                 .map(s -> buildVisibleSystem(state, playerId, s, committedBySystem, sensorCoverage, routedBySystem,
                         reservedBySystem.getOrDefault(s.id(), 0)))
@@ -263,20 +259,6 @@ public class DefaultPlayerViewBuilder implements PlayerViewBuilder {
 
     private static List<SystemOwnership> ownershipHistory(GameState state, int systemId) {
         return List.copyOf(state.ownershipHistory().getOrDefault(systemId, List.of()));
-    }
-
-    /**
-     * Systeme in Sensorreichweite eigener Systeme oder Flottenziele. Einmal je Ansicht
-     * berechnet: die Reichweitenpruefung je Systempaar war quadratisch in der Systemzahl.
-     */
-    private static Set<Integer> sensorCoverage(GameState state, int playerId) {
-        Set<Integer> sources = Stream.concat(
-                        state.systems().stream().filter(system -> Objects.equals(system.ownerId(), playerId))
-                                .map(StarSystem::id),
-                        state.fleets().stream().filter(fleet -> fleet.ownerId() == playerId)
-                                .map(Fleet::toSystemId))
-                .collect(Collectors.toSet());
-        return state.systemsWithinRounds(sources, SENSOR_RANGE_ROUNDS);
     }
 
     private static Optional<Integer> freshIntelGarrison(GameState state, GameState.@Nullable Intel intel) {

@@ -207,6 +207,17 @@ class GameStateSnapshotJsonTest extends AbstractIntegrationTest {
     }
 
     @Test
+    void firstContactsSurviveJsonAndOldSnapshotsHaveMetNobody() {
+        GameState state = sampleState();
+        state.players().add(new Player(2, "P2", false, "#222222"));
+        state.meet(1, 2);
+        ObjectNode json = (ObjectNode) objectMapper.valueToTree(GameState.toSnapshot(state));
+        assertThat(GameState.fromSnapshot(objectMapper.treeToValue(json, GameStateSnapshot.class)).met(1)).containsExactly(2);
+        json.remove("met");
+        assertThat(GameState.fromSnapshot(objectMapper.treeToValue(json, GameStateSnapshot.class)).met(1)).isEmpty();
+    }
+
+    @Test
     void snapshotJsonWithoutReplayFramesStillLoads() {
         ObjectNode json = (ObjectNode) objectMapper.valueToTree(GameState.toSnapshot(sampleState()));
         json.remove("replayFrames");

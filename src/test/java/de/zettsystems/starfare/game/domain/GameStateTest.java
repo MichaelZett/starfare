@@ -263,9 +263,12 @@ class GameStateTest {
         state.makePrivate();
         state.resignedSeats().add(2);
         state.timedOutPlaces().put(1, 3);
+        assertThat(state.meet(1, 2)).isTrue();
+        assertThat(state.meet(2, 1)).as("met already, from the other side").isFalse();
         GameStateSnapshot snapshot = GameState.toSnapshot(state);
 
         assertThat(snapshot.intel()).isEqualTo(state.intel());
+        assertThat(snapshot.met()).containsOnlyKeys(1, 2);
         assertThat(snapshot.ownershipHistory()).isEqualTo(state.ownershipHistory()).containsOnlyKeys(4);
         assertThat(state.combatRandomnessPercent()).isEqualTo(25);
         assertThat(GameState.toSnapshot(GameState.copyOf(state))).isEqualTo(snapshot);
@@ -274,6 +277,8 @@ class GameStateTest {
         assertThat(restored.intel()).isEqualTo(state.intel());
         assertThat(restored.resignedSeats()).containsExactly(2);
         assertThat(restored.timedOutPlaces()).containsExactly(Map.entry(1, 3));
+        assertThat(restored.met(2)).containsExactly(1);
+        assertThat(GameState.copyOf(state).hasMet(1, 2)).isTrue();
     }
 
     @Test

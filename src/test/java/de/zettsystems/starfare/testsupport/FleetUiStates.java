@@ -47,6 +47,7 @@ public final class FleetUiStates {
         initializeHumans(state, List.of(1, 2, 3), 1500);
         state.agreeTreaties(new DiplomacyState(2,
                 List.of(new AllianceGroup(1, Set.of(1, 2), 3, Map.of())), List.of()));
+        Contacts.meetEveryone(state);
         int arrival = state.turn() + state.travelRounds(1, 3);
         state.fleets().addAll(List.of(new Fleet(100, 2, 1, 2, 3, 40, 1, arrival),
                 new Fleet(101, 1, 2, 1, 4, 40, 1, arrival),

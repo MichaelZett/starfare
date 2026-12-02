@@ -113,6 +113,20 @@ class DiplomacyDialogTest {
     }
 
     @Test
+    void onlyMetEmpiresAndAlliancesWithAMetMemberAreOffered() {
+        var known = new AllianceGroup(7, Set.of(3, 5), 3, Map.of());
+        show(new DiplomacyView(4, 1, true, PLAYERS, new DiplomacyState(8, List.of(known), List.of()), true, 80, Set.of(2, 5)));
+
+        assertThat(others().getChildren().map(DiplomacyDialogTest::cardTitle).toList())
+                .containsExactly("Bündnis 7 · Kündigungsfrist: 3 Runden", "Bo");
+        assertThat(partners()).containsExactly("2");
+
+        show(new DiplomacyView(4, 1, true, PLAYERS, new DiplomacyState(8, List.of(known), List.of()), true, 80, Set.of()));
+        assertThat(headings()).isEmpty();
+        assertThat(spanTexts(content())).anyMatch(text -> text.startsWith("Du hast noch kein anderes Reich getroffen."));
+    }
+
+    @Test
     void alliedPlayerSeesTheOwnGroupFirstAndNoPartners() {
         var own = new AllianceGroup(5, Set.of(1, 2), 3, Map.of());
         var foreign = new AllianceGroup(6, Set.of(4, 5), 3, Map.of());

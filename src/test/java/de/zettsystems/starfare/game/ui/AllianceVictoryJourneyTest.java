@@ -61,7 +61,7 @@ class AllianceVictoryJourneyTest extends AbstractMapJourneyTest {
         state.players().forEach(player -> state.intel().put(player.id(), new HashMap<>()));
         state.start();
         state.agreeTreaties(new DiplomacyState(2, List.of(new AllianceGroup(1, Set.of(1, 2), 3, Map.of())), List.of()));
-        return state;
+        return de.zettsystems.starfare.testsupport.Contacts.meetEveryone(state);
     }
 
     @SuppressWarnings("unchecked") // rationale: archive cells are rendered components; their row type is immaterial here.

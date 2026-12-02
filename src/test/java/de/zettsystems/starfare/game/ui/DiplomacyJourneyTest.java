@@ -186,6 +186,6 @@ class DiplomacyJourneyTest extends AbstractMapJourneyTest {
         state.intel().put(2, new HashMap<>());
         state.configureNavigation(new NavigationSettings(495));
         state.start();
-        return state;
+        return de.zettsystems.starfare.testsupport.Contacts.meetEveryone(state);
     }
 }

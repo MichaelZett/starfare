@@ -155,7 +155,7 @@ public class DefaultGameService implements GameService {
                     canPlan(state, seat, state.turn()), state.players(), new DiplomacyState(
                             state.diplomacy().nextId(), state.diplomacy().groups(), state.diplomacy().proposals().stream()
                             .filter(proposal -> proposal.voters().contains(seat)).toList()),
-                    state.victoryRules().aiAlliancesAllowed(), state.victoryRules().allianceSystemPercent()));
+                    state.victoryRules().aiAlliancesAllowed(), state.victoryRules().allianceSystemPercent(), state.met(seat)));
         }));
     }
     @Override
@@ -1381,7 +1381,8 @@ public class DefaultGameService implements GameService {
                         destroyed += battle.destroyedBy(playerId);
                     }
                     case TurnEvent.Reinforcement _, TurnEvent.Victory _, TurnEvent.EconomySummary _,
-                            TurnEvent.Defeat _, TurnEvent.Cosmic _, TurnEvent.FinalScore _, TurnEvent.JointDeparture _ -> { }
+                            TurnEvent.Defeat _, TurnEvent.Cosmic _, TurnEvent.FinalScore _, TurnEvent.JointDeparture _,
+                            TurnEvent.EmpireMet _ -> { }
                 }
             }
         }

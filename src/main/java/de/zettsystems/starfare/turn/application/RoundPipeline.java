@@ -40,6 +40,7 @@ public class RoundPipeline {
     private final java.util.function.Supplier<java.util.Random> attackRandom;
     private final CosmicEvents cosmicEvents;
     private final JointDepartures jointDepartures;
+    private final Encounters encounters;
 
     public RoundPipeline(CombatService combatService, ReportService reportService, FleetService fleetService) {
         this(combatService, reportService, fleetService, new DefaultNavigationService());
@@ -67,6 +68,7 @@ public class RoundPipeline {
         this.attackRandom = attackRandom;
         this.cosmicEvents = new CosmicEvents(reportService, attackRandom);
         this.jointDepartures = new JointDepartures(fleetService, reportService);
+        this.encounters = new Encounters(reportService);
         this.coalitions = coalitions;
         this.diplomacy = diplomacy;
         this.navigation = navigation;
@@ -80,6 +82,7 @@ public class RoundPipeline {
         this.attackRandom = base.attackRandom;
         this.cosmicEvents = cosmicEvents;
         this.jointDepartures = base.jointDepartures;
+        this.encounters = base.encounters;
         this.coalitions = base.coalitions;
         this.diplomacy = base.diplomacy;
         this.navigation = base.navigation;
@@ -105,10 +108,12 @@ public class RoundPipeline {
         produce.accept(fleetService.applyStandingOrdersForProduction(state));
         applyWaitOrders(state);
         diplomacy.beginRound(state, state.turn() + 1);
+        var arrivingContacts = encounters.arriving(state);
         resolveArrivals(state);
         navigation.refreshStationAccess(state, state.turn() + 1);
         cosmicEvents.resolve(state);
         jointDepartures.cancelLost(state);
+        encounters.record(state, arrivingContacts);
         checkVictory(state);
         state.captureReplayFrame();
         state.nextTurn();

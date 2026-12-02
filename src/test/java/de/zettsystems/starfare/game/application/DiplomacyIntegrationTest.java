@@ -34,12 +34,13 @@ class DiplomacyIntegrationTest extends AbstractIntegrationTest {
     }
     private static DiplomacyOrder action(DiplomacyOrder.Action action, int subject) { return new DiplomacyOrder(action, subject); }
     private void found(GameState state) {
+        de.zettsystems.starfare.testsupport.Contacts.meetEveryone(state);
         assertThat(diplomacy.act(state, 1, action(DiplomacyOrder.Action.FOUND, 2))).isTrue();
         assertThat(diplomacy.act(state, 2, action(DiplomacyOrder.Action.APPROVE, state.diplomacy().proposals().getFirst().id()))).isTrue();
     }
     @AfterEach void cleanup() { created.forEach(id -> { store.delete(id); archiveRepository.deleteById(id.value()); }); }
     @Test void accountRoundSubmissionAndClassicGuardsRejectUnauthorizedWrites() {
-        var id = save(NavigationStates.running()); var order = action(DiplomacyOrder.Action.FOUND, 2);
+        var id = save(de.zettsystems.starfare.testsupport.Contacts.meetEveryone(NavigationStates.running())); var order = action(DiplomacyOrder.Action.FOUND, 2);
         assertThat(games.diplomacyFor(id, "stranger")).isEmpty();
         assertThat(games.diplomacyOrder(id, "stranger", 1, order)).isFalse();
         assertThat(games.diplomacyOrder(id, "host", 2, order)).isFalse();
@@ -74,7 +75,7 @@ class DiplomacyIntegrationTest extends AbstractIntegrationTest {
         assertThat(alliedView.systems()).isEqualTo(soloView.systems());
         assertThat(registry.readState(id, GameState::toSnapshot)).isEqualTo(before);
         assertThat(sessions.findById(id.value()).orElseThrow().getVersion()).isEqualTo(version);
-        var pending = NavigationStates.running(); diplomacy.act(pending, 1, action(DiplomacyOrder.Action.FOUND, 2));
+        var pending = de.zettsystems.starfare.testsupport.Contacts.meetEveryone(NavigationStates.running()); diplomacy.act(pending, 1, action(DiplomacyOrder.Action.FOUND, 2));
         var copy = GameState.fromSnapshot(mapper.readValue(mapper.writeValueAsString(GameState.toSnapshot(pending)), GameStateSnapshot.class));
         assertThat(copy.diplomacy().proposals()).isEqualTo(pending.diplomacy().proposals());
     }

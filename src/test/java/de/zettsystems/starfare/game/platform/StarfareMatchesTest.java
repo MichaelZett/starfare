@@ -374,7 +374,7 @@ class StarfareMatchesTest {
 
     /** A running Extended game of the accounts 17 (seat 1) and 23 (seat 2), where alliances are allowed. */
     private static GameState treatyGame() {
-        GameState state = NavigationStates.running();
+        GameState state = de.zettsystems.starfare.testsupport.Contacts.meetEveryone(NavigationStates.running());
         state.seatByUser().put("17", 1);
         state.seatByUser().put("23", 2);
         return state;

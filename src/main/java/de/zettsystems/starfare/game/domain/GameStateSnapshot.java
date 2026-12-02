@@ -76,7 +76,9 @@ public record GameStateSnapshot(
         // Games saved before dismissable tutorial hints show all of them.
         @Nullable Map<Integer, Set<String>> dismissedHints,
         // Games saved before expansion shares keep their points as an own share per system (see GameState).
-        de.zettsystems.starfare.economy.values.@Nullable ExpansionPlans expansionPlans) {
+        de.zettsystems.starfare.economy.values.@Nullable ExpansionPlans expansionPlans,
+        // Games saved before first contacts have met nobody yet.
+        @Nullable Map<Integer, Set<Integer>> met) {
     public GameStateSnapshot(int turn, int nextGlobalFleetId, Map<Integer, Integer> nextLocalFleetNo,
                              List<Player> players, List<StarSystem> systems, List<Fleet> fleets,
                              Map<Integer, TurnReport> reports, Map<Integer, Map<Integer, GameState.Intel>> intel,
@@ -97,6 +99,6 @@ public record GameStateSnapshot(
                 observers, seatByUser, invitedSeats, pendingOrders, standingOrders, nextStandingOrderId,
                 observersAllowed, reentryAllowed, turnStartedAt, visibility, finishedAt, ownershipHistory,
                 replayFrames, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null,
-                null, null, null, null);
+                null, null, null, null, null);
     }
 }

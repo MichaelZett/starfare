@@ -103,6 +103,17 @@ public class GameState {
     private final Map<Integer, ExpansionPolicy> expansionPolicies = new HashMap<>();
     /** Expansion share in percent per human player, for every system that follows the empire. */
     private final Map<Integer, Integer> empireExpansionShares = new HashMap<>();
+    /** Empires each player has met (K11d): recorded for both sides and never forgotten. */
+    private final Map<Integer, Set<Integer>> met = new HashMap<>();
+    public Set<Integer> met(int player) { return Set.copyOf(met.getOrDefault(player, Set.of())); }
+    public boolean hasMet(int player, int other) { return met.getOrDefault(player, Set.of()).contains(other); }
+    /** Records that both empires met; false when they had met before or are the same. */
+    public boolean meet(int player, int other) {
+        if (player == other || hasMet(player, other)) { return false; }
+        met.computeIfAbsent(player, _ -> new HashSet<>()).add(other);
+        met.computeIfAbsent(other, _ -> new HashSet<>()).add(player);
+        return true;
+    }
     public Set<String> dismissedHints(int seat) { return Set.copyOf(dismissedHints.getOrDefault(seat, Set.of())); }
     public boolean dismissHint(int seat, String key) {
         return dismissedHints.computeIfAbsent(seat, _ -> new HashSet<>()).add(key);
@@ -699,6 +710,7 @@ public class GameState {
         resignedSeats.clear();
         timedOutPlaces.clear();
         dismissedHints.clear();
+        met.clear();
         expansionPolicies.clear();
         empireExpansionShares.clear();
         cosmic = CosmicState.EMPTY;
@@ -886,6 +898,8 @@ public class GameState {
         s.previousDepartures.forEach((pid, departures) -> departuresCopy.put(pid, List.copyOf(departures)));
         Map<Integer, Set<String>> hintsCopy = new HashMap<>();
         s.dismissedHints.forEach((pid, keys) -> hintsCopy.put(pid, Set.copyOf(keys)));
+        Map<Integer, Set<Integer>> metCopy = new HashMap<>();
+        s.met.forEach((pid, others) -> metCopy.put(pid, Set.copyOf(others)));
         return new GameStateSnapshot(
                 s.turn, s.nextGlobalFleetId, new HashMap<>(s.nextLocalFleetNo),
                 List.copyOf(s.players), List.copyOf(s.systems), List.copyOf(s.fleets),
@@ -900,7 +914,7 @@ public class GameState {
                   new HashMap<>(s.missedRounds), s.victorySystemPercent, s.originalSetup, new HashMap<>(s.previousOrders), s.ruleset, new HashMap<>(s.industries), s.navigation, s.diplomacy, s.victoryRules(), s.outcome(),
                 Set.copyOf(s.resignedSeats), s.cosmic, Map.copyOf(s.timedOutPlaces), s.extent,
                 List.copyOf(s.scheduledDepartures), departuresCopy, hintsCopy,
-                new ExpansionPlans(s.expansionPolicies, s.empireExpansionShares));
+                new ExpansionPlans(s.expansionPolicies, s.empireExpansionShares), metCopy);
     }
 
     /** Games saved before expansion shares keep each human system's points as its own share. */
@@ -937,6 +951,8 @@ public class GameState {
         if (timedOutPlaces != null) { c.timedOutPlaces.putAll(timedOutPlaces); }
         var hints = s.dismissedHints();
         if (hints != null) { hints.forEach((pid, keys) -> c.dismissedHints.put(pid, new HashSet<>(keys))); }
+        var contacts = s.met();
+        if (contacts != null) { contacts.forEach((pid, others) -> c.met.put(pid, new HashSet<>(others))); }
         c.cosmic = CosmicState.orEmpty(s.cosmic());
         restoreTravel(c, s);
         restoreOrders(c, s);
@@ -1132,6 +1148,7 @@ public class GameState {
         c.resignedSeats.addAll(s.resignedSeats);
         c.timedOutPlaces.putAll(s.timedOutPlaces);
         s.dismissedHints.forEach((pid, keys) -> c.dismissedHints.put(pid, new HashSet<>(keys)));
+        s.met.forEach((pid, others) -> c.met.put(pid, new HashSet<>(others)));
         c.expansionPolicies.putAll(s.expansionPolicies);
         c.empireExpansionShares.putAll(s.empireExpansionShares);
         c.cosmic = s.cosmic;

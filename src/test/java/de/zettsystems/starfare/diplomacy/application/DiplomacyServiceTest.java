@@ -18,7 +18,7 @@ class DiplomacyServiceTest {
         assertThat(service.act(state, 2, order(DiplomacyOrder.Action.APPROVE, state.diplomacy().proposals().getFirst().id()))).isTrue();
     }
     private static GameState threePlayers() {
-        var state = NavigationStates.running(); state.players().add(new Player(3, "Third", false, "#009e73")); return state;
+        var state = NavigationStates.running(); state.players().add(new Player(3, "Third", false, "#009e73")); return de.zettsystems.starfare.testsupport.Contacts.meetEveryone(state);
     }
     @Test void foundingRequiresConsentAndRejectingDoesNotCreateMembership() {
         var state = threePlayers();
@@ -32,6 +32,19 @@ class DiplomacyServiceTest {
         assertThat(state.diplomacy().groups()).isEmpty(); assertThat(state.diplomacy().proposals()).isEmpty();
         found(state); assertThat(state.allied(1, 2)).isTrue(); assertThat(state.allied(1, 3)).isFalse();
         assertThat(state.allied(1, null)).isFalse();
+    }
+    @Test void alliancesNeedEmpiresThatHaveMetAndComputersRefuseStrangers() {
+        var state = NavigationStates.running(); state.players().add(new Player(3, "Third", false, "#009e73"));
+        assertThat(service.act(state, 1, order(DiplomacyOrder.Action.FOUND, 2))).as("never met").isFalse();
+        state.meet(1, 2); found(state);
+        int group = state.diplomacy().groups().getFirst().id();
+        assertThat(service.act(state, 3, order(DiplomacyOrder.Action.JOIN, group))).as("knows no member").isFalse();
+        state.meet(3, 1);
+        assertThat(service.act(state, 3, order(DiplomacyOrder.Action.JOIN, group))).isTrue();
+        state.players().set(1, state.players().get(1).asAi());
+        service.answerAiProposals(state);
+        assertThat(state.diplomacy().proposals()).as("the computer has not met the applicant").isEmpty();
+        assertThat(state.allied(1, 3)).isFalse();
     }
     @Test void admissionRequiresEveryExistingMemberAndPreservesOneGroupPerEmpire() {
         var state = threePlayers(); found(state); int group = state.diplomacy().groups().getFirst().id();
@@ -69,7 +82,7 @@ class DiplomacyServiceTest {
         assertThat(state.diplomacy().proposals()).isEmpty();
     }
     @Test void aiAnswersInvitationsWithoutForcingHumanMembership() {
-        var state = NavigationStates.running(); state.players().set(1, state.players().get(1).asAi());
+        var state = de.zettsystems.starfare.testsupport.Contacts.meetEveryone(NavigationStates.running()); state.players().set(1, state.players().get(1).asAi());
         assertThat(service.act(state, 1, order(DiplomacyOrder.Action.FOUND, 2))).isTrue();
         service.answerAiProposals(state); assertThat(state.allied(1, 2)).isTrue();
         assertThat(service.act(state, 2, order(DiplomacyOrder.Action.LEAVE, 0))).isTrue();
@@ -97,7 +110,7 @@ class DiplomacyServiceTest {
         var state = NavigationStates.running(de.zettsystems.starfare.game.values.RulesetRef.EXTENDED,
                 new de.zettsystems.starfare.game.values.VictoryRules(70, true, false, 70, aiAlliances));
         state.players().add(new Player(3, "Machine", true, "#009e73"));
-        return state;
+        return de.zettsystems.starfare.testsupport.Contacts.meetEveryone(state);
     }
     @Test void withoutAiAlliancesNoAiEmpireBecomesANewPartyButHumansStillAlly() {
         var state = withAi(false);
@@ -141,7 +154,7 @@ class DiplomacyServiceTest {
     }
     @Test void aStaleAiProposalDoesNotBlockApprovalOfAnotherHumanTreaty() {
         var state = withAi(false);
-        state.players().add(new Player(4, "Fourth", false, "#cc79a7")); state.players().add(new Player(5, "Fifth", false, "#d55e00"));
+        state.players().add(new Player(4, "Fourth", false, "#cc79a7")); state.players().add(new Player(5, "Fifth", false, "#d55e00")); de.zettsystems.starfare.testsupport.Contacts.meetEveryone(state);
         assertThat(service.act(state, 1, order(DiplomacyOrder.Action.FOUND, 2))).isTrue();
         state.players().replaceAll(player -> player.id() == 2 ? player.asAi() : player);
         assertThat(service.act(state, 4, order(DiplomacyOrder.Action.FOUND, 5))).isTrue();

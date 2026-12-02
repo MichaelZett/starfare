@@ -2,6 +2,7 @@ package de.zettsystems.starfare.diplomacy.application;
 
 import de.zettsystems.starfare.diplomacy.domain.Treaties;
 import de.zettsystems.starfare.diplomacy.values.DiplomacyOrder;
+import de.zettsystems.starfare.diplomacy.values.TreatyProposal;
 import de.zettsystems.starfare.game.domain.GameState;
 import de.zettsystems.starfare.game.values.Player;
 import de.zettsystems.starfare.navigation.domain.Routes;
@@ -13,6 +14,7 @@ public class DefaultDiplomacyService implements DiplomacyService {
     @Override public boolean act(GameState state, int player, DiplomacyOrder order) {
         if (!state.victoryRules().alliancesAllowed() || !Routes.limited(state) || !state.started() || state.gameOver()) { return false; }
         if (!state.victoryRules().aiAlliancesAllowed() && bringsInAi(state, player, order)) { return false; }
+        if (!metFor(state, player, order)) { return false; }
         var result = Treaties.apply(state.diplomacy(), player, order, state.turn(), state.players().stream().map(Player::id).collect(Collectors.toSet()));
         result.ifPresent(state::agreeTreaties);
         return result.isPresent();
@@ -36,11 +38,26 @@ public class DefaultDiplomacyService implements DiplomacyService {
             for (var proposal : java.util.List.copyOf(state.diplomacy().proposals())) {
                 if (proposal.voters().contains(player.id()) && !proposal.approvals().contains(player.id())) {
                     boolean leaving = state.diplomacy().groupFor(player.id()).map(group -> group.departures().containsKey(player.id())).orElse(false);
-                    boolean refused = !state.victoryRules().aiAlliancesAllowed() && newAiParty(state, proposal);
+                    // A computer only allies with an empire it has met (K11d).
+                    boolean refused = (!state.victoryRules().aiAlliancesAllowed() && newAiParty(state, proposal))
+                            || (proposal.kind() != TreatyProposal.Kind.NOTICE && !state.hasMet(player.id(), proposal.candidate()));
                     act(state, player.id(), new DiplomacyOrder(leaving || refused ? DiplomacyOrder.Action.REJECT : DiplomacyOrder.Action.APPROVE, proposal.id()));
                 }
             }
         }
+    }
+
+    /**
+     * Alliances only between empires that have met (K11d): founding needs the partner met, joining at least one
+     * member of the group. Votes and departures stay open.
+     */
+    private static boolean metFor(GameState state, int player, DiplomacyOrder order) {
+        return switch (order.action()) {
+            case FOUND -> state.hasMet(player, order.subject());
+            case JOIN -> state.diplomacy().groups().stream().filter(group -> group.id() == order.subject())
+                    .anyMatch(group -> group.members().stream().anyMatch(member -> state.hasMet(player, member)));
+            case APPROVE, REJECT, LEAVE -> true;
+        };
     }
 
     /**

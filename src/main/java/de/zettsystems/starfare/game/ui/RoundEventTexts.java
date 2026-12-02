@@ -30,6 +30,7 @@ final class RoundEventTexts {
             case TurnEvent.Cosmic news -> CosmicNewsTexts.text(news);
             case TurnEvent.FinalScore score -> CosmicNewsTexts.score(score);
             case TurnEvent.JointDeparture departure -> jointDeparture(departure);
+            case TurnEvent.EmpireMet met -> I18n.t(UiTexts.ROUND_EVENT_EMPIRE_MET, met.otherName(), met.systemName());
         };
     }
 
@@ -45,7 +46,7 @@ final class RoundEventTexts {
                     you(held.defenderName()));
             case TurnEvent.CoalitionBattle _, TurnEvent.Production _, TurnEvent.Reinforcement _,
                  TurnEvent.Victory _, TurnEvent.Defeat _, TurnEvent.EconomySummary _,
-                 TurnEvent.Cosmic _, TurnEvent.FinalScore _, TurnEvent.JointDeparture _ ->
+                 TurnEvent.Cosmic _, TurnEvent.FinalScore _, TurnEvent.JointDeparture _, TurnEvent.EmpireMet _ ->
                     new BattleReplayDialog.BattleSides("", "");
         };
     }

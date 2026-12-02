@@ -25,7 +25,7 @@ class AlliedNavigationTest {
     private final DefaultReportService reports = new DefaultReportService();
     private final RoundPipeline pipeline = new RoundPipeline(new DefaultCombatService(reports), reports, fleets);
     private GameState allied() {
-        var state = NavigationStates.running(); state.updateSystem(2, system -> system.captureBy(2, 5));
+        var state = de.zettsystems.starfare.testsupport.Contacts.meetEveryone(NavigationStates.running()); state.updateSystem(2, system -> system.captureBy(2, 5));
         assertThat(diplomacy.act(state, 1, new DiplomacyOrder(DiplomacyOrder.Action.FOUND, 2))).isTrue();
         assertThat(diplomacy.act(state, 2, new DiplomacyOrder(DiplomacyOrder.Action.APPROVE, state.diplomacy().proposals().getFirst().id()))).isTrue();
         // A group saved before the fixed notice period: a departure takes effect at the next round start.
@@ -93,7 +93,7 @@ class AlliedNavigationTest {
         assertThat(state.fleets()).isEmpty(); assertThat(state.getSystem(1).garrison()).isEqualTo(70);
     }
     @Test void automaticReturnUsesRemainingAlliesAndOneFullRoundAtEveryStop() {
-        var state = allied(); state.players().add(new de.zettsystems.starfare.game.values.Player(3, "Third", false, "#009e73"));
+        var state = allied(); state.players().add(new de.zettsystems.starfare.game.values.Player(3, "Third", false, "#009e73")); de.zettsystems.starfare.testsupport.Contacts.meetEveryone(state);
         int group = state.diplomacy().groups().getFirst().id();
         assertThat(diplomacy.act(state, 3, new DiplomacyOrder(DiplomacyOrder.Action.JOIN, group))).isTrue();
         int proposal = state.diplomacy().proposals().getFirst().id();
