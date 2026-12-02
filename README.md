@@ -99,7 +99,7 @@ limit stay Classic-only.
   shipbuilding. Lowering a system's shipbuilding below its outgoing relocations shortens
   them proportionally and names each change.
 - **Flight range with stations.** Each game has a fixed range per leg, the longest edge
-  of the galaxy's minimum spanning tree times 1.5 (fixed at creation). During target
+  of the galaxy's minimum spanning tree (fixed at creation). During target
   selection a dashed circle shows the direct range; targets and the send dialog read
   **Directly reachable**, **Via N stations** or **Deep Space only**. Routes run through
   owned or allied systems with one full refuelling round per stop; the rules for stops

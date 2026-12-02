@@ -609,9 +609,9 @@ nichts automatisch.
 ### Reichweite und Zwischenstationen
 
 Jede erweiterte Partie hat eine feste Reichweite je Reiseabschnitt. Sie wird aus der
-Galaxie berechnet: die längste Kante des kürzesten Netzes, das alle Systeme verbindet, mal
-1,5. So bleiben alle Systeme schrittweise erreichbar, und die meisten Systeme haben mehr als
-einen Weg nach draußen. Die Reichweite wird beim Anlegen der Partie festgelegt; laufende
+Galaxie berechnet: die längste Kante des kürzesten Netzes, das alle Systeme verbindet. So
+bleiben alle Systeme schrittweise erreichbar, oft aber nur über wenige Wege; weite Sprünge
+gehen durch Deep Space. Die Reichweite wird beim Anlegen der Partie festgelegt; laufende
 Partien behalten ihre bisherige. Reisezeit und Sensorreichweite sind davon unabhängig.
 
 Während der Zielwahl zeigt ein gestrichelter Kreis um die Quelle die direkte Reichweite.

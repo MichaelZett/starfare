@@ -10,6 +10,8 @@ verwendet diesen Abschnitt als Release-Notes und bricht ohne ihn ab.
 
 Rückmeldungen aus der Testpartie mit 0.5.1 (erweiterte Regeln).
 
+- **Kürzere Flugreichweite (Erweitert):** Die Reichweite je Abschnitt ist jetzt die längste Kante des kürzesten
+  Netzes ohne Aufschlag (bisher mal 1,5). Gilt für neue Partien; laufende behalten ihre Reichweite.
 - **Symbole auf der Karte:** Garnison und Produktion stehen unter dem Systemnamen mit Schild und Zahnrad statt
   „G:“ und „P:“, wie in der Seitenleiste; der Ausbaupfeil ↑ bleibt. Kartenhilfe und Vorlesetext ziehen mit.
 - **Bündnisauswertung:** Nach einem Bündnissieg zeigt das Ergebnis je Mitglied Systeme, Anteil und

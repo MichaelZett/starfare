@@ -7,7 +7,7 @@ import java.util.List;
 
 /**
  * Longest edge of a minimum spanning tree (the smallest uniform range connecting this galaxy) times
- * {@link FlightRules#RANGE_FACTOR}, so that a system usually has more than one way out.
+ * {@link FlightRules#RANGE_FACTOR}; at 1.0 this is the smallest range that still connects every system.
  */
 public final class RangeCalibration {
     private RangeCalibration() { }
