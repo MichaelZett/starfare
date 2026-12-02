@@ -66,18 +66,31 @@ class DiplomacyIntegrationTest extends AbstractIntegrationTest {
         assertThat(archives.load(id).orElseThrow().state().diplomacy()).isEqualTo(state.diplomacy());
         assertThat(games.diplomacyOrder(id, "host", 1, action(DiplomacyOrder.Action.LEAVE, 0))).isFalse();
     }
-    @Test void pendingConsentPersistsAndReadsDoNotShareMilitaryIntelligenceOrWriteSnapshots() {
+    @Test void pendingConsentPersistsAndSharesNothingWhileReadsWriteNoSnapshots() {
         var state = NavigationStates.running(); found(state); var id = save(state);
         var before = registry.readState(id, GameState::toSnapshot); var version = sessions.findById(id.value()).orElseThrow().getVersion();
         assertThat(games.diplomacyFor(id, "host").orElseThrow().treaties().allied(1, 2)).isTrue();
-        var alliedView = views.forPlayer(state, 1);
-        var solo = GameState.copyOf(state); solo.agreeTreaties(DiplomacyState.EMPTY); var soloView = views.forPlayer(solo, 1);
-        assertThat(alliedView.systems()).isEqualTo(soloView.systems());
         assertThat(registry.readState(id, GameState::toSnapshot)).isEqualTo(before);
         assertThat(sessions.findById(id.value()).orElseThrow().getVersion()).isEqualTo(version);
         var pending = de.zettsystems.starfare.testsupport.Contacts.meetEveryone(NavigationStates.running()); diplomacy.act(pending, 1, action(DiplomacyOrder.Action.FOUND, 2));
+        var solo = GameState.copyOf(pending); solo.agreeTreaties(DiplomacyState.EMPTY);
+        assertThat(views.forPlayer(pending, 1).systems()).as("a request shares nothing").isEqualTo(views.forPlayer(solo, 1).systems());
         var copy = GameState.fromSnapshot(mapper.readValue(mapper.writeValueAsString(GameState.toSnapshot(pending)), GameStateSnapshot.class));
         assertThat(copy.diplomacy().proposals()).isEqualTo(pending.diplomacy().proposals());
+    }
+    @Test void alliesSeeEachOthersSystemsExactlyButCannotCommandThem() {
+        var state = NavigationStates.running(); found(state);
+        var solo = GameState.copyOf(state); solo.agreeTreaties(DiplomacyState.EMPTY);
+        var estimated = views.forPlayer(solo, 1).systems().stream().filter(system -> system.id() == 4).findFirst().orElseThrow();
+        assertThat(estimated.approximate()).isTrue();
+        var partner = views.forPlayer(state, 1).systems().stream().filter(system -> system.id() == 4).findFirst().orElseThrow();
+        assertThat(partner.ownerId()).isEqualTo(2);
+        assertThat(partner.garrison()).isEqualTo(5);
+        assertThat(partner.productionPerTurn()).isEqualTo(4);
+        assertThat(partner.approximate()).isFalse();
+        assertThat(partner.fullyVisible()).isFalse();
+        assertThat(partner.availableShips()).isNull();
+        assertThat(partner.industry()).isNull();
     }
     @Test void missingTreatiesRemainContractlessAndMalformedCrossVariantDataAreRejected() {
         var old = (ObjectNode) mapper.valueToTree(GameState.toSnapshot(NavigationStates.running())); old.remove("diplomacy");

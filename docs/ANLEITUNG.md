@@ -169,10 +169,12 @@ neutrale Systeme sind grau. Die sichtbaren Informationen hängen vom Kriegsnebel
 | Sicht | Angezeigte Informationen |
 | --- | --- |
 | Eigenes System | Garnison und Produktion genau |
+| System eines Verbündeten (Erweitert) | Garnison und Produktion genau, ohne Steuerung |
 | Sensorreichweite | Aktueller Besitzer, geschätzte Garnison und Produktion (`~G:`, `~P:`) |
 | Außerhalb der Reichweite | Letzte Aufklärung aus einem Kampf oder unbekannte Werte; das Alter steht im Hinweistext |
 
-Sensorreichweite reicht zwei Reiserunden um eigene Systeme und Flottenziele.
+Sensorreichweite reicht zwei Reiserunden um eigene Systeme und Flottenziele; Verbündete teilen
+ihre Sicht, ihre Systeme und Flottenziele zählen also mit. Flotten der Verbündeten bleiben unsichtbar.
 Die Größe eines Systemzeichens richtet sich nach der sichtbaren Produktion, bei eigenen
 Systemen in Erweitert nach der Kapazität;
 unbekannte Systeme haben eine einheitliche Größe.
@@ -674,7 +676,10 @@ Bericht, sondern als Zahl am Knopf **Bündnisse**.
 
 Verbündete Systeme dienen als Zwischenstationen. Ankommende Unterstützung bleibt eine
 eigene Flotte und übernimmt weder Garnison noch System des Partners. Verbündete kämpfen
-gemeinsam (Abschnitt „Kampf“). Ein Vertrag verrät keine zusätzlichen militärischen Werte.
+gemeinsam (Abschnitt „Kampf“). Verbündete teilen die Sicht: Ihre Systeme zeigen Garnison und
+Produktion genau, und was ihre Systeme und Flottenziele sehen, siehst du auch. Ihre Flotten und
+Befehle bleiben verborgen. Eine offene Anfrage verrät nichts; nach dem Austritt gilt wieder die
+eigene Sicht.
 
 Nach wirksamem Austritt treten fremd stationierte Schiffe automatisch die kürzeste erlaubte
 Heimreise zu einem eigenen System an, auch bereits anfliegende Unterstützung; die Kündigung

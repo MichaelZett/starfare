@@ -10,6 +10,8 @@ verwendet diesen Abschnitt als Release-Notes und bricht ohne ihn ab.
 
 Rückmeldungen aus der Testpartie mit 0.5.1 (erweiterte Regeln).
 
+- **Verbündete teilen die Sicht (Erweitert):** Systeme der Verbündeten zeigen Garnison und Produktion genau, und
+  ihre Systeme und Flottenziele erweitern die eigene Aufklärung. Ihre Flotten und Befehle bleiben verborgen.
 - **Bündnismeldungen (Erweitert):** Gründung, Beitritt, abgelehnte oder zurückgezogene Anfrage, Kündigung,
   Austritt und Auflösung stehen im nächsten Rundenbericht aller Beteiligten und als Schritt im Rundendurchgang,
   auch wenn ein Computer zugestimmt oder abgelehnt hat.
