@@ -31,7 +31,8 @@ import java.util.OptionalInt;
         @JsonSubTypes.Type(value = TurnEvent.Cosmic.class, name = "cosmic"),
         @JsonSubTypes.Type(value = TurnEvent.FinalScore.class, name = "finalScore"),
         @JsonSubTypes.Type(value = TurnEvent.JointDeparture.class, name = "jointDeparture"),
-        @JsonSubTypes.Type(value = TurnEvent.EmpireMet.class, name = "empireMet")
+        @JsonSubTypes.Type(value = TurnEvent.EmpireMet.class, name = "empireMet"),
+        @JsonSubTypes.Type(value = TurnEvent.AllianceChanged.class, name = "allianceChanged")
 })
 public sealed interface TurnEvent {
 
@@ -48,7 +49,7 @@ public sealed interface TurnEvent {
             case Cosmic event -> event.system();
             case JointDeparture event -> OptionalInt.of(event.systemId());
             case EmpireMet event -> OptionalInt.of(event.systemId());
-            case Victory _, Defeat _, EconomySummary _, FinalScore _ -> OptionalInt.empty();
+            case Victory _, Defeat _, EconomySummary _, FinalScore _, AllianceChanged _ -> OptionalInt.empty();
         };
     }
 
@@ -66,7 +67,7 @@ public sealed interface TurnEvent {
             case DefenseHeld event -> Optional.of(new BattleSite(event.systemId(), event.systemName()));
             case CoalitionBattle event -> Optional.of(new BattleSite(event.systemId(), event.systemName()));
             case Production _, Reinforcement _, Victory _, Defeat _, EconomySummary _, Cosmic _, FinalScore _,
-                 JointDeparture _, EmpireMet _ -> Optional.empty();
+                 JointDeparture _, EmpireMet _, AllianceChanged _ -> Optional.empty();
         };
     }
 
@@ -381,6 +382,27 @@ public sealed interface TurnEvent {
      * @param systemId where the other empire was seen first
      */
     record EmpireMet(int playerId, int otherId, String otherName, int systemId, String systemName) implements TurnEvent {
+    }
+
+    /**
+     * A change of the player's alliance (K11g), told to every party involved. {@code subjectId} is the empire that
+     * acted (the founder's partner, the new member, who refused, withdrew, gave notice or left); it is the player
+     * when the change concerns themselves.
+     *
+     * @param partners      the other members (or voters) of the alliance, comma-separated
+     * @param effectiveTurn the round a departure takes effect; 0 for every other change
+     */
+    record AllianceChanged(int playerId, Change change, int groupId, int subjectId, String subjectName,
+                           String partners, int effectiveTurn) implements TurnEvent {
+        /** What happened to the alliance. */
+        public enum Change { FOUNDED, JOINED, REJECTED, WITHDRAWN, ANNOUNCED, LEFT, DISSOLVED }
+
+        public AllianceChanged {
+            java.util.Objects.requireNonNull(change);
+        }
+
+        /** Whether the player did it themselves. */
+        public boolean ownAction() { return subjectId == playerId; }
     }
 
     /** End-of-game notice sent to every player other than the winner. */

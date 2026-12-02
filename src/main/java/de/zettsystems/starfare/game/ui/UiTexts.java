@@ -548,6 +548,15 @@ public final class UiTexts {
     public static final String ROUND_EVENT_JOINT_NO_ROUTE = "joint.event.noRoute";
     public static final String ROUND_EVENT_JOINT_REDUCED = "joint.event.reduced";
     public static final String ROUND_EVENT_EMPIRE_MET = "round.event.empireMet";
+    public static final String ROUND_EVENT_ALLIANCE_FOUNDED = "round.event.alliance.founded";
+    public static final String ROUND_EVENT_ALLIANCE_JOINED = "round.event.alliance.joined";
+    public static final String ROUND_EVENT_ALLIANCE_JOINED_SELF = "round.event.alliance.joined.self";
+    public static final String ROUND_EVENT_ALLIANCE_REJECTED = "round.event.alliance.rejected";
+    public static final String ROUND_EVENT_ALLIANCE_WITHDRAWN = "round.event.alliance.withdrawn";
+    public static final String ROUND_EVENT_ALLIANCE_ANNOUNCED = "round.event.alliance.announced";
+    public static final String ROUND_EVENT_ALLIANCE_LEFT = "round.event.alliance.left";
+    public static final String ROUND_EVENT_ALLIANCE_LEFT_SELF = "round.event.alliance.left.self";
+    public static final String ROUND_EVENT_ALLIANCE_DISSOLVED = "round.event.alliance.dissolved";
     public static final String COALITION_FILTER = "coalition.filter";
     public static final String COALITION_MEMBER_START = "coalition.member.start";
     public static final String COALITION_MEMBER_END = "coalition.member.end";

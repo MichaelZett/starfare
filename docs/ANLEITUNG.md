@@ -666,6 +666,12 @@ Ablehnen oder Zurückziehen verwirft den offenen Vorschlag. Die Kündigungsfrist
 gilt das Bündnis vollständig. Bleibt nur ein Mitglied, endet das Bündnis. Nach der
 Rundenabgabe sind Verträge nur noch lesbar.
 
+Jede wirksame Änderung meldet der nächste Rundenbericht allen Beteiligten, auch wenn ein
+Computer entschieden hat: Gründung („Bündnis mit … geschlossen“), Beitritt, abgelehnte oder
+zurückgezogene Anfrage, Kündigung mit Austrittsrunde, wirksamer Austritt und Auflösung. Der
+Rundendurchgang zeigt diese Meldungen als eigene Schritte. Eine neue Anfrage erscheint nicht im
+Bericht, sondern als Zahl am Knopf **Bündnisse**.
+
 Verbündete Systeme dienen als Zwischenstationen. Ankommende Unterstützung bleibt eine
 eigene Flotte und übernimmt weder Garnison noch System des Partners. Verbündete kämpfen
 gemeinsam (Abschnitt „Kampf“). Ein Vertrag verrät keine zusätzlichen militärischen Werte.

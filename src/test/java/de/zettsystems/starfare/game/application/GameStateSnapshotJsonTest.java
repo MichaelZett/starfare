@@ -14,6 +14,7 @@ import java.time.Instant;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -215,6 +216,21 @@ class GameStateSnapshotJsonTest extends AbstractIntegrationTest {
         assertThat(GameState.fromSnapshot(objectMapper.treeToValue(json, GameStateSnapshot.class)).met(1)).containsExactly(2);
         json.remove("met");
         assertThat(GameState.fromSnapshot(objectMapper.treeToValue(json, GameStateSnapshot.class)).met(1)).isEmpty();
+    }
+
+    @Test
+    void queuedTreatyReportsSurviveJsonAndOldSnapshotsHaveNone() {
+        GameState state = sampleState();
+        var founded = new de.zettsystems.starfare.report.values.TurnEvent.AllianceChanged(1,
+                de.zettsystems.starfare.report.values.TurnEvent.AllianceChanged.Change.FOUNDED, 2, 2, "P2", "P2", 0);
+        state.queueEvent(1, founded);
+        ObjectNode json = (ObjectNode) objectMapper.valueToTree(GameState.toSnapshot(state));
+        GameState restored = GameState.fromSnapshot(objectMapper.treeToValue(json, GameStateSnapshot.class));
+        assertThat(GameState.copyOf(restored).takePendingEvents()).containsExactly(Map.entry(1, List.of(founded)));
+        assertThat(restored.takePendingEvents()).containsOnlyKeys(1);
+        assertThat(restored.takePendingEvents()).as("taken once").isEmpty();
+        json.remove("pendingEvents");
+        assertThat(GameState.fromSnapshot(objectMapper.treeToValue(json, GameStateSnapshot.class)).takePendingEvents()).isEmpty();
     }
 
     @Test

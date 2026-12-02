@@ -164,6 +164,11 @@
     background: rgba(143, 211, 255, 0.08);
 }
 
+.event-alliance {
+    border-left-color: #f0c674;
+    background: rgba(240, 198, 116, 0.08);
+}
+
 #map vaadin-button.sys-joint-send {
     position: absolute;
     z-index: 6;

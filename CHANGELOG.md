@@ -10,6 +10,9 @@ verwendet diesen Abschnitt als Release-Notes und bricht ohne ihn ab.
 
 Rückmeldungen aus der Testpartie mit 0.5.1 (erweiterte Regeln).
 
+- **Bündnismeldungen (Erweitert):** Gründung, Beitritt, abgelehnte oder zurückgezogene Anfrage, Kündigung,
+  Austritt und Auflösung stehen im nächsten Rundenbericht aller Beteiligten und als Schritt im Rundendurchgang,
+  auch wenn ein Computer zugestimmt oder abgelehnt hat.
 - **Reiche treffen:** Liegt ein System eines anderen Reichs am Rundenende in deiner Aufklärung oder erreicht
   seine Flotte eines deiner Systeme, habt ihr euch getroffen. Der Rundenbericht meldet das einmal für beide Seiten,
   in beiden Regeln. In den erweiterten Regeln sind Bündnisse nur mit getroffenen Reichen möglich; Computer lehnen

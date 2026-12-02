@@ -35,6 +35,11 @@ class RoundWalkthroughTest {
         var cancelled = new TurnEvent.JointDeparture(1, 14, "Rigel", 13, "Altair", 8, 0,
                 TurnEvent.JointDeparture.Outcome.SOURCE_LOST);
         assertThat(RoundWalkthrough.siteOf(cancelled)).as("a changed joint start is shown at its source").hasValue(14);
+        var met = new TurnEvent.EmpireMet(1, 2, "Vesper", 15, "Vega");
+        assertThat(RoundWalkthrough.siteOf(met)).as("a first contact is shown where it happened").hasValue(15);
+        var founded = new TurnEvent.AllianceChanged(1, TurnEvent.AllianceChanged.Change.FOUNDED, 3, 2, "Vesper", "Vesper", 0);
+        assertThat(RoundWalkthrough.siteOf(founded)).isEmpty();
+        assertThat(RoundWalkthrough.walked(founded)).as("an alliance change is never missed").isTrue();
     }
 
     @Test

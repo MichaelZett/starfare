@@ -3,6 +3,8 @@ package de.zettsystems.starfare.diplomacy.application;
 import de.zettsystems.starfare.diplomacy.values.*;
 import de.zettsystems.starfare.game.domain.GameState;
 import de.zettsystems.starfare.game.values.Player;
+import de.zettsystems.starfare.report.values.TurnEvent.AllianceChanged;
+import de.zettsystems.starfare.report.values.TurnEvent.AllianceChanged.Change;
 import de.zettsystems.starfare.testsupport.NavigationStates;
 import java.util.List;
 import java.util.Map;
@@ -45,6 +47,49 @@ class DiplomacyServiceTest {
         service.answerAiProposals(state);
         assertThat(state.diplomacy().proposals()).as("the computer has not met the applicant").isEmpty();
         assertThat(state.allied(1, 3)).isFalse();
+    }
+    @Test void everyTreatyChangeIsQueuedForTheNextReportOfEachParty() {
+        var state = threePlayers();
+        assertThat(service.act(state, 1, order(DiplomacyOrder.Action.FOUND, 2))).isTrue();
+        assertThat(state.takePendingEvents()).as("a request is an open decision, not news").isEmpty();
+        assertThat(service.act(state, 1, order(DiplomacyOrder.Action.REJECT, state.diplomacy().proposals().getFirst().id()))).isTrue();
+        assertThat(state.takePendingEvents()).containsExactly(Map.entry(2, List.of(change(2, Change.WITHDRAWN, 0, 1, "Navigator", "Navigator", 0))));
+        assertThat(service.act(state, 1, order(DiplomacyOrder.Action.FOUND, 2))).isTrue();
+        assertThat(service.act(state, 2, order(DiplomacyOrder.Action.REJECT, state.diplomacy().proposals().getFirst().id()))).isTrue();
+        assertThat(state.takePendingEvents()).containsExactly(Map.entry(1, List.of(change(1, Change.REJECTED, 0, 2, "Opponent", "Opponent", 0))));
+
+        found(state);
+        int group = state.diplomacy().groups().getFirst().id();
+        assertThat(state.takePendingEvents()).containsExactly(
+                Map.entry(1, List.of(change(1, Change.FOUNDED, group, 2, "Opponent", "Opponent", 0))),
+                Map.entry(2, List.of(change(2, Change.FOUNDED, group, 1, "Navigator", "Navigator", 0))));
+        assertThat(service.act(state, 3, order(DiplomacyOrder.Action.JOIN, group))).isTrue();
+        int admission = state.diplomacy().proposals().getFirst().id();
+        assertThat(service.act(state, 1, order(DiplomacyOrder.Action.APPROVE, admission))).isTrue();
+        assertThat(state.takePendingEvents()).as("still waiting for the second member").isEmpty();
+        assertThat(service.act(state, 2, order(DiplomacyOrder.Action.APPROVE, admission))).isTrue();
+        var joined = state.takePendingEvents();
+        assertThat(joined).containsOnlyKeys(1, 2, 3);
+        assertThat(joined.get(1)).containsExactly(change(1, Change.JOINED, group, 3, "Third", "Opponent, Third", 0));
+        assertThat(joined.get(3)).containsExactly(change(3, Change.JOINED, group, 3, "Third", "Navigator, Opponent", 0));
+
+        assertThat(service.act(state, 3, order(DiplomacyOrder.Action.LEAVE, 0))).isTrue();
+        int leaves = state.turn() + AllianceGroup.NOTICE_ROUNDS;
+        assertThat(state.takePendingEvents()).containsOnlyKeys(1, 2).extractingByKey(2)
+                .isEqualTo(List.of(change(2, Change.ANNOUNCED, group, 3, "Third", "Navigator, Third", leaves)));
+        service.beginRound(state, leaves);
+        var left = state.takePendingEvents();
+        assertThat(left.get(3)).containsExactly(change(3, Change.LEFT, group, 3, "Third", "Navigator, Opponent", leaves));
+        assertThat(left.get(1)).containsExactly(change(1, Change.LEFT, group, 3, "Third", "Opponent, Third", leaves));
+
+        assertThat(service.act(state, 2, order(DiplomacyOrder.Action.LEAVE, 0))).isTrue();
+        state.takePendingEvents();
+        service.beginRound(state, leaves);
+        assertThat(state.diplomacy().groups()).isEmpty();
+        assertThat(state.takePendingEvents().get(1)).containsExactly(change(1, Change.DISSOLVED, group, 2, "Opponent", "Opponent", leaves));
+    }
+    private static AllianceChanged change(int player, Change change, int group, int subject, String subjectName, String partners, int turn) {
+        return new AllianceChanged(player, change, group, subject, subjectName, partners, turn);
     }
     @Test void admissionRequiresEveryExistingMemberAndPreservesOneGroupPerEmpire() {
         var state = threePlayers(); found(state); int group = state.diplomacy().groups().getFirst().id();

@@ -6,6 +6,7 @@ import de.zettsystems.starfare.fleet.values.FleetOrder;
 import de.zettsystems.starfare.fleet.values.ScheduledDeparture;
 import de.zettsystems.starfare.game.values.*;
 import de.zettsystems.starfare.navigation.values.NavigationSettings;
+import de.zettsystems.starfare.report.values.TurnEvent;
 import de.zettsystems.starfare.report.values.TurnReport;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import java.time.Instant;
@@ -78,7 +79,9 @@ public record GameStateSnapshot(
         // Games saved before expansion shares keep their points as an own share per system (see GameState).
         de.zettsystems.starfare.economy.values.@Nullable ExpansionPlans expansionPlans,
         // Games saved before first contacts have met nobody yet.
-        @Nullable Map<Integer, Set<Integer>> met) {
+        @Nullable Map<Integer, Set<Integer>> met,
+        // Games saved before treaty reports have no queued report lines.
+        @Nullable Map<Integer, List<TurnEvent>> pendingEvents) {
     public GameStateSnapshot(int turn, int nextGlobalFleetId, Map<Integer, Integer> nextLocalFleetNo,
                              List<Player> players, List<StarSystem> systems, List<Fleet> fleets,
                              Map<Integer, TurnReport> reports, Map<Integer, Map<Integer, GameState.Intel>> intel,
@@ -99,6 +102,6 @@ public record GameStateSnapshot(
                 observers, seatByUser, invitedSeats, pendingOrders, standingOrders, nextStandingOrderId,
                 observersAllowed, reentryAllowed, turnStartedAt, visibility, finishedAt, ownershipHistory,
                 replayFrames, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null,
-                null, null, null, null, null);
+                null, null, null, null, null, null);
     }
 }

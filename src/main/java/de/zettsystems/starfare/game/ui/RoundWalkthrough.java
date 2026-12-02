@@ -63,9 +63,12 @@ final class RoundWalkthrough {
         }
     }
 
-    /** Whether the walkthrough shows the event: it has a site, or it is hyperspace news. */
+    /**
+     * Whether the walkthrough shows the event: it has a site, or it is hyperspace news or a change of the alliance,
+     * which the player must not miss.
+     */
     static boolean walked(TurnEvent event) {
-        return siteOf(event).isPresent() || hyperspaceNews(event);
+        return siteOf(event).isPresent() || hyperspaceNews(event) || event instanceof TurnEvent.AllianceChanged;
     }
 
     private static boolean hyperspaceNews(TurnEvent event) {

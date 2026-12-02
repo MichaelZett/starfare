@@ -36,6 +36,16 @@ class AlliedNavigationTest {
     }
     private void advance(GameState state) { pipeline.advanceTurn(state, () -> { }, routed -> new DefaultEconomyService().produce(state, routed)); }
     private void through(GameState state, int turn) { while (state.turn() < turn) { advance(state); } }
+    @Test void theFoundingReachesTheReportsOfBothPartnersWhenTheRoundResolves() {
+        var state = allied();
+        advance(state);
+        for (int player : List.of(1, 2)) {
+            assertThat(state.reports().get(player).events()).filteredOn(de.zettsystems.starfare.report.values.TurnEvent.AllianceChanged.class::isInstance)
+                    .singleElement().extracting(event -> ((de.zettsystems.starfare.report.values.TurnEvent.AllianceChanged) event).change())
+                    .isEqualTo(de.zettsystems.starfare.report.values.TurnEvent.AllianceChanged.Change.FOUNDED);
+        }
+        assertThat(state.takePendingEvents()).as("told once").isEmpty();
+    }
     @Test void alliedStationsAllowTransitButKeepShipsAndSystemsOwnedSeparately() {
         var state = allied(); assertThat(Routes.plan(state, 1, 1, 4).orElseThrow().systems()).containsExactly(1, 2, 3, 4);
         assertThat(fleets.sendFleet(state, 1, 1, 4, 10)).isTrue(); through(state, 3);

@@ -74,6 +74,12 @@ class DiplomacyJourneyTest extends AbstractMapJourneyTest {
     private void shipsStationAtTheAlly() {
         assertThat(registry.<Boolean>writeState(id, current -> new DefaultFleetService().sendFleet(current, 1, 1, 2, 10))).isTrue();
         int arrival = registry.readState(id, current -> current.fleets().getFirst().arrivalTurn());
+        advance();
+        reloadMap();
+        assertThat(viewText()).as("the walkthrough tells every treaty change")
+                .contains("Ereignis 1 von 2", "Partner hat die Bündnisanfrage abgelehnt.");
+        click("Weiter");
+        assertThat(viewText()).contains("Ereignis 2 von 2", "Bündnis mit Partner geschlossen.");
         while (games.viewFor(id, 1).turn() < arrival) {
             advance();
         }

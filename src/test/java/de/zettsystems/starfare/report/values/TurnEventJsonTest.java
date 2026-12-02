@@ -44,6 +44,19 @@ class TurnEventJsonTest {
     }
 
     @Test
+    void allianceChangesRoundTripWithoutAnySystemOrBattle() {
+        TurnEvent event = new TurnEvent.AllianceChanged(1, TurnEvent.AllianceChanged.Change.ANNOUNCED, 4, 2, "Vesper", "Vesper, Orion", 9);
+        String json = mapper.writeValueAsString(event);
+        assertThat(json).contains("\"type\":\"allianceChanged\"");
+        TurnEvent restored = mapper.readValue(json, TurnEvent.class);
+        assertThat(restored).isEqualTo(event);
+        assertThat(restored.affectedSystemId()).isEmpty();
+        assertThat(restored.battleSystemId()).isEmpty();
+        assertThat(BattleReplay.from(restored)).isEmpty();
+        assertThat(((TurnEvent.AllianceChanged) restored).ownAction()).isFalse();
+    }
+
+    @Test
     void economySummariesRoundTripWithoutAnySystemOrBattle() {
         TurnEvent summary = new TurnEvent.EconomySummary(2, 1);
         String json = mapper.writeValueAsString(summary);

@@ -1382,7 +1382,7 @@ public class DefaultGameService implements GameService {
                     }
                     case TurnEvent.Reinforcement _, TurnEvent.Victory _, TurnEvent.EconomySummary _,
                             TurnEvent.Defeat _, TurnEvent.Cosmic _, TurnEvent.FinalScore _, TurnEvent.JointDeparture _,
-                            TurnEvent.EmpireMet _ -> { }
+                            TurnEvent.EmpireMet _, TurnEvent.AllianceChanged _ -> { }
                 }
             }
         }

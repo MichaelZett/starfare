@@ -1,11 +1,19 @@
 package de.zettsystems.starfare.diplomacy.application;
 
 import de.zettsystems.starfare.diplomacy.domain.Treaties;
+import de.zettsystems.starfare.diplomacy.values.AllianceGroup;
 import de.zettsystems.starfare.diplomacy.values.DiplomacyOrder;
+import de.zettsystems.starfare.diplomacy.values.DiplomacyState;
 import de.zettsystems.starfare.diplomacy.values.TreatyProposal;
 import de.zettsystems.starfare.game.domain.GameState;
 import de.zettsystems.starfare.game.values.Player;
 import de.zettsystems.starfare.navigation.domain.Routes;
+import de.zettsystems.starfare.report.values.TurnEvent.AllianceChanged;
+import de.zettsystems.starfare.report.values.TurnEvent.AllianceChanged.Change;
+import java.util.Collection;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
 import java.util.stream.Collectors;
 import org.springframework.stereotype.Service;
 
@@ -15,14 +23,19 @@ public class DefaultDiplomacyService implements DiplomacyService {
         if (!state.victoryRules().alliancesAllowed() || !Routes.limited(state) || !state.started() || state.gameOver()) { return false; }
         if (!state.victoryRules().aiAlliancesAllowed() && bringsInAi(state, player, order)) { return false; }
         if (!metFor(state, player, order)) { return false; }
-        var result = Treaties.apply(state.diplomacy(), player, order, state.turn(), state.players().stream().map(Player::id).collect(Collectors.toSet()));
-        result.ifPresent(state::agreeTreaties);
+        var before = state.diplomacy();
+        var result = Treaties.apply(before, player, order, state.turn(), state.players().stream().map(Player::id).collect(Collectors.toSet()));
+        result.ifPresent(after -> {
+            state.agreeTreaties(after);
+            tellOrder(state, player, order, before, after);
+        });
         return result.isPresent();
     }
     @Override public void beginRound(GameState state, int turn) {
         if (!Routes.limited(state) || !state.victoryRules().alliancesAllowed()) { return; }
         var previous = state.diplomacy();
         state.agreeTreaties(Treaties.beginRound(previous, turn));
+        tellDepartures(state, previous, turn);
         for (var fleet : java.util.List.copyOf(state.fleets())) {
             Integer owner = state.getSystem(fleet.toSystemId()).ownerId();
             if (owner != null && previous.allied(fleet.ownerId(), owner) && !state.allied(fleet.ownerId(), owner)) {
@@ -45,6 +58,75 @@ public class DefaultDiplomacyService implements DiplomacyService {
                 }
             }
         }
+    }
+
+    /**
+     * Queues the report lines of an accepted order for every party (K11g): a completed founding or admission, a
+     * refused or withdrawn request and a notice of departure. A new request needs none; it shows as an open decision.
+     */
+    private static void tellOrder(GameState state, int player, DiplomacyOrder order, DiplomacyState before, DiplomacyState after) {
+        switch (order.action()) {
+            case APPROVE -> proposal(before, order.subject()).ifPresent(proposal -> tellApproval(state, proposal, before, after));
+            case REJECT -> proposal(before, order.subject()).ifPresent(proposal -> {
+                Change change = proposal.candidate() == player ? Change.WITHDRAWN : Change.REJECTED;
+                proposal.voters().stream().filter(voter -> voter != player)
+                        .forEach(voter -> tell(state, voter, change, proposal.groupId(), player, proposal.voters(), 0));
+            });
+            case LEAVE -> after.groupFor(player).ifPresent(group -> group.members().stream().filter(member -> member != player)
+                    .forEach(member -> tell(state, member, Change.ANNOUNCED, group.id(), player, group.members(),
+                            group.departures().getOrDefault(player, 0))));
+            case FOUND, JOIN -> { }
+        }
+    }
+
+    private static void tellApproval(GameState state, TreatyProposal proposal, DiplomacyState before, DiplomacyState after) {
+        if (proposal.kind() == TreatyProposal.Kind.FOUND) {
+            after.groups().stream().filter(group -> before.groups().stream().noneMatch(old -> old.id() == group.id()))
+                    .findFirst().ifPresent(group -> group.members().forEach(member -> tell(state, member, Change.FOUNDED,
+                            group.id(), group.members().stream().filter(other -> !other.equals(member)).findFirst().orElse(member),
+                            group.members(), 0)));
+        } else if (proposal.kind() == TreatyProposal.Kind.JOIN && before.groupFor(proposal.candidate()).isEmpty()) {
+            after.groupFor(proposal.candidate()).filter(group -> group.id() == proposal.groupId())
+                    .ifPresent(group -> group.members().forEach(member ->
+                            tell(state, member, Change.JOINED, group.id(), proposal.candidate(), group.members(), 0)));
+        }
+    }
+
+    /** Departures that took effect at the start of the round, told to the leavers and to those who stay. */
+    private static void tellDepartures(GameState state, DiplomacyState previous, int turn) {
+        for (AllianceGroup group : previous.groups()) {
+            List<Integer> leavers = group.departures().entrySet().stream().filter(entry -> entry.getValue() <= turn)
+                    .map(java.util.Map.Entry::getKey).sorted().toList();
+            if (leavers.isEmpty()) { continue; }
+            Set<Integer> stayers = new HashSet<>(group.members());
+            leavers.forEach(stayers::remove);
+            boolean dissolved = state.diplomacy().groups().stream().noneMatch(remaining -> remaining.id() == group.id());
+            String names = leavers.stream().map(leaver -> name(state, leaver)).collect(Collectors.joining(", "));
+            leavers.forEach(leaver -> tell(state, leaver, Change.LEFT, group.id(), leaver, group.members(), turn));
+            stayers.stream().sorted().forEach(stayer -> state.queueEvent(stayer, new AllianceChanged(stayer,
+                    dissolved ? Change.DISSOLVED : Change.LEFT, group.id(), leavers.getFirst(), names,
+                    partners(state, stayer, group.members()), turn)));
+        }
+    }
+
+    private static java.util.Optional<TreatyProposal> proposal(DiplomacyState state, int id) {
+        return state.proposals().stream().filter(proposal -> proposal.id() == id).findFirst();
+    }
+
+    private static void tell(GameState state, int recipient, Change change, int groupId, int subject,
+                             Collection<Integer> parties, int effectiveTurn) {
+        state.queueEvent(recipient, new AllianceChanged(recipient, change, groupId, subject, name(state, subject),
+                partners(state, recipient, parties), effectiveTurn));
+    }
+
+    private static String partners(GameState state, int recipient, Collection<Integer> parties) {
+        return parties.stream().filter(party -> party != recipient).sorted().map(party -> name(state, party))
+                .collect(Collectors.joining(", "));
+    }
+
+    private static String name(GameState state, int player) {
+        return state.players().stream().filter(candidate -> candidate.id() == player).findFirst()
+                .map(Player::empireNameOrName).orElse("");
     }
 
     /**

@@ -72,8 +72,24 @@ public class DefaultReportService implements ReportService {
             case TurnEvent.JointDeparture departure -> "Geplanter Start %s → %s: %d von %d Schiffen.".formatted(
                     departure.systemName(), departure.targetName(), departure.sent(), departure.planned());
             case TurnEvent.EmpireMet met -> "Getroffen: %s bei %s.".formatted(met.otherName(), met.systemName());
+            case TurnEvent.AllianceChanged changed -> allianceText(changed);
             case TurnEvent.FinalScore(var round, var lines) -> "Wertung nach Runde %d: %s".formatted(round, lines.stream()
                     .map(line -> line.name() + " " + line.points()).collect(java.util.stream.Collectors.joining(", ")));
+        };
+    }
+
+    private static String allianceText(TurnEvent.AllianceChanged changed) {
+        String subject = changed.subjectName();
+        return switch (changed.change()) {
+            case FOUNDED -> "Bündnis mit %s geschlossen.".formatted(changed.partners());
+            case JOINED -> changed.ownAction() ? "Bündnis mit %s beigetreten.".formatted(changed.partners())
+                    : "%s ist dem Bündnis beigetreten.".formatted(subject);
+            case REJECTED -> "%s hat die Bündnisanfrage abgelehnt.".formatted(subject);
+            case WITHDRAWN -> "%s hat die Bündnisanfrage zurückgezogen.".formatted(subject);
+            case ANNOUNCED -> "%s hat das Bündnis gekündigt, Austritt in Runde %d.".formatted(subject, changed.effectiveTurn());
+            case LEFT -> changed.ownAction() ? "Bündnis mit %s verlassen.".formatted(changed.partners())
+                    : "%s hat das Bündnis verlassen.".formatted(subject);
+            case DISSOLVED -> "Bündnis aufgelöst: %s ist ausgetreten.".formatted(subject);
         };
     }
 }

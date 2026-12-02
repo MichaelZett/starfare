@@ -31,7 +31,21 @@ final class RoundEventTexts {
             case TurnEvent.FinalScore score -> CosmicNewsTexts.score(score);
             case TurnEvent.JointDeparture departure -> jointDeparture(departure);
             case TurnEvent.EmpireMet met -> I18n.t(UiTexts.ROUND_EVENT_EMPIRE_MET, met.otherName(), met.systemName());
+            case TurnEvent.AllianceChanged changed -> alliance(changed);
         };
+    }
+
+    private static String alliance(TurnEvent.AllianceChanged changed) {
+        String key = switch (changed.change()) {
+            case FOUNDED -> UiTexts.ROUND_EVENT_ALLIANCE_FOUNDED;
+            case JOINED -> changed.ownAction() ? UiTexts.ROUND_EVENT_ALLIANCE_JOINED_SELF : UiTexts.ROUND_EVENT_ALLIANCE_JOINED;
+            case REJECTED -> UiTexts.ROUND_EVENT_ALLIANCE_REJECTED;
+            case WITHDRAWN -> UiTexts.ROUND_EVENT_ALLIANCE_WITHDRAWN;
+            case ANNOUNCED -> UiTexts.ROUND_EVENT_ALLIANCE_ANNOUNCED;
+            case LEFT -> changed.ownAction() ? UiTexts.ROUND_EVENT_ALLIANCE_LEFT_SELF : UiTexts.ROUND_EVENT_ALLIANCE_LEFT;
+            case DISSOLVED -> UiTexts.ROUND_EVENT_ALLIANCE_DISSOLVED;
+        };
+        return I18n.t(key, changed.partners(), changed.subjectName(), changed.effectiveTurn());
     }
 
     static BattleReplayDialog.BattleSides sides(TurnEvent event) {
@@ -46,7 +60,8 @@ final class RoundEventTexts {
                     you(held.defenderName()));
             case TurnEvent.CoalitionBattle _, TurnEvent.Production _, TurnEvent.Reinforcement _,
                  TurnEvent.Victory _, TurnEvent.Defeat _, TurnEvent.EconomySummary _,
-                 TurnEvent.Cosmic _, TurnEvent.FinalScore _, TurnEvent.JointDeparture _, TurnEvent.EmpireMet _ ->
+                 TurnEvent.Cosmic _, TurnEvent.FinalScore _, TurnEvent.JointDeparture _, TurnEvent.EmpireMet _,
+                 TurnEvent.AllianceChanged _ ->
                     new BattleReplayDialog.BattleSides("", "");
         };
     }
