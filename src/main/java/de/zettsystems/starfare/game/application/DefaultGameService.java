@@ -1265,7 +1265,7 @@ public class DefaultGameService implements GameService {
             if (!state.gameOver() || seat == null) {
                 return Optional.empty();
             }
-            return Optional.of(GameOutcomeStatisticsCalculator.calculate(state, seat));
+            return Optional.of(GameOutcomeStatisticsCalculator.withAlliance(state, seat));
         }));
     }
 
@@ -1332,6 +1332,26 @@ public class DefaultGameService implements GameService {
 
     private static final class GameOutcomeStatisticsCalculator {
         private GameOutcomeStatisticsCalculator() {}
+
+        /** The player's totals and, after an alliance victory, the winning alliance's members (K11j). */
+        private static GameOutcomeStatistics withAlliance(GameState state, int playerId) {
+            GameOutcomeStatistics own = calculate(state, playerId);
+            var outcome = state.outcome();
+            Integer allianceId = outcome.allianceId();
+            if (allianceId == null) { return own; }
+            List<AllianceOutcome.Member> members = outcome.winnerIds().stream().map(member -> {
+                GameOutcomeStatistics totals = member == playerId ? own : calculate(state, member);
+                Player player = state.players().stream().filter(candidate -> candidate.id() == member).findFirst().orElseThrow();
+                return new AllianceOutcome.Member(member, player.empireNameOrName(), player.colorHex(), totals.systems(),
+                        totals.shipsBuilt(), totals.shipsDestroyed(), totals.shipsLost());
+            }).toList();
+            Integer founded = state.diplomacy().groups().stream().filter(group -> group.id() == allianceId).findFirst()
+                    .map(de.zettsystems.starfare.diplomacy.values.AllianceGroup::foundedTurn).orElse(null);
+            var alliance = new AllianceOutcome(allianceId, founded, state.victoryRules().allianceSystemPercent(),
+                    state.livingSystemCount(), members);
+            return new GameOutcomeStatistics(own.rounds(), own.systems(), own.shipsBuilt(), own.shipsDestroyed(),
+                    own.shipsLost(), own.economy(), alliance);
+        }
 
         private static GameOutcomeStatistics calculate(GameState state, int playerId) {
             Totals totals = new Totals();

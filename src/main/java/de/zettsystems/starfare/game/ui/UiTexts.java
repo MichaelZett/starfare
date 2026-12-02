@@ -98,6 +98,7 @@ public final class UiTexts {
     public static final String MAP_SIDEBAR_FLEET_TRAVELLING = "map.sidebar.fleetTravelling";
     public static final String REVIEW_PERSPECTIVE = "review.perspective";
     public static final String REVIEW_FOG = "review.fog";
+    public static final String REVIEW_SUMMARY = "review.summary";
     public static final String SPECTATOR_PERSPECTIVE = "spectator.perspective";
     public static final String REPLAY_TIMELINE_TURN = "replay.timeline.turn";
     public static final String REPLAY_TIMELINE_FINAL = "replay.timeline.final";
@@ -418,6 +419,10 @@ public final class UiTexts {
     public static final String GAME_OUTCOME_DESTROYED = "gameOutcome.destroyed";
     public static final String GAME_OUTCOME_LOST = "gameOutcome.lost";
     public static final String GAME_OUTCOME_INDUSTRY_BUILT = "gameOutcome.industryBuilt";
+    public static final String GAME_OUTCOME_ALLIANCE = "gameOutcome.alliance";
+    public static final String GAME_OUTCOME_ALLIANCE_MEMBER = "gameOutcome.alliance.member";
+    public static final String GAME_OUTCOME_ALLIANCE_SUM = "gameOutcome.alliance.sum";
+    public static final String GAME_OUTCOME_ALLIANCE_SINCE = "gameOutcome.alliance.since";
 
     // Language switcher
     public static final String LANG_LABEL = "lang.label";
@@ -494,6 +499,7 @@ public final class UiTexts {
     public static final String GAME_OUTCOME_PERSONAL_DEFEAT = "gameOutcome.personalDefeat";
     public static final String GAME_OUTCOME_REVIEW = "gameOutcome.review";
     public static final String GAME_OUTCOME_LOBBY = "gameOutcome.lobby";
+    public static final String GAME_OUTCOME_CLOSE = "gameOutcome.close";
     public static final String MAP_ZOOM_IN = "map.zoomIn";
     public static final String MAP_ZOOM_OUT = "map.zoomOut";
     public static final String MAP_RESET = "map.reset";

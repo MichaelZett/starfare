@@ -5,8 +5,10 @@ import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.dialog.Dialog;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.H2;
+import com.vaadin.flow.component.html.H3;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
+import de.zettsystems.starfare.game.values.AllianceOutcome;
 import de.zettsystems.starfare.game.values.EconomyTotals;
 import de.zettsystems.starfare.game.values.GameOutcomeStatistics;
 import de.zettsystems.starfare.i18n.I18n;
@@ -27,6 +29,43 @@ final class GameOutcomeDialog {
         dialog.setCloseOnEsc(false);
         dialog.setCloseOnOutsideClick(false);
         dialog.addClassName("game-outcome-dialog");
+        VerticalLayout content = content(victory, winnerName, winnerColor, statistics);
+        Button review = new Button(I18n.t(UiTexts.GAME_OUTCOME_REVIEW), _ -> {
+            dialog.close();
+            actions.review().run();
+        });
+        review.addClassName("game-outcome-review");
+        review.addThemeVariants(ButtonVariant.PRIMARY);
+        Button continueGame = new Button(I18n.t(UiTexts.GAME_OUTCOME_CONTINUE), _ -> {
+            dialog.close();
+            actions.continueGame().run();
+        });
+        continueGame.setVisible(victory && continuable);
+        Button lobby = new Button(I18n.t(UiTexts.GAME_OUTCOME_LOBBY), _ -> {
+            dialog.close();
+            actions.lobby().run();
+        });
+        lobby.addClassName("game-outcome-lobby");
+        dialog.add(content);
+        dialog.getFooter().add(lobby, continueGame, review);
+        dialog.open();
+        return dialog;
+    }
+
+    /** The same result again from the review, closed with one button and without playing on. */
+    static Dialog openSummary(boolean victory, String winnerName, String winnerColor, GameOutcomeStatistics statistics) {
+        Dialog dialog = new Dialog();
+        dialog.addClassName("game-outcome-dialog");
+        dialog.add(content(victory, winnerName, winnerColor, statistics));
+        Button close = new Button(I18n.t(UiTexts.GAME_OUTCOME_CLOSE), _ -> dialog.close());
+        close.addThemeVariants(ButtonVariant.PRIMARY);
+        dialog.getFooter().add(close);
+        dialog.open();
+        return dialog;
+    }
+
+    private static VerticalLayout content(boolean victory, String winnerName, String winnerColor,
+                                          GameOutcomeStatistics statistics) {
         VerticalLayout content = new VerticalLayout();
         content.setPadding(false);
         content.addClassName("game-outcome-content");
@@ -50,26 +89,43 @@ final class GameOutcomeDialog {
         content.add(title, winner, personalResult, metrics);
         var economy = statistics.economy();
         if (economy != null) { content.add(economy(economy)); }
-        Button review = new Button(I18n.t(UiTexts.GAME_OUTCOME_REVIEW), _ -> {
-            dialog.close();
-            actions.review().run();
-        });
-        review.addClassName("game-outcome-review");
-        review.addThemeVariants(ButtonVariant.PRIMARY);
-        Button continueGame = new Button(I18n.t(UiTexts.GAME_OUTCOME_CONTINUE), _ -> {
-            dialog.close();
-            actions.continueGame().run();
-        });
-        continueGame.setVisible(victory && continuable);
-        Button lobby = new Button(I18n.t(UiTexts.GAME_OUTCOME_LOBBY), _ -> {
-            dialog.close();
-            actions.lobby().run();
-        });
-        lobby.addClassName("game-outcome-lobby");
-        dialog.add(content);
-        dialog.getFooter().add(lobby, continueGame, review);
-        dialog.open();
-        return dialog;
+        var alliance = statistics.alliance();
+        if (alliance != null) { content.add(alliance(alliance)); }
+        return content;
+    }
+
+    /** K11j: every member's share and the alliance's sum against the threshold. */
+    private static Div alliance(AllianceOutcome alliance) {
+        Div section = new Div();
+        section.addClassName("game-outcome-alliance");
+        section.setWidthFull();
+        section.add(new H3(I18n.t(UiTexts.GAME_OUTCOME_ALLIANCE)));
+        for (AllianceOutcome.Member member : alliance.members()) {
+            Span name = new Span(member.name());
+            name.addClassName("game-outcome-alliance-name");
+            String color = member.colorHex();
+            if (color != null && !color.isBlank()) {
+                name.getStyle().set(CssProperties.BORDER_COLOR, color);
+            }
+            Span values = new Span(I18n.t(UiTexts.GAME_OUTCOME_ALLIANCE_MEMBER, member.systems(),
+                    alliance.percentOf(member), member.shipsBuilt(), member.shipsDestroyed(), member.shipsLost()));
+            Div row = new Div(name, values);
+            row.addClassName("game-outcome-alliance-member");
+            section.add(row);
+        }
+        String parts = alliance.members().stream().map(member -> String.valueOf(member.systems()))
+                .collect(java.util.stream.Collectors.joining(" + "));
+        Span sum = new Span(I18n.t(UiTexts.GAME_OUTCOME_ALLIANCE_SUM, parts, alliance.systems(),
+                alliance.livingSystems(), alliance.requiredPercent(), alliance.requiredSystems()));
+        sum.addClassName("game-outcome-alliance-sum");
+        section.add(sum);
+        Integer founded = alliance.foundedTurn();
+        if (founded != null) {
+            Span since = new Span(I18n.t(UiTexts.GAME_OUTCOME_ALLIANCE_SINCE, founded));
+            since.addClassName("game-outcome-alliance-since");
+            section.add(since);
+        }
+        return section;
     }
 
     /** Extended rules only: the industry built over the game. */

@@ -10,6 +10,9 @@ verwendet diesen Abschnitt als Release-Notes und bricht ohne ihn ab.
 
 Rückmeldungen aus der Testpartie mit 0.5.1 (erweiterte Regeln).
 
+- **Bündnisauswertung:** Nach einem Bündnissieg zeigt das Ergebnis je Mitglied Systeme, Anteil und
+  Schiffssummen, die Summe gegen die Siegschwelle und die Runde der Gründung. In der Nachbetrachtung öffnet
+  „Auswertung“ das Ergebnis erneut.
 - **Angedockte Flotten weiterschicken (Erweitert):** Eine Flotte an einem verbündeten System meldet sich im
   Bericht („angedockt bei …“) und lässt sich mit „Senden“ an jedes Ziel schicken, immer als Ganzes, oder mit
   „Heimkehren“ zum nächsten eigenen System. Computer holen ihre angedockten Flotten heim. Die Seitenleiste zeigt

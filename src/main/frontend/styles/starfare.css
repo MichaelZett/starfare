@@ -2260,3 +2260,17 @@ html[data-gp-game="starfare"] {
 .social-page-heading h1 { margin: 0; }
 .social-page-panels { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 12px; width: 100%; }
 .new-match { max-width: 52rem; margin: 0 auto; }
+
+/* K11j: the winning alliance, one row per member and the sum against the threshold. */
+.game-outcome-alliance { display: grid; gap: .45rem; }
+.game-outcome-alliance h3 { margin: .4rem 0 0; font-size: 1rem; }
+.game-outcome-alliance-member { display: flex; flex-wrap: wrap; align-items: baseline; gap: .3rem .7rem; }
+.game-outcome-alliance-name {
+    padding: .15rem .55rem;
+    border-left: .35rem solid var(--sf-accent);
+    border-radius: .25rem;
+    background: var(--sf-surface-2);
+    font-weight: 700;
+}
+.game-outcome-alliance-sum { font-weight: 700; }
+.game-outcome-alliance-since { color: var(--sf-text-muted); font-size: .85rem; }

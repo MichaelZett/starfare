@@ -37,10 +37,18 @@ class AllianceVictoryJourneyTest extends AbstractMapJourneyTest {
         assertThat(text("game-outcome-personal-result")).contains("Sieg");
         assertThat(text("game-outcome-economy")).contains("Industrie gebaut: 0 Kapazitätspunkte")
                 .doesNotContain("Metall").doesNotContain("erfasst");
+        assertThat(text("game-outcome-alliance")).as("every member and the sum against the threshold")
+                .contains("Bündnis", "Commander", "11 Systeme (69 %)", "Partner", "5 Systeme (31 %)",
+                        "11 + 5 = 16 von 16 Systemen, 70 % nötig (12 Systeme)", "Verbündet seit Runde 1");
 
         reloadMap();
         assertThat(viewText()).contains("Spiel beendet. Sieger: Bündnis 1: Commander, Partner");
         assertThat(find(Component.class).withClassName("review-controls").all()).anyMatch(Component::isVisible);
+        click("Auswertung");
+        assertThat(text("game-outcome-alliance")).as("the review reopens the result").contains("11 + 5 = 16");
+        assertThat(find(com.vaadin.flow.component.button.Button.class, openedDialog()).all())
+                .noneMatch(button -> button.getText().startsWith("Bis zur vollständigen Eroberung"));
+        dialogClick("Schließen");
 
         assertThat(archiveRows()).anyMatch(row -> row.contains(NAME) && row.contains("Commander, Partner"));
     }
@@ -60,7 +68,7 @@ class AllianceVictoryJourneyTest extends AbstractMapJourneyTest {
         state.originalHumanPlayerIds().addAll(Set.of(1, 2));
         state.players().forEach(player -> state.intel().put(player.id(), new HashMap<>()));
         state.start();
-        state.agreeTreaties(new DiplomacyState(2, List.of(new AllianceGroup(1, Set.of(1, 2), 3, Map.of())), List.of()));
+        state.agreeTreaties(new DiplomacyState(2, List.of(new AllianceGroup(1, Set.of(1, 2), 3, Map.of(), 1)), List.of()));
         return de.zettsystems.starfare.testsupport.Contacts.meetEveryone(state);
     }
 

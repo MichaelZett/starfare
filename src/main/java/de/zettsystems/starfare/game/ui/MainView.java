@@ -209,6 +209,7 @@ public class MainView extends VerticalLayout implements BeforeEnterObserver, Mat
             fleetsPanel.showDetails();
             refresh();
         });
+        reviewControls.onSummary(this::openSummary);
         spectatorControls = new SpectatorControls(() -> {
             selectedSystem = null;
             cancelTargetSelection();
@@ -936,6 +937,7 @@ public class MainView extends VerticalLayout implements BeforeEnterObserver, Mat
 
     private void configureHeader(PlayerViewState view, boolean observer, int playerId) {
         reviewControls.setVisible(reviewing);
+        reviewControls.setSummaryVisible(reviewing && currentSeat() >= 0);
         if (reviewing) { offerTemplate(); }
         fleetsPanel.setViewsVisible(!observer || reviewing);
         fleetsPanel.setReportAvailable(currentSeat() >= 0);
@@ -1008,11 +1010,8 @@ public class MainView extends VerticalLayout implements BeforeEnterObserver, Mat
             return;
         }
         outcomeDialogOpen = true;
-        String winnerColor = view.players().stream()
-                .filter(player -> Objects.equals(view.winnerId(), player.id()))
-                .map(Player::colorHex).findFirst().orElse("");
         outcomeDialog = GameOutcomeDialog.open(view.wonBy(currentSeat()),
-                game.canContinueAfterVictory(gameId, account), winnerName(view), winnerColor,
+                game.canContinueAfterVictory(gameId, account), winnerName(view), winnerColor(view),
                 statistics, new GameOutcomeDialog.Actions(() -> {
             game.continueAfterVictory(gameId, UserContext.currentPlayerId().orElse(""));
             resetOutcomePresentation();
@@ -1028,6 +1027,19 @@ public class MainView extends VerticalLayout implements BeforeEnterObserver, Mat
             outcomeAcknowledged = true;
             getUI().ifPresent(ui -> ui.navigate(LobbyView.class));
         }));
+    }
+
+    /** Opens the final result again from the review, without the option to play on. */
+    private void openSummary() {
+        PlayerViewState view = game.viewFor(gameId, currentSeat());
+        game.outcomeStatisticsFor(gameId, UserContext.currentPlayerId().orElse("")).ifPresent(statistics ->
+                GameOutcomeDialog.openSummary(view.wonBy(currentSeat()), winnerName(view), winnerColor(view), statistics));
+    }
+
+    private static String winnerColor(PlayerViewState view) {
+        return view.players().stream()
+                .filter(player -> Objects.equals(view.winnerId(), player.id()))
+                .map(Player::colorHex).findFirst().orElse("");
     }
 
     private void resetOutcomePresentation() {

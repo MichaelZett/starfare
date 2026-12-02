@@ -456,6 +456,10 @@ offene Ereignisse enthält, führt zunächst der Bericht durch sie. Erst danach
 öffnet sich das Ergebnis mit persönlichen Schiffssummen; Befehle gibt es nach
 der Entscheidung keine mehr. In erweiterten Partien steht dort zusätzlich
 **Industrie gebaut** mit den Kapazitätspunkten, die dein Reich in der Partie ausgebaut hat.
+Nach einem Bündnissieg folgt der Block **Bündnis**: je Mitglied Systeme mit Anteil an allen
+Systemen sowie gebaute, zerstörte und verlorene Schiffe, darunter die Summe gegen die Schwelle
+(„11 + 5 = 16 von 20 Systemen, 80 % nötig (16 Systeme)“) und, bei neueren Partien, seit welcher
+Runde das Bündnis besteht.
 
 Der Sieger darf **Bis zur vollständigen Eroberung weiterspielen** wählen. Das Ziel
 steigt dann auf 100 %, die Abgaben werden zurückgesetzt und die Fristen starten neu.
@@ -520,7 +524,8 @@ Partie.
 In der Nachbetrachtung kannst du die beendete Karte lesend öffnen, eine Teilnehmerperspektive
 wählen und den Kriegsnebel umschalten. Die Zeitleiste zeigt gespeicherte Runden ohne
 Kriegsnebel; bei **Endstand** gelten wieder Perspektive und Nebelschalter. Ältere
-Partien ohne gespeicherte Runden bieten nur den Endstand. Private Archive bleiben
+Partien ohne gespeicherte Runden bieten nur den Endstand. Teilnehmer öffnen mit
+**Auswertung** das Ergebnis erneut, ohne Weiterspielen. Private Archive bleiben
 auf Berechtigte beschränkt; öffentliche erlauben fremde Zuschauer nur bei aktivierter
 Zuschaueroption. Deine Ergebnisse zeigt die **Statistik** der Plattform über alle
 Spiele; Starfare selbst führt keine eigene Statistik.

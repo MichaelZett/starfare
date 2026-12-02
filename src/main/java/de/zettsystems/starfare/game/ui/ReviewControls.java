@@ -26,6 +26,7 @@ final class ReviewControls extends HorizontalLayout {
     private final Button previous = new Button(I18n.t(UiTexts.REPLAY_TIMELINE_PREVIOUS));
     private final Button next = new Button(I18n.t(UiTexts.REPLAY_TIMELINE_NEXT));
     private final Button nextEvent = new Button(I18n.t(UiTexts.REPLAY_NEXT_EVENT));
+    private final Button summary = new Button(I18n.t(UiTexts.REVIEW_SUMMARY));
     private final Runnable onChange;
     private final Consumer<ReplayEventMarker> onEventSelected;
     private List<Integer> turns = List.of();
@@ -57,7 +58,9 @@ final class ReviewControls extends HorizontalLayout {
         previous.addClickListener(_ -> moveTimeline(-1));
         next.addClickListener(_ -> moveTimeline(1));
         nextEvent.addClickListener(_ -> moveToNextEvent());
-        add(perspective, fog, previous, timelineLabel, timeline, next, nextEvent, replayNotice, eventMarks);
+        summary.addClassName("review-summary");
+        summary.setVisible(false);
+        add(perspective, fog, previous, timelineLabel, timeline, next, nextEvent, summary, replayNotice, eventMarks);
         perspective.addValueChangeListener(event -> {
             if (event.isFromClient()) {
                 if (event.getValue() == null) {
@@ -129,6 +132,13 @@ final class ReviewControls extends HorizontalLayout {
     }
 
     void setReviewingVisible(boolean reviewing) { setVisible(reviewing); }
+
+    /** K11j: reopens the final result; shown only to players who had a seat. */
+    void onSummary(Runnable open) {
+        summary.addClickListener(_ -> open.run());
+    }
+
+    void setSummaryVisible(boolean visible) { summary.setVisible(visible); }
 
     int perspective() {
         Player selected = perspective.getValue();

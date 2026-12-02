@@ -76,6 +76,13 @@ class AlliancePersistenceTest extends AbstractIntegrationTest {
         assertThat(new DefaultPlayerViewBuilder().forPlayer(restored, 2).wonBy(2)).isTrue();
     }
 
+    @Test void theFoundingRoundSurvivesJson() {
+        var state = sample(RulesetRef.EXTENDED, true);
+        state.agreeTreaties(new DiplomacyState(2, List.of(new AllianceGroup(1, Set.of(1, 2), 3, Map.of(), 7)), List.of()));
+        var restored = GameState.fromSnapshot(mapper.readValue(mapper.writeValueAsString(GameState.toSnapshot(state)), GameStateSnapshot.class));
+        assertThat(restored.diplomacy().groups()).extracting(AllianceGroup::foundedTurn).containsExactly(7);
+    }
+
     @Test void bothHumanWinnersCountAsWinsAndEitherCanContinueOnlyOnce() {
         var state = sample(RulesetRef.EXTENDED, true);
         state.seatByUser().putAll(Map.of("ally-one", 1, "ally-two", 2, "loser", 3));

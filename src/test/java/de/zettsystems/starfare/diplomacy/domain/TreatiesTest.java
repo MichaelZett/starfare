@@ -31,6 +31,22 @@ class TreatiesTest {
         });
     }
 
+    @Test void anAllianceRemembersTheRoundItWasFoundedInThroughJoinsAndDepartures() {
+        var proposed = Treaties.apply(DiplomacyState.EMPTY, 1, order(DiplomacyOrder.Action.FOUND, 2), 4, PLAYERS).orElseThrow();
+        var founded = Treaties.apply(proposed, 2, order(DiplomacyOrder.Action.APPROVE, proposed.proposals().getFirst().id()), 4, PLAYERS).orElseThrow();
+        assertThat(founded.groups()).singleElement().extracting(AllianceGroup::foundedTurn).isEqualTo(4);
+        int group = founded.groups().getFirst().id();
+        var asked = Treaties.apply(founded, 3, order(DiplomacyOrder.Action.JOIN, group), 6, PLAYERS).orElseThrow();
+        int request = asked.proposals().getFirst().id();
+        var joined = Treaties.apply(Treaties.apply(asked, 1, order(DiplomacyOrder.Action.APPROVE, request), 6, PLAYERS).orElseThrow(),
+                2, order(DiplomacyOrder.Action.APPROVE, request), 6, PLAYERS).orElseThrow();
+        assertThat(joined.groups()).singleElement().satisfies(alliance -> {
+            assertThat(alliance.members()).containsExactlyInAnyOrder(1, 2, 3);
+            assertThat(alliance.foundedTurn()).as("a new member does not refound the alliance").isEqualTo(4);
+        });
+        assertThat(new AllianceGroup(1, Set.of(1, 2), 3, Map.of()).foundedTurn()).as("saved before it was known").isNull();
+    }
+
     @Test void joinAsksExactlyTheMembersOfTheNamedGroup() {
         var joined = Treaties.apply(twoGroups(), 5, order(DiplomacyOrder.Action.JOIN, 2), 1, PLAYERS).orElseThrow();
         assertThat(joined.proposals()).singleElement().satisfies(proposal -> {

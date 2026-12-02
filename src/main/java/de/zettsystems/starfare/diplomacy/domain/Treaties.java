@@ -17,7 +17,7 @@ public final class Treaties {
         if (!players.contains(player)) { return Optional.empty(); }
         return switch (order.action()) {
             case FOUND, JOIN -> propose(state, player, order, players);
-            case APPROVE, REJECT -> vote(state, player, order.subject(), order.action() == DiplomacyOrder.Action.APPROVE);
+            case APPROVE, REJECT -> vote(state, player, order.subject(), order.action() == DiplomacyOrder.Action.APPROVE, turn);
             case LEAVE -> leave(state, player, turn);
         };
     }
@@ -40,7 +40,7 @@ public final class Treaties {
         pending.add(new TreatyProposal(state.nextId(), kind, groupId, player, AllianceGroup.NOTICE_ROUNDS, voters, Set.of(player)));
         return Optional.of(new DiplomacyState(state.nextId() + 1, state.groups(), pending));
     }
-    private static Optional<DiplomacyState> vote(DiplomacyState state, int player, int proposalId, boolean approve) {
+    private static Optional<DiplomacyState> vote(DiplomacyState state, int player, int proposalId, boolean approve, int turn) {
         var found = state.proposals().stream().filter(p -> p.id() == proposalId).findFirst();
         if (found.isEmpty() || !found.orElseThrow().voters().contains(player)) { return Optional.empty(); }
         var proposal = found.orElseThrow();
@@ -51,7 +51,7 @@ public final class Treaties {
             proposal = proposal.approve(player);
             if (!proposal.unanimous()) { pending.add(proposal); }
             else if (proposal.kind() == TreatyProposal.Kind.FOUND) {
-                groups.add(new AllianceGroup(state.nextId(), proposal.voters(), AllianceGroup.NOTICE_ROUNDS, java.util.Map.of()));
+                groups.add(new AllianceGroup(state.nextId(), proposal.voters(), AllianceGroup.NOTICE_ROUNDS, java.util.Map.of(), turn));
                 return Optional.of(new DiplomacyState(state.nextId() + 1, groups, pending));
             } else if (proposal.kind() == TreatyProposal.Kind.JOIN) {
                 var completed = proposal;
@@ -76,7 +76,7 @@ public final class Treaties {
             if (!remaining.equals(group.members())) { changed.addAll(group.members()); }
             if (remaining.size() < 2) { continue; }
             var departures = new java.util.HashMap<>(group.departures()); departures.keySet().retainAll(remaining);
-            groups.add(new AllianceGroup(group.id(), remaining, group.noticeRounds(), departures));
+            groups.add(new AllianceGroup(group.id(), remaining, group.noticeRounds(), departures, group.foundedTurn()));
         }
         return new DiplomacyState(state.nextId(), groups, state.proposals().stream()
                 .filter(proposal -> proposal.kind() != TreatyProposal.Kind.NOTICE)
