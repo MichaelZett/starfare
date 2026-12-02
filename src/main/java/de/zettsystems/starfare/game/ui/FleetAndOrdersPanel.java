@@ -78,9 +78,12 @@ final class FleetAndOrdersPanel extends VerticalLayout {
     private IntConsumer onSystemSelected = _ -> { };
     private Runnable onDiplomacySelected = () -> { };
     private boolean diplomacyAvailable;
+    private int allianceVictoryPercent = de.zettsystems.starfare.game.values.GameConfig.ALLIANCE_VICTORY_SYSTEM_PERCENT;
     private java.util.Set<Integer> alliedOwners = java.util.Set.of();
     void alliedOwners(java.util.Set<Integer> owners) { alliedOwners = owners; }
-    void diplomacyAvailable(boolean available) { diplomacyAvailable = available; }
+    void diplomacyAvailable(boolean available, int victoryPercent) {
+        diplomacyAvailable = available; allianceVictoryPercent = victoryPercent;
+    }
     void onSystemSelected(IntConsumer action) { onSystemSelected = action; }
     void onDiplomacySelected(Runnable action) { onDiplomacySelected = action; }
     private final Consumer<PlannedOrder> onCancelOrder;
@@ -423,7 +426,7 @@ final class FleetAndOrdersPanel extends VerticalLayout {
         if (readOnly || system.industry() == null || system.availableShips() == null) { return; }
         hints.hint(TutorialHints.EXTENDED_RANGE, I18n.t(UiTexts.TUTORIAL_HINT_RANGE)).ifPresent(detailsPage::add);
         if (diplomacyAvailable) {
-            hints.hint(TutorialHints.EXTENDED_ALLIANCES, I18n.t(UiTexts.TUTORIAL_HINT_ALLIANCES)).ifPresent(detailsPage::add);
+            hints.hint(TutorialHints.EXTENDED_ALLIANCES, I18n.t(UiTexts.TUTORIAL_HINT_ALLIANCES, allianceVictoryPercent)).ifPresent(detailsPage::add);
         }
     }
 

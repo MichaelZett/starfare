@@ -6,6 +6,18 @@ Alle nennenswerten Änderungen an Starfare. Format nach
 `## Unreleased` in `## <appVersion> - <Datum>` umbenannt; der Release-Job
 verwendet diesen Abschnitt als Release-Notes und bricht ohne ihn ab.
 
+## Unreleased
+
+Rückmeldungen aus der Testpartie mit 0.5.1 (erweiterte Regeln).
+
+- **Bündnissieg erst bei 80 % (Erweitert):** Ein Bündnis braucht in neuen Partien gemeinsam 80 % aller Systeme,
+  ein einzelnes Reich weiter 70 %.
+- **Bündnisknopf auffälliger:** Der Knopf über den Reitern heißt jetzt „Bündnisse“ und zeigt die Zahl der
+  Anfragen, die auf deine Antwort warten.
+- **Reichsvorgabe abgesetzt (Erweitert):** „Ausbau im Reich“ steht im Industriefeld getrennt vom System und sagt,
+  dass er für alle Systeme mit „Wie Reich“ gilt. Das Feld „Ausbau bis Kapazität“ ist breit genug für zweistellige
+  Ziele.
+
 ## 0.5.1 - 2026-12-01
 
 Rückmeldungen aus einer Testpartie mit den erweiterten Regeln.

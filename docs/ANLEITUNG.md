@@ -126,7 +126,7 @@ die Stufe nur auf die Kampfstärke.
 Fest eingestellt sind: Sieg mit 70 % aller Systeme, Zuschauer und Wiedereinstieg
 erlaubt, Schlachten zunächst mit Wiedergabe (eine gespeicherte persönliche
 Geschwindigkeitswahl hat Vorrang). In den erweiterten Regeln sind Bündnisse, auch
-mit Computern, und Bündnissiege (gemeinsam 70 %) immer erlaubt.
+mit Computern, und Bündnissiege (gemeinsam 80 %) immer erlaubt.
 
 Auf der gemeinsamen Spieleplattform hat jede Variante eine Stufe (Alpha, Beta,
 Produktion); die erweiterten Regeln sind derzeit in Alpha. Wer eine Variante nutzen
@@ -643,7 +643,7 @@ erhalten.
 
 ### Bündnisse und Bündnissieg
 
-**Bündnisse** (Handschlag über den Reitern) zeigt zuerst offene Entscheidungen, danach dein
+**Bündnisse** (Knopf über den Reitern; eine Zahl zeigt offene Anfragen an dich) zeigt zuerst offene Entscheidungen, danach dein
 Bündnis und mögliche Partner. Zustimmen und Ablehnen stehen direkt am Vorschlag.
 **Bündnis vorschlagen** am Partner sendet den Gründungsvorschlag sofort, **Beitritt
 beantragen** fragt bei einem bestehenden Bündnis an. **Bündnis kündigen** verlangt eine
@@ -672,10 +672,10 @@ sie gründen keine Bündnisse von sich aus. Übernimmt der Computer einen mensch
 bleiben dessen Verträge samt Kündigungen gültig.
 
 Zuerst wird der Einzelsieg geprüft (70 % aller Systeme). Danach gewinnt ein Bündnis mit
-mindestens zwei Mitgliedern, wenn es zusammen 70 % hält; neutrale Systeme zählen zur
+mindestens zwei Mitgliedern, wenn es zusammen 80 % hält; neutrale Systeme zählen zur
 Gesamtzahl. Erfüllen mehrere Bündnisse die Bedingung, gewinnt das mit den meisten Systemen.
-Alle Mitglieder gewinnen, auch solche ohne Systeme. Bei 16 Systemen reichen zwölf: Partner
-mit 11 und 5 Systemen gewinnen gemeinsam. Jeder Sieger darf einmal bis zur vollständigen
+Alle Mitglieder gewinnen, auch solche ohne Systeme. Bei 16 Systemen braucht ein Bündnis 13: Partner
+mit 8 und 5 Systemen gewinnen gemeinsam. Jeder Sieger darf einmal bis zur vollständigen
 Eroberung weiterspielen; dann steigen beide Schwellen auf 100 %, das erste Ergebnis bleibt.
 
 ### Kampf

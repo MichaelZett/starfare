@@ -11,6 +11,7 @@ import com.vaadin.flow.component.dependency.JsModule;
 import com.vaadin.flow.component.confirmdialog.ConfirmDialog;
 import com.vaadin.flow.component.dialog.Dialog;
 import com.vaadin.flow.component.html.Div;
+import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.icon.VaadinIcon;
 import com.vaadin.flow.component.notification.Notification;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
@@ -33,6 +34,7 @@ import de.zettsystems.starfare.game.values.*;
 import de.zettsystems.starfare.i18n.I18n;
 import de.zettsystems.starfare.report.values.TurnReport;
 import de.zettsystems.starfare.style.CssProperties;
+import de.zettsystems.starfare.style.HtmlAttributes;
 import de.zettsystems.starfare.style.ui.Devices;
 import jakarta.annotation.security.PermitAll;
 import org.jspecify.annotations.Nullable;
@@ -71,6 +73,9 @@ public class MainView extends VerticalLayout implements BeforeEnterObserver, Mat
     private final FleetAndOrdersPanel fleetsPanel;
     private final Div planningActions = new Div();
     private final Div treatyActions = new Div();
+    /** Text and a count of open votes: the bare handshake was easy to overlook (K11c). */
+    private final Button treatyButton = new Button(I18n.t(UiTexts.DIP_TITLE), VaadinIcon.HANDSHAKE.create());
+    private final Span treatyBadge = new Span();
     private final Div actionBar = new Div();
     private @Nullable DiplomacyDialog diplomacyDialog;
     /** Present only on phones; desktops get the split layout instead, never both. */
@@ -173,7 +178,13 @@ public class MainView extends VerticalLayout implements BeforeEnterObserver, Mat
         actionBar.addClassName("map-controls");
         actionBar.add(treatyActions, planningActions);
         fleetsPanel.setActions(actionBar);
-        treatyActions.add(iconAction(VaadinIcon.HANDSHAKE, UiTexts.DIP_TITLE, this::openDiplomacy));
+        treatyButton.addClassName("treaty-button");
+        treatyButton.setAriaLabel(I18n.t(UiTexts.DIP_TITLE));
+        treatyButton.addClickListener(_ -> openDiplomacy());
+        treatyBadge.addClassName("treaty-badge");
+        treatyBadge.setVisible(false);
+        treatyButton.setSuffixComponent(treatyBadge);
+        treatyActions.add(treatyButton);
         boolean phone = Devices.mobile();
         header = new MapHeaderBar(new MapHeaderBar.Actions(this::onNextRound, this::leaveGameNow,
                 () -> getUI().ifPresent(ui -> ui.navigate(LobbyView.class)), this::openRoundRules, this::confirmResign), phone, frame);
@@ -737,7 +748,16 @@ public class MainView extends VerticalLayout implements BeforeEnterObserver, Mat
         var diplomacy = observer ? java.util.Optional.<de.zettsystems.starfare.diplomacy.values.DiplomacyView>empty()
                 : game.diplomacyFor(gameId, UserContext.currentPlayerId().orElse(""));
         treatyActions.setVisible(diplomacy.isPresent());
-        fleetsPanel.diplomacyAvailable(treatyActions.isVisible());
+        long open = diplomacy.map(de.zettsystems.starfare.diplomacy.values.DiplomacyView::openDecisions).orElse(0L);
+        treatyBadge.setText(String.valueOf(open));
+        treatyBadge.getElement().setAttribute(HtmlAttributes.ARIA_LABEL,
+                I18n.t(de.zettsystems.starfare.diplomacy.ui.DiplomacyKeys.OPEN_DECISIONS, open));
+        treatyBadge.setVisible(open > 0);
+        if (open > 0) { treatyButton.addThemeVariants(ButtonVariant.PRIMARY); }
+        else { treatyButton.removeThemeVariants(ButtonVariant.PRIMARY); }
+        fleetsPanel.diplomacyAvailable(treatyActions.isVisible(), diplomacy
+                .map(de.zettsystems.starfare.diplomacy.values.DiplomacyView::allianceVictoryPercent)
+                .orElse(de.zettsystems.starfare.game.values.GameConfig.ALLIANCE_VICTORY_SYSTEM_PERCENT));
         fleetsPanel.alliedOwners(diplomacy.flatMap(value -> value.treaties().groupFor(value.player()))
                 .map(de.zettsystems.starfare.diplomacy.values.AllianceGroup::members).orElse(java.util.Set.of()));
         var treaties = diplomacyDialog;

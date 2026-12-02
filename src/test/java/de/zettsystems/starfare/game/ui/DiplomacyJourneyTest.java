@@ -46,8 +46,12 @@ class DiplomacyJourneyTest extends AbstractMapJourneyTest {
     private void foundingNeedsThePartner() {
         click("Bündnisse");
         proposeAlliance();
+        assertThat(visibleTreatyBadge()).as("the proposer has already voted").isEmpty();
         openTreatiesAs(partnerEmail);
         assertThat(treatyText()).contains("Neues Bündnis");
+        var badge = visibleTreatyBadge().orElseThrow();
+        assertThat(badge.getText()).isEqualTo("1");
+        assertThat(badge.getElement().getAttribute("aria-label")).isEqualTo("Offene Bündnisanfragen: 1");
         assertThat(allied()).isFalse();
         treatyClick("Ablehnen / zurückziehen");
         assertThat(registry.<Boolean>readState(id, current -> current.diplomacy().proposals().isEmpty())).isTrue();
@@ -141,6 +145,11 @@ class DiplomacyJourneyTest extends AbstractMapJourneyTest {
 
     private String treatyText() {
         return elementText(openedDialog().getElement());
+    }
+
+    private java.util.Optional<com.vaadin.flow.component.html.Span> visibleTreatyBadge() {
+        return find(com.vaadin.flow.component.html.Span.class).withClassName("treaty-badge").all().stream()
+                .filter(com.vaadin.flow.component.Component::isVisible).findFirst();
     }
 
     private ConfirmDialog leaveConfirmation() {

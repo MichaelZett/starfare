@@ -89,7 +89,7 @@ class AlliancePersistenceTest extends AbstractIntegrationTest {
         var copiedSetup = templates.template(id, "ally-two").orElseThrow().setup();
         assertThat(copiedSetup.ruleset()).isEqualTo(RulesetRef.EXTENDED);
         // A rematch gets the fixed rules of a new extended game: alliances and an alliance victory at 70 %.
-        assertThat(copiedSetup.victoryRules()).isEqualTo(new VictoryRules(70, true, true, 70, true));
+        assertThat(copiedSetup.victoryRules()).isEqualTo(new VictoryRules(70, true, true, 80, true));
         assertThat(games.reviewFor(id, "ally-two", 2, true).orElseThrow().wonBy(2)).isTrue();
         assertThat(games.continueAfterVictory(id, "loser")).isFalse();
         assertThat(games.continueAfterVictory(id, "ally-two")).isTrue();

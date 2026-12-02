@@ -18,6 +18,8 @@ class ExpansionShareJourneyTest extends AbstractEconomyUiTest {
     void theEmpireShareReachesEverySystemThatFollowsIt() {
         openGame(ExtendedStates.running(), "Empire share Browserless");
         assertThat(follow().getValue()).isTrue();
+        assertThat(text("production-empire")).as("the empire's share is set apart with its scope")
+                .contains("Ausbau im Reich", "Gilt für alle Systeme mit „Wie Reich“");
 
         enter(IndustryPanel.EMPIRE_SHARE_ID, 50);
         assertThat(points(1)).isEqualTo(5);

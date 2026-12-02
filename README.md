@@ -119,7 +119,7 @@ limit stay Classic-only.
   support. Ships retain their empire; a conquest beneficiary can be chosen before launch.
 
 Victory: an individual empire needs 70% of all systems. Otherwise an alliance of at least
-two members wins with 70% together; the group with the most systems wins (group ID breaks
+two members wins with 80% together; the group with the most systems wins (group ID breaks
 ties), and every member wins, including members without systems. Neutral systems remain
 in the denominator. Any winning member may continue once, raising both thresholds to
 100%; the first result remains. The game end shows **Industry built** with the capacity
@@ -401,7 +401,7 @@ The landing route `/` is the lobby. From there:
   position, colours from the palette in seat order, victory at 70% of all systems,
   observers and rejoining allowed, battle presentation on (each account's saved speed
   choice overrides it). Neutral systems produce 1 up to the chosen maximum, bell-shaped
-  around the middle. Extended games allow alliances, alliance victories (70%) and
+  around the middle. Extended games allow alliances, alliance victories (80%) and
   computer alliances.
 
   | Chance | Combat strength | Events (Classic) | Several attackers |

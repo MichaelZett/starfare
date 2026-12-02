@@ -41,6 +41,8 @@ public final class GameConfig {
 
     /** Anteil aller Systeme (neutrale eingeschlossen), ab dem eine Partie gewonnen ist. */
     public static final int VICTORY_SYSTEM_PERCENT = 70;
+    /** Ein Bündnis braucht gemeinsam mehr als ein Einzelreich (User 02.12.2026). */
+    public static final int ALLIANCE_VICTORY_SYSTEM_PERCENT = 80;
     public static final int MIN_VICTORY_SYSTEM_PERCENT = 10;
     public static final int MAX_VICTORY_SYSTEM_PERCENT = 100;
     /**

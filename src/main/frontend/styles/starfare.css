@@ -2142,6 +2142,8 @@ html[data-gp-game="starfare"] {
 .industry-panel > span { font-size: .82rem; }
 .industry-panel vaadin-integer-field { width: 100%; min-width: 0; }
 .production-editor { display: flex; flex-direction: column; gap: .5rem; }
+.production-empire { display: flex; flex-direction: column; gap: .2rem; padding-bottom: .6rem; border-bottom: 1px solid #426356; }
+.production-empire-hint { font-size: .75rem; color: #9fb8ae; }
 .production-result { font-size: .82rem; font-weight: 600; }
 .production-notes { display: flex; flex-direction: column; gap: .3rem; font-size: .8rem; }
 
@@ -2156,6 +2158,8 @@ html[data-gp-game="starfare"] {
 .diplomacy-card { border: 1px solid var(--app-border-color, #48526b); border-radius: .5rem; padding: 1rem; margin-top: 1rem; display:flex; flex-direction:column; align-items:stretch; gap:8px; min-width:0; }
 
 .planning-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+.treaty-badge { display: inline-flex; align-items: center; justify-content: center; min-width: 1.2rem; height: 1.2rem; padding: 0 .3rem; border-radius: 999px; background: #ffd27a; color: #1b1405; font-size: .75rem; font-weight: 700; box-sizing: border-box; }
+.treaty-badge[hidden] { display: none; }
 
 .coalition-replay { align-items: start; padding: 1.5rem 1rem 4rem; max-height: 62vh; overflow: auto; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:1rem; }
 .coalition-side { color: #ffd86a; align-items: flex-start; padding: 1rem; border: 1px solid currentColor; border-radius: .6rem; background: rgba(3,8,21,.75); font-size: .85rem; }
@@ -2167,6 +2171,7 @@ html[data-gp-game="starfare"] {
 .conquest-hint { font-size: .85rem; line-height: 1.4; margin-block: .5rem; }
 .production-allocation-row { display: grid; grid-template-columns: minmax(0, 1fr) 110px; gap: .3rem .7rem; align-items: center; }
 .production-allocation-row vaadin-integer-field { width: 100%; min-width: 0; }
+.production-allocation-row.production-target-row { grid-template-columns: minmax(0, 1fr) 140px; }
 .production-allocation-row input[type=range] { grid-column: 1 / -1; width: 100%; min-width: 0; accent-color: #57a6f5; }
 .production-warning { display: block; color: #ffd78a; font-weight: 600; }
 .map-root > .legal-footer { flex-shrink: 0; margin: 0; padding: .2rem .8rem; font-size: .8rem; }

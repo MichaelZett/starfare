@@ -7,6 +7,7 @@ public final class ProductionKeys {
     public static final String INVALID = PREFIX + "invalid";
     public static final String EXPANSION = PREFIX + "expansion";
     public static final String EMPIRE_SHARE = PREFIX + "empireShare";
+    public static final String EMPIRE_SHARE_HINT = PREFIX + "empireShare.hint";
     public static final String FOLLOW_EMPIRE = PREFIX + "followEmpire";
     public static final String TARGET = PREFIX + "target";
     public static final String TARGET_NONE = PREFIX + "target.none";

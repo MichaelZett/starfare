@@ -63,9 +63,15 @@ public final class ProductionEditor extends Div {
         target.setPlaceholder(I18n.t(ProductionKeys.TARGET_NONE));
         target.setAriaLabel(I18n.t(ProductionKeys.TARGET));
         listen();
-        Div empireRow = row(new Span(I18n.t(ProductionKeys.EMPIRE_SHARE)), empire);
+        // The empire's share applies to every following system; set apart so it does not read as this system's.
+        Span empireHint = new Span(I18n.t(ProductionKeys.EMPIRE_SHARE_HINT));
+        empireHint.addClassName("production-empire-hint");
+        Div empireRow = new Div(row(new Span(I18n.t(ProductionKeys.EMPIRE_SHARE)), empire), empireHint);
+        empireRow.addClassName("production-empire");
         Div row = row(new Span(label), amount, slider);
         Div targetRow = row(new Span(I18n.t(ProductionKeys.TARGET)), target);
+        // Step buttons and the clear button leave too little room for two digits in the narrow column.
+        targetRow.addClassName("production-target-row");
         result.addClassName(IndustryPanel.RESULT_CLASS);
         notes.addClassName("production-notes");
         status.addClassName("production-save-status");

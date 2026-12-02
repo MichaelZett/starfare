@@ -155,7 +155,7 @@ public class DefaultGameService implements GameService {
                     canPlan(state, seat, state.turn()), state.players(), new DiplomacyState(
                             state.diplomacy().nextId(), state.diplomacy().groups(), state.diplomacy().proposals().stream()
                             .filter(proposal -> proposal.voters().contains(seat)).toList()),
-                    state.victoryRules().aiAlliancesAllowed()));
+                    state.victoryRules().aiAlliancesAllowed(), state.victoryRules().allianceSystemPercent()));
         }));
     }
     @Override

@@ -62,7 +62,7 @@ at creation; `GameState` rejects changes after start. Alliance permission gates
 contracts, allied station access and diplomacy views. Disabling it forces group
 victory off. Classic remains without diplomacy. `VictoryRules.forNewGame` fixes
 every new game at 70%; Extended games always allow alliances, computer alliances
-and an alliance victory at 70%. The new-game dialog offers no victory options.
+and an alliance victory at 80%. The new-game dialog offers no victory options.
 
 `VictoryEvaluation` checks individual ownership first, then effective groups of at least two
 members. Neutral systems remain in the denominator; integer comparisons avoid
@@ -693,7 +693,7 @@ logic and callbacks stay in `MainView`; only the arrangement differs.
   home production 4 and 8 ships (`GameConfig.START_PRODUCTION/START_GARRISON`), neutral
   production bell-shaped from 1 to the chosen maximum, start balance always on, seat
   colours from the palette, observers, re-entry and battle presentation on, and
-  `VictoryRules.forNewGame` (70%; Extended additionally alliances, alliance victory at 70%
+  `VictoryRules.forNewGame` (70%; Extended additionally alliances, alliance victory at 80%
   and computer alliances).
   `RandomnessLevel` maps to combat randomness (0/5/10/20%), `EventFrequency`
   (off ×0, rare ×0.3, normal ×0.6, frequent ×1 of the base chances in `CosmicEvent`) and the attack order (strongest first only at None);

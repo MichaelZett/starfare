@@ -89,7 +89,7 @@ class GameSetupTest {
 
         assertThat(extended.sectorOptions()).isEqualTo(SectorOptions.none());
         assertThat(extended.roundRules().attackOrder()).isEqualTo(RoundRules.DEFAULT_ATTACK_ORDER);
-        assertThat(extended.victoryRules()).isEqualTo(new VictoryRules(70, true, true, 70, true));
+        assertThat(extended.victoryRules()).isEqualTo(new VictoryRules(70, true, true, 80, true));
         assertThat(GameSetup.defaults().victoryRules()).isEqualTo(VictoryRules.defaults(RulesetRef.SECTOR_FORCES, 70));
     }
 

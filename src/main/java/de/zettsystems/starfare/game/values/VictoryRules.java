@@ -34,18 +34,18 @@ public record VictoryRules(int individualSystemPercent, boolean alliancesAllowed
     }
 
     public static VictoryRules defaults(RulesetRef rules, int individualPercent) {
-        return new VictoryRules(individualPercent, rules.isExtended(), false, GameConfig.VICTORY_SYSTEM_PERCENT);
+        return new VictoryRules(individualPercent, rules.isExtended(), false, GameConfig.ALLIANCE_VICTORY_SYSTEM_PERCENT);
     }
 
     /**
      * Fixed rules of a new game: 70 % of the systems win; with the extended rules alliances, computer alliances
-     * and an alliance victory at the same share are always allowed.
+     * and an alliance victory at 80 % are always allowed.
      */
     public static VictoryRules forNewGame(RulesetRef rules) {
         if (!rules.isExtended()) {
             return defaults(rules, GameConfig.VICTORY_SYSTEM_PERCENT);
         }
-        return new VictoryRules(GameConfig.VICTORY_SYSTEM_PERCENT, true, true, GameConfig.VICTORY_SYSTEM_PERCENT, true);
+        return new VictoryRules(GameConfig.VICTORY_SYSTEM_PERCENT, true, true, GameConfig.ALLIANCE_VICTORY_SYSTEM_PERCENT, true);
     }
     public VictoryRules forRuleset(RulesetRef rules) {
         return rules.isExtended() ? this : defaults(rules, individualSystemPercent);
