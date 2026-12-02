@@ -104,6 +104,15 @@ class DiplomacyJourneyTest extends AbstractMapJourneyTest {
         assertThat(viewText()).contains("Weiterflug", "Beta → Alpha");
         select("Beta");
         assertThat(viewText()).contains("Verbündetes System");
+        assertThat(games.cancelOrder(id, 1, 0)).isTrue();
+
+        reloadMap();
+        selectTab("Flotten");
+        cardAction("fleet-travel-card", "Angedockt bei", "Heimkehren");
+        var recall = registry.readState(id, current -> List.copyOf(current.pendingOrders().get(1)));
+        assertThat(recall).as("home is the nearest own system")
+                .containsExactly(new de.zettsystems.starfare.fleet.values.FleetOrder.Move(1,
+                        registry.readState(id, current -> current.fleets().getFirst().globalId()), 1, null));
         assertThat(games.cancelOrder(id, 1, 0)).as("the next step needs the fleet docked").isTrue();
     }
 

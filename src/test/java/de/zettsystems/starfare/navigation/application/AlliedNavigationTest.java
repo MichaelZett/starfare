@@ -56,10 +56,17 @@ class AlliedNavigationTest {
 
         assertThat(fleets.queueMove(state, 1, fleetId, 2, false)).as("already there").isFalse();
         assertThat(fleets.queueMove(state, 2, fleetId, 3, false)).as("not the partner's fleet").isFalse();
+        assertThat(fleets.queueSend(state, 1, 1, 2, 1)).isTrue();
+        var send = state.pendingOrders().get(1).getFirst();
         assertThat(fleets.queueMove(state, 1, fleetId, 3, true)).isTrue();
         assertThat(fleets.queueMove(state, 1, fleetId, 1, false)).isTrue();
-        assertThat(state.pendingOrders().get(1)).as("the later order replaces the first")
-                .containsExactly(new de.zettsystems.starfare.fleet.values.FleetOrder.Move(1, fleetId, 1, null));
+        assertThat(state.pendingOrders().get(1)).as("the later order replaces the first, other orders stay")
+                .containsExactly(send, new de.zettsystems.starfare.fleet.values.FleetOrder.Move(1, fleetId, 1, null));
+        assertThat(state.undoOrders(1)).isTrue();
+        assertThat(state.pendingOrders().get(1)).as("undo goes back one order")
+                .containsExactly(send, new de.zettsystems.starfare.fleet.values.FleetOrder.Move(1, fleetId, 3, true));
+        assertThat(fleets.queueMove(state, 1, fleetId, 1, false)).isTrue();
+        state.pendingOrders().get(1).remove(send);
         assertThat(fleets.homeFor(state, 1, fleetId)).hasValue(1);
 
         int alpha = state.getSystem(1).garrison();
@@ -72,6 +79,20 @@ class AlliedNavigationTest {
         assertThat(flying.launchTurn()).isEqualTo(turn);
         while (!state.fleets().isEmpty()) { advance(state); }
         assertThat(state.getSystem(1).garrison()).as("home with every ship").isGreaterThanOrEqualTo(alpha + 10);
+    }
+    @Test void aDirectOnwardFlightArrivesAfterItsFirstLegAndDeepSpaceAfterTheWholeFlight() {
+        for (boolean deepSpace : List.of(false, true)) {
+            var state = allied();
+            assertThat(fleets.sendFleet(state, 1, 1, 2, 10)).isTrue();
+            while (!state.fleets().getFirst().docked()) { advance(state); }
+            int turn = state.turn();
+            assertThat(fleets.moveFleet(state, 1, state.fleets().getFirst().globalId(), 4, deepSpace)).isTrue();
+            var flying = state.fleets().getFirst();
+            assertThat(flying.arrivalTurn()).as("deep space %s", deepSpace).isEqualTo(turn + (deepSpace
+                    ? de.zettsystems.starfare.navigation.values.FlightRules.deepSpaceRounds(state.travelRounds(2, 4))
+                    : state.travelRounds(2, 3)));
+            assertThat(flying.toSystemId()).isEqualTo(deepSpace ? 4 : 3);
+        }
     }
     @Test void computersBringTheirDockedFleetsHome() {
         var state = allied();

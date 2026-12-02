@@ -20,14 +20,14 @@ class EncountersTest {
     void neighboursInSightMeetOnceAndBothHearOfIt() {
         GameState state = NavigationStates.running();
 
-        encounters.record(state, List.of());
+        encounters.recordContacts(state, List.of());
 
         assertThat(state.hasMet(1, 2)).isTrue();
         assertThat(state.hasMet(2, 1)).isTrue();
         assertThat(met(state, 1)).containsExactly(new TurnEvent.EmpireMet(1, 2, "Opponent", 4, "Delta"));
         assertThat(met(state, 2)).containsExactly(new TurnEvent.EmpireMet(2, 1, "Navigator", 4, "Delta"));
 
-        encounters.record(state, List.of());
+        encounters.recordContacts(state, List.of());
         assertThat(met(state, 1)).as("a pair meets only once").hasSize(1);
     }
 
@@ -36,7 +36,7 @@ class EncountersTest {
         GameState state = NavigationStates.running();
         state.systems().set(3, new StarSystem(4, "Delta", 2200, 1400, 2, 5, 4, false));
 
-        encounters.record(state, List.of());
+        encounters.recordContacts(state, List.of());
         assertThat(state.hasMet(1, 2)).isFalse();
         assertThat(state.met(1)).isEmpty();
 
@@ -45,9 +45,20 @@ class EncountersTest {
         assertThat(arriving).containsExactly(new Encounters.Contact(2, 1, 3));
         state.fleets().clear();
 
-        encounters.record(state, arriving);
+        encounters.recordContacts(state, arriving);
         assertThat(state.met(1)).containsExactly(2);
         assertThat(met(state, 1)).containsExactly(new TurnEvent.EmpireMet(1, 2, "Opponent", 3, "Gamma"));
+    }
+
+    @Test
+    void contactsAreToldInTheOrderOfTheEmpiresWhateverOrderTheArrivalsCameIn() {
+        GameState state = NavigationStates.running();
+        state.systems().set(3, new StarSystem(4, "Delta", 2200, 1400, 2, 5, 4, false));
+        state.players().add(new de.zettsystems.starfare.game.values.Player(3, "Third", false, "#009e73"));
+
+        encounters.recordContacts(state, List.of(new Encounters.Contact(3, 1, 1), new Encounters.Contact(1, 2, 3)));
+
+        assertThat(met(state, 1)).extracting(TurnEvent.EmpireMet::otherId).containsExactly(2, 3);
     }
 
     @Test

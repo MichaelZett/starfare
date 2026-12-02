@@ -265,6 +265,8 @@ class GameStateTest {
         state.timedOutPlaces().put(1, 3);
         assertThat(state.meet(1, 2)).isTrue();
         assertThat(state.meet(2, 1)).as("met already, from the other side").isFalse();
+        var news = new de.zettsystems.starfare.report.values.TurnEvent.EmpireMet(1, 2, "P2", 1, "Alpha");
+        state.queueEvent(1, news);
         GameStateSnapshot snapshot = GameState.toSnapshot(state);
 
         assertThat(snapshot.intel()).isEqualTo(state.intel());
@@ -279,6 +281,14 @@ class GameStateTest {
         assertThat(restored.timedOutPlaces()).containsExactly(Map.entry(1, 3));
         assertThat(restored.met(2)).containsExactly(1);
         assertThat(GameState.copyOf(state).hasMet(1, 2)).isTrue();
+        assertThat(GameState.copyOf(state).takePendingEvents()).containsExactly(Map.entry(1, List.of(news)));
+        assertThat(restored.takePendingEvents()).containsExactly(Map.entry(1, List.of(news)));
+        assertThat(state.takePendingEvents()).as("copies take their own queue").containsOnlyKeys(1);
+
+        state.queueEvent(2, news);
+        state.resetForNewGame();
+        assertThat(state.met(1)).isEmpty();
+        assertThat(state.takePendingEvents()).isEmpty();
     }
 
     @Test

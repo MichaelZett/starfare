@@ -75,7 +75,9 @@ public class DefaultDiplomacyService implements DiplomacyService {
             case LEAVE -> after.groupFor(player).ifPresent(group -> group.members().stream().filter(member -> member != player)
                     .forEach(member -> tell(state, member, Change.ANNOUNCED, group.id(), player, group.members(),
                             group.departures().getOrDefault(player, 0))));
-            case FOUND, JOIN -> { }
+            case FOUND, JOIN -> {
+                // A new proposal is told once its voters have decided (tellApproval), not when it is made.
+            }
         }
     }
 

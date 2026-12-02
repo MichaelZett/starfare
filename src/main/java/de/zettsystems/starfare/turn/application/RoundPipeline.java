@@ -113,7 +113,7 @@ public class RoundPipeline {
         navigation.refreshStationAccess(state, state.turn() + 1);
         cosmicEvents.resolve(state);
         jointDepartures.cancelLost(state);
-        encounters.record(state, arrivingContacts);
+        encounters.recordContacts(state, arrivingContacts);
         // Treaty changes of the open round and of this resolution reach the report now (K11g).
         state.takePendingEvents().forEach((player, events) -> events.forEach(event -> reportService.appendEvent(state, player, event)));
         checkVictory(state);

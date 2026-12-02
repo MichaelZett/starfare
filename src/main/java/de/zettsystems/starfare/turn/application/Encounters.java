@@ -45,7 +45,7 @@ final class Encounters {
     }
 
     /** Records the arrivals and every foreign system in sight after the round, in a stable order. */
-    void record(GameState state, List<Contact> arrivals) {
+    void recordContacts(GameState state, List<Contact> arrivals) {
         List<Contact> contacts = new ArrayList<>(arrivals);
         state.players().stream().map(Player::id).sorted().forEach(player -> Sight.coverage(state, player).stream()
                 .sorted().map(state::getSystem)

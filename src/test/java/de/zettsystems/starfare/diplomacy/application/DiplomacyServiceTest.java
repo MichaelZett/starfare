@@ -88,6 +88,45 @@ class DiplomacyServiceTest {
         assertThat(state.diplomacy().groups()).isEmpty();
         assertThat(state.takePendingEvents().get(1)).containsExactly(change(1, Change.DISSOLVED, group, 2, "Opponent", "Opponent", leaves));
     }
+    @Test void withTwoAlliancesEveryNoticeReachesTheRightGroupAndOnlyDueDeparturesAreTold() {
+        var state = NavigationStates.running();
+        state.players().add(new Player(3, "Third", false, "#009e73"));
+        state.players().add(new Player(4, "Fourth", false, "#cc79a7"));
+        state.players().add(new Player(5, "Fifth", false, "#d55e00"));
+        state.meet(1, 2); state.meet(3, 4); state.meet(5, 3);
+        assertThat(service.act(state, 1, order(DiplomacyOrder.Action.FOUND, 2))).isTrue();
+        assertThat(service.act(state, 3, order(DiplomacyOrder.Action.FOUND, 4))).isTrue();
+        int older = state.diplomacy().proposals().getFirst().id();
+        int newer = state.diplomacy().proposals().getLast().id();
+        assertThat(service.act(state, 4, order(DiplomacyOrder.Action.REJECT, newer))).isTrue();
+        assertThat(state.takePendingEvents()).as("only the voters of the rejected request")
+                .containsExactly(Map.entry(3, List.of(change(3, Change.REJECTED, 0, 4, "Fourth", "Fourth", 0))));
+        assertThat(service.act(state, 2, order(DiplomacyOrder.Action.APPROVE, older))).isTrue();
+        int first = state.diplomacy().groups().getFirst().id();
+        state.takePendingEvents();
+
+        assertThat(service.act(state, 3, order(DiplomacyOrder.Action.FOUND, 4))).isTrue();
+        int second = state.diplomacy().proposals().getFirst().id();
+        assertThat(service.act(state, 4, order(DiplomacyOrder.Action.APPROVE, second))).isTrue();
+        int founded = state.diplomacy().groupFor(3).orElseThrow().id();
+        assertThat(state.takePendingEvents()).as("the new alliance, not the older one").containsExactly(
+                Map.entry(3, List.of(change(3, Change.FOUNDED, founded, 4, "Fourth", "Fourth", 0))),
+                Map.entry(4, List.of(change(4, Change.FOUNDED, founded, 3, "Third", "Third", 0))));
+
+        assertThat(service.act(state, 5, order(DiplomacyOrder.Action.JOIN, first))).as("met no member of this group").isFalse();
+        assertThat(service.act(state, 5, order(DiplomacyOrder.Action.JOIN, founded))).as("met Third").isTrue();
+        assertThat(service.act(state, 5, order(DiplomacyOrder.Action.REJECT, state.diplomacy().proposals().getFirst().id()))).isTrue();
+
+        assertThat(service.act(state, 4, order(DiplomacyOrder.Action.LEAVE, 0))).isTrue();
+        int leaves = state.diplomacy().groupFor(4).orElseThrow().departures().get(4);
+        state.takePendingEvents();
+        service.beginRound(state, leaves - 1);
+        assertThat(state.takePendingEvents()).as("the notice period is still running").isEmpty();
+        service.beginRound(state, leaves);
+        assertThat(state.allied(1, 2)).isTrue();
+        assertThat(state.takePendingEvents().get(3)).as("the other alliance remains, this one ends")
+                .containsExactly(change(3, Change.DISSOLVED, founded, 4, "Fourth", "Fourth", leaves));
+    }
     private static AllianceChanged change(int player, Change change, int group, int subject, String subjectName, String partners, int turn) {
         return new AllianceChanged(player, change, group, subject, subjectName, partners, turn);
     }

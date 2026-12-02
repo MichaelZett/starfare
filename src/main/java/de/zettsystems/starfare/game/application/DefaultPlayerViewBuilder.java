@@ -189,24 +189,19 @@ public class DefaultPlayerViewBuilder implements PlayerViewBuilder {
                                                     Map<Integer, Integer> routedBySystem, int reserved) {
         boolean own = Objects.equals(s.ownerId(), playerId);
         var intel = state.intel().getOrDefault(playerId, Map.of()).get(s.id());
-        // Allies share their sight and their exact numbers, but not their controls (K11h).
-        boolean allied = !own && state.allied(playerId, s.ownerId());
-        boolean inRange = !own && sensorCoverage.contains(s.id());
+        // Allies share their sight and their exact numbers, but not their controls (K11h). Only own orders commit
+        // ships, so an allied system loses none to them.
+        boolean exact = own || state.allied(playerId, s.ownerId());
+        boolean inRange = !exact && sensorCoverage.contains(s.id());
 
         Integer visibleOwner;
         Integer garrison;
         Integer production = null;
         String color = null;
         Integer lastSeen = null;
-        if (own) {
+        if (exact) {
             visibleOwner = s.ownerId();
             garrison = s.garrison() - committedBySystem.getOrDefault(s.id(), 0);
-            production = s.productionPerTurn();
-            color = playerById(state, playerId).colorHex();
-            lastSeen = state.turn();
-        } else if (allied) {
-            visibleOwner = s.ownerId();
-            garrison = s.garrison();
             production = s.productionPerTurn();
             color = playerById(state, Objects.requireNonNull(visibleOwner)).colorHex();
             lastSeen = state.turn();
@@ -236,7 +231,7 @@ public class DefaultPlayerViewBuilder implements PlayerViewBuilder {
                 visibleOwner,
                 garrison,
                 production,
-                own, color, lastSeen, inRange && !allied,
+                own, color, lastSeen, inRange,
                 own ? routedBySystem.getOrDefault(s.id(), 0) : null,
                 // Ships reserved for a planned later start still defend (garrison) but cannot be sent twice.
                 own ? Math.max(0, s.garrison() - committedBySystem.getOrDefault(s.id(), 0) - reserved) : null,
