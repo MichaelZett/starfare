@@ -230,6 +230,12 @@ html[data-gp-game="starfare"] {
     pointer-events:none;
 }
 
+/* Deep Space: eigene Farbe (MapRenderer.DEEP_SPACE_COLOR) mit Schein, geplant wie unterwegs. */
+.fleet-lane-deep-space {
+    box-shadow: 0 0 8px rgba(255, 95, 207, 0.75);
+    opacity: 1;
+}
+
 .fleet-lane-standing {
     height: 0;
     background: none !important;
@@ -366,6 +372,10 @@ html[data-gp-game="starfare"] {
 
 .fleet-badge-fleetno {
     font-style: italic;
+}
+
+.fleet-badge-deep-space {
+    box-shadow: 0 0 0 2px #ff5fcf, 0 0 10px rgba(255, 95, 207, 0.7);
 }
 
 .fleet-badge-highlighted {
@@ -2144,7 +2154,7 @@ html[data-gp-game="starfare"] {
 .industry-panel vaadin-integer-field { width: 100%; min-width: 0; }
 .production-editor { display: flex; flex-direction: column; gap: .5rem; }
 .production-empire { display: flex; flex-direction: column; gap: .2rem; padding-bottom: .6rem; border-bottom: 1px solid #426356; }
-.production-empire-hint { font-size: .75rem; color: #9fb8ae; }
+.production-empire-hint, .production-target-hint { font-size: .75rem; color: #9fb8ae; }
 .production-result { font-size: .82rem; font-weight: 600; }
 .production-notes { display: flex; flex-direction: column; gap: .3rem; font-size: .8rem; }
 

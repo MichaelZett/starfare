@@ -27,6 +27,10 @@ import org.jspecify.annotations.Nullable;
  */
 final class MapRenderer {
     private static final String FLEET_ROUTE = "fleet-";
+    /** Lanes of fleets and orders through Deep Space, from the send preview on (feedback 02.12.2026). */
+    static final String DEEP_SPACE_COLOR = "#ff5fcf";
+    static final String DEEP_SPACE_CLASS = "fleet-lane-deep-space";
+    private static final String PLAIN_LANE_COLOR = "#a9b6c7";
     private static final String STOP_PROPAGATION = "event.stopPropagation()";
     private static final String CLICK = "click";
 
@@ -94,7 +98,8 @@ final class MapRenderer {
             return;
         }
         boolean limited = in.view().systems().stream().anyMatch(system -> system.industry() != null);
-        if (limited) {
+        // Deep Space flies straight, without the star roads' stations.
+        if (limited && !order.viaDeepSpace()) {
             var route = in.game().routeFor(in.gameId(), in.playerId(), fromId, toId);
             if (route.isPresent()) {
                 var path = route.orElseThrow().systems();
@@ -114,7 +119,7 @@ final class MapRenderer {
             return;
         }
         LaneGeometry geom = computeLaneGeometry(a, b, len);
-        String color = "#a9b6c7";
+        String color = order.viaDeepSpace() ? DEEP_SPACE_COLOR : PLAIN_LANE_COLOR;
         String tooltip = I18n.t(UiTexts.MAP_PLANNED_LANE_TOOLTIP,
                 order.fromSystem(), order.toSystem(),
                 order.ships() == null ? "?" : String.valueOf(order.ships()));
@@ -124,6 +129,7 @@ final class MapRenderer {
         Div lane = buildLaneDiv(geom, color, tooltip, false);
         routeData(lane, "planned-" + order.index() + "-" + fromId, a, b, geom);
         lane.addClassName("fleet-lane-planned");
+        if (order.viaDeepSpace()) { lane.addClassName(DEEP_SPACE_CLASS); }
         lane.getStyle().set("borderTopColor", color);
         map.add(lane);
     }
@@ -544,11 +550,12 @@ final class MapRenderer {
         Integer highlightedFleetId = in.highlightedFleetId();
         boolean highlighted = highlightedFleetId != null && highlightedFleetId == f.globalId();
 
-        Div lane = buildLaneDiv(geom, "#a9b6c7", tooltip, highlighted);
+        Div lane = buildLaneDiv(geom, f.viaDeepSpace() ? DEEP_SPACE_COLOR : PLAIN_LANE_COLOR, tooltip, highlighted);
         routeData(lane, FLEET_ROUTE + f.globalId(), a, b, geom);
         map.add(lane);
         if (!f.inFlight()) { lane.addClassName("fleet-lane-orbiting"); }
         Div badge = buildFleetBadge(f, a, b, color, tooltip, in, highlighted);
+        if (f.viaDeepSpace()) { lane.addClassName(DEEP_SPACE_CLASS); badge.addClassName("fleet-badge-deep-space"); }
         routeData(badge, FLEET_ROUTE + f.globalId(), a, b, geom);
         badge.getElement().setAttribute(HtmlAttributes.MAP_PROGRESS, Double.toString(etaProgress(f, in.view().turn())));
         map.add(badge);

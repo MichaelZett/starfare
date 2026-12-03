@@ -354,7 +354,7 @@ public class DefaultPlayerViewBuilder implements PlayerViewBuilder {
                         ? Routes.deepSpace(state, order.ownerId(), docked.toSystemId(), order.toSystemId())
                         : Routes.plan(state, order.ownerId(), docked.toSystemId(), order.toSystemId()))
                 .map(route -> state.turn() + route.rounds()).orElse(null);
-        return new PlannedOrder(index, PlannedOrder.MOVE, from, order.toSystemId(),
+        return new PlannedOrder(index, order.viaDeepSpace() ? PlannedOrder.MOVE_DEEP_SPACE : PlannedOrder.MOVE, from, order.toSystemId(),
                 from == null ? "?" : names.getOrDefault(from, "?"), names.getOrDefault(order.toSystemId(), "?"),
                 fleet.map(Fleet::ships).orElse(null), false, null, arrival);
     }

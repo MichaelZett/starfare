@@ -106,7 +106,8 @@ limit stay Classic-only.
   are in the map help.
 - **Deep Space.** A single fleet may fly directly instead, without range or stations, at
   twice the straight-line travel time and at no other cost. The send dialog shows both
-  arrival rounds and preselects Deep Space when no star road reaches the target.
+  arrival rounds and preselects Deep Space when no star road reaches the target. The map draws
+  Deep Space straight and in pink, from the send preview to the queued order and the fleet in flight.
   Relocations always use the star roads; computers do not use Deep Space yet. Like every
   fleet in flight it is invisible to other players. The values are starting values to be
   tried out and live in `FlightRules` (`RANGE_FACTOR`, `DEEP_SPACE_SLOWDOWN`); the order

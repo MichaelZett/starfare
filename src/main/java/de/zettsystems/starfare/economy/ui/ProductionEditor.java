@@ -28,6 +28,8 @@ import java.util.Optional;
 public final class ProductionEditor extends Div {
     private static final String VALUE = "element.value";
     private static final String PERCENT = "%";
+    /** Below the target: which capacity the target starts from and how the map shows it. */
+    static final String TARGET_HINT_CLASS = "production-target-hint";
     private static final int FIELD_CONTROL = 0;
     private static final int SLIDER_CONTROL = 1;
     private static final int EMPIRE_CONTROL = 2;
@@ -39,6 +41,7 @@ public final class ProductionEditor extends Div {
     private final IntegerField amount = new IntegerField();
     private final Input slider = new Input();
     private final IntegerField target = new IntegerField();
+    private final Span targetHint = new Span();
     private final Span result = new Span();
     private final Div notes = new Div();
     private final Span status = new Span();
@@ -72,11 +75,12 @@ public final class ProductionEditor extends Div {
         Div targetRow = row(new Span(I18n.t(ProductionKeys.TARGET)), target);
         // Step buttons and the clear button leave too little room for two digits in the narrow column.
         targetRow.addClassName("production-target-row");
+        targetHint.addClassName(TARGET_HINT_CLASS);
         result.addClassName(IndustryPanel.RESULT_CLASS);
         notes.addClassName("production-notes");
         status.addClassName("production-save-status");
         status.getElement().setAttribute(HtmlAttributes.ARIA_LIVE, "polite");
-        add(empireRow, followEmpire, row, targetRow, result, notes, status);
+        add(empireRow, followEmpire, row, targetRow, targetHint, result, notes, status);
         sync();
         restoreFocus();
     }
@@ -174,6 +178,11 @@ public final class ProductionEditor extends Div {
         followEmpire.setEnabled(open);
         amount.setEnabled(open && !policy.followsEmpire()); slider.setEnabled(open && !policy.followsEmpire());
         target.setEnabled(open);
+        // The map shows ships and expansion points, not the capacity the target refers to (feedback 02.12.2026).
+        AllocationSplit split = input.allocation();
+        targetHint.setText(I18n.t(ProductionKeys.TARGET_HINT, industry.capacity() + 1, industry.capacity(),
+                split.ships(), split.expansion()));
+        targetHint.setVisible(open);
         updating = false;
         renderResult(); renderStatus();
     }

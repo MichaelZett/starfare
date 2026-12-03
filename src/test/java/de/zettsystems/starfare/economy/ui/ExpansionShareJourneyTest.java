@@ -53,6 +53,18 @@ class ExpansionShareJourneyTest extends AbstractEconomyUiTest {
         assertThat(field(IndustryPanel.TARGET_ID).getValue()).isEqualTo(11);
     }
 
+    /** Feedback 02.12.2026: the map shows "6 ↑4", the target counts from the capacity 10 (target from 11). */
+    @Test
+    void theTargetHintNamesTheCapacityBehindTheMapLabel() {
+        openGame(ExtendedStates.running(), "Target hint Browserless");
+        assertThat(text(ProductionEditor.TARGET_HINT_CLASS).strip()).isEqualTo("Ziel ab 11, denn die Kapazität ist 10.");
+        assertThat(field(IndustryPanel.TARGET_ID).getMin()).isEqualTo(11);
+
+        enter(IndustryPanel.EMPIRE_SHARE_ID, 40);
+        assertThat(text(ProductionEditor.TARGET_HINT_CLASS).strip()).isEqualTo(
+                "Ziel ab 11, denn die Kapazität ist 10. Auf der Karte steht sie als 6 ↑4: 6 Schiffe und 4 Ausbau je Runde.");
+    }
+
     private Checkbox follow() {
         return find(Checkbox.class).withId(IndustryPanel.FOLLOW_EMPIRE_ID).single();
     }

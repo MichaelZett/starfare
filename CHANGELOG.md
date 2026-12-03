@@ -6,6 +6,24 @@ Alle nennenswerten Änderungen an Starfare. Format nach
 `## Unreleased` in `## <appVersion> - <Datum>` umbenannt; der Release-Job
 verwendet diesen Abschnitt als Release-Notes und bricht ohne ihn ab.
 
+## Unreleased
+
+Rückmeldungen und Messung aus der Testpartie mit 0.5.2 (erweiterte Regeln).
+
+- **Ausbauziel erklärt (Erweitert):** Unter „Ausbau bis Kapazität“ steht, ab welchem Wert ein Ziel möglich ist
+  und woraus die Kapazität besteht, etwa „Ziel ab 12, denn die Kapazität ist 11. Auf der Karte steht sie als
+  8 ↑3“. Die Zahl am Zahnrad der Karte sind die Schiffe je Runde, nicht die Kapazität; daher wirkte das kleinste
+  Ziel wie „mindestens +4“. Die Kartenhilfe erklärt Zahnrad und ↑ entsprechend.
+- **Deep Space farbig (Erweitert):** Flüge durch Deep Space sind pink: die Vorschau im Sendedialog, sobald der
+  Haken gesetzt ist, die vorgemerkte Sendung (jetzt als gerade Linie statt über die Sternenstraßen, auch ohne
+  erreichbare Straße) und die Flotte unterwegs mit Linie und Ring am Abzeichen. Auch der Weiterflug einer
+  angedockten Flotte durch Deep Space ist so markiert.
+- **Spielstand ohne Wiederholungsbilder:** Die Bilder der Zeitleiste liegen je Runde in der neuen Tabelle
+  `game_replay_frames` (Migration V2_18) statt im Spielstand. Ein Speichern schreibt nur neue Bilder statt aller
+  Runden; bisher machten sie 95 % des Spielstands aus. Laufende Partien ziehen beim nächsten Speichern um.
+- **Schlachtbestätigungen einmal je Anfrage und Spieler:** Mehrere Kartenansichten desselben Spielers in einer
+  Anfrage lesen die Bestätigungen nur noch einmal.
+
 ## 0.5.2 - 2026-12-02
 
 Rückmeldungen aus der Testpartie mit 0.5.1 (erweiterte Regeln).

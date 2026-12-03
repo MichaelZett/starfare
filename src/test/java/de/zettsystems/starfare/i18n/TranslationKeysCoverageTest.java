@@ -30,7 +30,8 @@ class TranslationKeysCoverageTest {
             "map.orderType.deepSpace",
             "map.orderType.wait",
             "map.orderType.disband",
-            "map.orderType.move"
+            "map.orderType.move",
+            "map.orderType.moveDeepSpace"
     );
 
     /**

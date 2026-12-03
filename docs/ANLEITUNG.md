@@ -577,7 +577,9 @@ die Kapazität (etwa „Kapazität 10 / 50“) und darunter:
   einen eigenen Anteil im Feld **Ausbau** (Zahlenfeld mit Plus/Minus und Schieberegler von 0
   bis 100 %).
 - **Ausbau bis Kapazität**: optionales Ziel. Ist die Kapazität erreicht, geht der ganze Anteil
-  wieder in den Schiffbau. Leer heißt ohne Ziel.
+  wieder in den Schiffbau. Leer heißt ohne Ziel. Das Ziel zählt ab der Kapazität, nicht ab den
+  Schiffen am Zahnrad; der Hinweis darunter nennt das kleinste Ziel, etwa „Ziel ab 12, denn die
+  Kapazität ist 11. Auf der Karte steht sie als 8 ↑3“.
 
 Die Punkte ergeben sich jede Runde aus Anteil und aktueller Kapazität, kaufmännisch gerundet
 (25 % von 10 sind 3 Punkte); der Anteil wächst also mit der Kapazität mit. Darunter steht
@@ -585,7 +587,8 @@ eine Ergebniszeile, etwa „6 Schiffe/Runde · Ausbau 4/10 · fertig in 3 Runden
 Runde, der Ausbaufortschritt nach der nächsten Runde und die Runden bis zur nächsten Stufe.
 Ohne Ausbau fehlt die Rundenangabe; bei Kapazität 50 steht dort „Maximale Kapazität
 erreicht“. Nach der Rundenabgabe bleibt nur die Ergebniszeile. Auf der Karte steht der Ausbau
-hinter der Produktion: Zahnrad `3 ↑1` heißt 3 Schiffe je Runde und 1 Kapazitätspunkt im Ausbau.
+hinter der Produktion: Zahnrad `3 ↑1` heißt 3 Schiffe je Runde und 1 Kapazitätspunkt im Ausbau;
+zusammen ergeben sie die Kapazität 4.
 
 Es gibt keinen Übernehmen-Knopf: Zahlenfelder, Plus/Minus, Haken und Ziel speichern sofort, der
 Schieberegler beim Loslassen. Während des Ziehens zeigt die Ansicht nur eine Vorschau.
@@ -631,8 +634,9 @@ nach ihrer Eroberung als Zwischenstationen.
 Reichweitengrenze und ohne Stationen, aber halb so schnell (doppelte Reisezeit der
 Luftlinie). Der Versanddialog zeigt dafür einen Haken mit eigener Ankunftsrunde neben der
 Ankunft über die Sternenstraßen; erreicht keine Sternenstraße das Ziel, ist Deep Space
-schon gewählt, und ohne den Haken bleibt der Versand gesperrt. Deep Space kostet sonst
-nichts. Wie jede Flotte im Flug sieht der Gegner sie unterwegs nicht; die Flottenkarte
+schon gewählt, und ohne den Haken bleibt der Versand gesperrt. Mit dem Haken wird die
+Vorschau auf der Karte zur geraden pinken Linie; auch die vorgemerkte Sendung und die Flotte
+unterwegs (Linie und Ring am Abzeichen) sind pink. Deep Space kostet sonst nichts. Wie jede Flotte im Flug sieht der Gegner sie unterwegs nicht; die Flottenkarte
 zeigt „Durch Deep Space nach …“. Verlegungen fliegen immer über die Sternenstraßen, und
 Computergegner nutzen Deep Space bisher nicht. Die Werte sind Startwerte zum Ausprobieren.
 

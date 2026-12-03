@@ -29,7 +29,8 @@ class NavigationJourneyTest extends AbstractMapJourneyTest {
         enterAmount(10);
         dialogClick("Flotte senden");
         assertThat(view().plannedOrders()).hasSize(1);
-        assertThat(find(Div.class).withClassName("fleet-lane-planned").all()).hasSize(3);
+        assertThat(find(Div.class).withClassName("fleet-lane-planned").all()).hasSize(3)
+                .noneMatch(lane -> lane.getClassNames().contains(MapRenderer.DEEP_SPACE_CLASS));
         assertThat(find(Div.class).withClassName("fleet-lane-standing").all()).hasSize(3);
         assertRefuellingAndBlock(arrival);
     }
@@ -81,6 +82,11 @@ class NavigationJourneyTest extends AbstractMapJourneyTest {
             assertThat(order.type()).isEqualTo("map.orderType.deepSpace");
             assertThat(order.arrivalTurn()).isEqualTo(1 + 2 * direct);
         });
+        // Feedback 02.12.2026: straight and in its own colour already when planned, also without star roads.
+        assertThat(find(Div.class).withClassName("fleet-lane-planned").all()).singleElement().satisfies(lane -> {
+            assertThat(lane.getClassNames()).contains(MapRenderer.DEEP_SPACE_CLASS);
+            assertThat(lane.getStyle().get("borderTopColor")).isEqualTo(MapRenderer.DEEP_SPACE_COLOR);
+        });
         advance();
         var fleet = registry.<de.zettsystems.starfare.game.values.Fleet>readState(id, state -> state.fleets().getFirst());
         assertThat(fleet.viaDeepSpace()).isTrue();
@@ -89,6 +95,9 @@ class NavigationJourneyTest extends AbstractMapJourneyTest {
         reloadMap();
         selectTab("Flotten");
         assertThat(viewText()).contains("Durch Deep Space nach Remote 5");
+        assertThat(find(Div.class).withClassName(MapRenderer.DEEP_SPACE_CLASS).all()).singleElement()
+                .satisfies(lane -> assertThat(lane.getStyle().get("background")).isEqualTo(MapRenderer.DEEP_SPACE_COLOR));
+        assertThat(find(Div.class).withClassName("fleet-badge-deep-space").all()).hasSize(1);
         assertThat(games.viewFor(id, 2).ownFleets()).as("the opponent does not see it").isEmpty();
     }
 

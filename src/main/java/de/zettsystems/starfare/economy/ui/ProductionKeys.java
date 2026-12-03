@@ -11,6 +11,7 @@ public final class ProductionKeys {
     public static final String FOLLOW_EMPIRE = PREFIX + "followEmpire";
     public static final String TARGET = PREFIX + "target";
     public static final String TARGET_NONE = PREFIX + "target.none";
+    public static final String TARGET_HINT = PREFIX + "target.hint";
     public static final String RESULT = PREFIX + "result";
     public static final String RESULT_ROUNDS = PREFIX + "result.rounds";
     public static final String RESULT_MAXIMUM = PREFIX + "result.maximum";

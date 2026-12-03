@@ -34,15 +34,18 @@ final class SendFleetDialog {
             if (!map) return;
             const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
             svg.id = 'route-preview';
+            svg.dataset.deepSpace = String($3);
             svg.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:4';
             const path = document.createElementNS('http://www.w3.org/2000/svg', 'polyline');
             path.setAttribute('points', $1);
             path.setAttribute('fill', 'none');
-            path.setAttribute('stroke', '#80c8e8');
+            path.setAttribute('stroke', $2);
             path.setAttribute('stroke-width', '4');
             path.setAttribute('stroke-dasharray', '10 6');
             svg.append(path); map.append(svg);
             """;
+
+    private static final String ROAD_PREVIEW_COLOR = "#80c8e8";
 
     private SendFleetDialog() {
     }
@@ -165,7 +168,7 @@ final class SendFleetDialog {
         applyAmountMode(controls, params, amountState);
 
         layoutDialog(dialog, buildHeaderLabels(ctx, params), controls, capacityTrack, cancelBtn, conquest);
-        highlightRoute(dialog, ctx);
+        highlightRoute(dialog, ctx, controls);
         dialog.open();
     }
 
@@ -189,13 +192,31 @@ final class SendFleetDialog {
         return box;
     }
 
-    private static void highlightRoute(Dialog dialog, SendContext ctx) {
+    /**
+     * The planned way on the map while the dialog is open: along the star roads, or straight and in the Deep Space
+     * colour as soon as Deep Space is ticked (feedback 02.12.2026). The listeners of {@link #wireStandingToggle}
+     * were added first, so the chosen travel is up to date when the preview is drawn again.
+     */
+    private static void highlightRoute(Dialog dialog, SendContext ctx, DialogControls controls) {
         var route = ctx.game().routeFor(ctx.gameId(), ctx.pid(), ctx.from().id(), ctx.to().id());
         var view = ctx.game().viewFor(ctx.gameId(), ctx.pid());
-        java.util.List<Integer> ids = route.map(RoutePreview::systems).orElse(java.util.List.of(ctx.from().id(), ctx.to().id()));
-        String points = ids.stream().map(id -> view.systems().stream().filter(system -> system.id() == id).findFirst().orElseThrow())
+        java.util.List<Integer> direct = java.util.List.of(ctx.from().id(), ctx.to().id());
+        String roads = points(view, route.map(RoutePreview::systems).orElse(direct));
+        String straight = points(view, direct);
+        boolean roadsShown = ctx.from().industry() == null || route.isPresent();
+        Runnable draw = () -> {
+            boolean deepSpace = ctx.travel().deepSpace;
+            dialog.getElement().executeJs(ROUTE_PREVIEW_JS, dialog.isOpened() && (deepSpace || roadsShown),
+                    deepSpace ? straight : roads, deepSpace ? MapRenderer.DEEP_SPACE_COLOR : ROAD_PREVIEW_COLOR, deepSpace);
+        };
+        dialog.addOpenedChangeListener(_ -> draw.run());
+        controls.deepSpaceCheckbox().addValueChangeListener(_ -> draw.run());
+        controls.standingCheckbox().addValueChangeListener(_ -> draw.run());
+    }
+
+    private static String points(de.zettsystems.starfare.game.values.PlayerViewState view, java.util.List<Integer> ids) {
+        return ids.stream().map(id -> view.systems().stream().filter(system -> system.id() == id).findFirst().orElseThrow())
                 .map(system -> system.x() + "," + system.y()).collect(java.util.stream.Collectors.joining(" "));
-        dialog.addOpenedChangeListener(event -> dialog.getElement().executeJs(ROUTE_PREVIEW_JS, event.isOpened() && (ctx.from().industry() == null || route.isPresent()), points));
     }
 
     private static Dialog buildDialog() {
