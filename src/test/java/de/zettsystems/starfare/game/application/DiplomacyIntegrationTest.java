@@ -22,6 +22,7 @@ class DiplomacyIntegrationTest extends AbstractIntegrationTest {
     @Autowired private GameSessionStore store;
     @Autowired private GameSessionRepository sessions;
     @Autowired private GameArchiveStore archives;
+    @Autowired private ReplayFrameStore frames;
     @Autowired private GameArchiveRepository archiveRepository;
     @Autowired private RulesetCatalog catalog;
     @Autowired private ObjectMapper mapper;
@@ -60,7 +61,7 @@ class DiplomacyIntegrationTest extends AbstractIntegrationTest {
         var json = mapper.writeValueAsString(GameState.toSnapshot(state));
         var restored = GameState.fromSnapshot(mapper.readValue(json, GameStateSnapshot.class));
         assertThat(restored.diplomacy().groups().getFirst().departures()).containsEntry(1, 4);
-        var id = save(restored); var restarted = new JpaGameSessionStore(sessions, archives, mapper, catalog).load(id).orElseThrow();
+        var id = save(restored); var restarted = new JpaGameSessionStore(sessions, archives, mapper, catalog, frames).load(id).orElseThrow();
         assertThat(restarted.readState(GameState::diplomacy)).isEqualTo(state.diplomacy());
         registry.writeState(id, current -> { current.endGame(1); return null; });
         assertThat(archives.load(id).orElseThrow().state().diplomacy()).isEqualTo(state.diplomacy());
@@ -109,10 +110,10 @@ class DiplomacyIntegrationTest extends AbstractIntegrationTest {
         assertThat(new de.zettsystems.starfare.fleet.application.DefaultFleetService().sendFleet(state, 1, 3, 4, 3)).isTrue();
         state.replaceFleet(state.fleets().getFirst().dockAtPartner());
         var id = save(state);
-        var restarted = new JpaGameSessionStore(sessions, archives, mapper, catalog).load(id).orElseThrow();
+        var restarted = new JpaGameSessionStore(sessions, archives, mapper, catalog, frames).load(id).orElseThrow();
         assertThat(restarted.readState(current -> current.fleets().getFirst().journey().stationed()).booleanValue()).isTrue();
         registry.writeState(id, current -> { current.replaceFleet(current.fleets().getFirst().requireReturn()); return null; });
-        var returning = new JpaGameSessionStore(sessions, archives, mapper, catalog).load(id).orElseThrow();
+        var returning = new JpaGameSessionStore(sessions, archives, mapper, catalog, frames).load(id).orElseThrow();
         var fleet = returning.readState(current -> current.fleets().getFirst());
         assertThat(fleet.ownerId()).isEqualTo(1); assertThat(fleet.ships()).isEqualTo(3);
         assertThat(fleet.evacuating()).isTrue(); assertThat(fleet.journey().blocked()).isTrue();

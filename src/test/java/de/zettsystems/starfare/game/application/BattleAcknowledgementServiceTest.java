@@ -6,6 +6,14 @@ import de.zettsystems.starfare.game.values.GameSetup;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.mock.web.MockHttpServletRequest;
+import org.springframework.web.context.request.RequestContextHolder;
+import org.springframework.web.context.request.ServletRequestAttributes;
+import jakarta.persistence.EntityManagerFactory;
+import java.util.Map;
+import java.util.Set;
+import org.hibernate.SessionFactory;
+import org.hibernate.stat.Statistics;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -26,6 +34,9 @@ class BattleAcknowledgementServiceTest extends AbstractIntegrationTest {
 
     @Autowired
     private GameService games;
+
+    @Autowired
+    private EntityManagerFactory entityManagers;
 
     @AfterEach
     void clear() {
@@ -68,5 +79,29 @@ class BattleAcknowledgementServiceTest extends AbstractIntegrationTest {
 
         assertThat(acknowledgements.acknowledgedEventIndices("host", id, 1)).isEmpty();
         assertThat(acknowledgements.acknowledgedEventIndices("host", GAME, 1)).containsExactly(0);
+    }
+
+    /** Platform measurement 02.12.2026: every map view of a request read the confirmations again. */
+    @Test
+    void viewsOfOnePlayerShareOneReadPerRequestAndAConfirmationReadsAnew() {
+        acknowledgements.acknowledge("alice", GAME, 5, 0);
+        Statistics statistics = entityManagers.unwrap(SessionFactory.class).getStatistics();
+        RequestContextHolder.setRequestAttributes(new ServletRequestAttributes(new MockHttpServletRequest()));
+        try {
+            statistics.clear();
+            assertThat(acknowledgements.acknowledgedEventIndices("alice", GAME)).isEqualTo(Map.of(5, Set.of(0)));
+            assertThat(acknowledgements.acknowledgedEventIndices("alice", GAME)).isEqualTo(Map.of(5, Set.of(0)));
+            assertThat(acknowledgements.acknowledgedEventIndices("bob", GAME)).isEmpty();
+            assertThat(statistics.getQueryExecutionCount()).as("one read per player").isEqualTo(2);
+
+            acknowledgements.acknowledge("alice", GAME, 5, 1);
+            assertThat(acknowledgements.acknowledgedEventIndices("alice", GAME)).isEqualTo(Map.of(5, Set.of(0, 1)));
+        } finally {
+            RequestContextHolder.resetRequestAttributes();
+        }
+        statistics.clear();
+        acknowledgements.acknowledgedEventIndices("alice", GAME);
+        acknowledgements.acknowledgedEventIndices("alice", GAME);
+        assertThat(statistics.getQueryExecutionCount()).as("outside a request every call reads").isEqualTo(2);
     }
 }

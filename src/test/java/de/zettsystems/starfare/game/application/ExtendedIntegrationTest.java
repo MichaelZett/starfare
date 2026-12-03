@@ -27,6 +27,7 @@ class ExtendedIntegrationTest extends AbstractIntegrationTest {
     @Autowired private GameSessionRepository sessions;
     @Autowired private GameArchiveRepository archiveRepository;
     @Autowired private GameArchiveStore archives;
+    @Autowired private ReplayFrameStore frames;
     @Autowired private RulesetCatalog catalog;
     @Autowired private ObjectMapper mapper;
     @Autowired private PlayerViewBuilder views;
@@ -54,7 +55,7 @@ class ExtendedIntegrationTest extends AbstractIntegrationTest {
         String json = mapper.writeValueAsString(GameState.toSnapshot(state));
         assertThat(GameState.fromSnapshot(mapper.readValue(json, GameStateSnapshot.class)).industries()).isEqualTo(state.industries());
         GameId id = save(state);
-        var restarted = new JpaGameSessionStore(sessions, archives, mapper, catalog).load(id).orElseThrow();
+        var restarted = new JpaGameSessionStore(sessions, archives, mapper, catalog, frames).load(id).orElseThrow();
         Industry restored = restarted.readState(snap -> snap.industries().get(1));
         assertThat(restored).isEqualTo(new Industry(10, 4, 8));
         registry.writeState(id, snap -> { snap.endGame(1); return null; });

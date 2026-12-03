@@ -21,6 +21,7 @@ class GameAccountDeletionListenerTest {
     private final GameArchiveRepository archives = mock(GameArchiveRepository.class);
     private final GameSessionStore store = mock(GameSessionStore.class);
     private final ObjectMapper mapper = new ObjectMapper();
+    private final ReplayFrameStore frames = mock(ReplayFrameStore.class);
     private final JdbcTemplate jdbc = mock(JdbcTemplate.class);
     private final GameAccountDeletionListener listener = new GameAccountDeletionListener(sessions, archives, store, mapper, jdbc);
 
@@ -72,7 +73,7 @@ class GameAccountDeletionListenerTest {
         String snapshot = mapper.writeValueAsString(GameState.toSnapshot(state()));
         var entity = new GameSessionEntity("game", "Name", "42", Instant.now(), snapshot);
         when(sessions.findById("game")).thenReturn(java.util.Optional.of(entity));
-        var cached = new JpaGameSessionStore(sessions, archiveStore, mapper);
+        var cached = new JpaGameSessionStore(sessions, archiveStore, mapper, frames);
         var first = cached.load(id).orElseThrow();
         assertThat(cached.load(id)).containsSame(first);
         cached.invalidate(id);

@@ -27,6 +27,7 @@ class CoalitionIntegrationTest extends AbstractIntegrationTest {
     @Autowired private GameSessionStore store;
     @Autowired private GameSessionRepository sessions;
     @Autowired private GameArchiveStore archives;
+    @Autowired private ReplayFrameStore frames;
     @Autowired private GameArchiveRepository archiveRepository;
     @Autowired private RulesetCatalog catalog;
     @Autowired private ObjectMapper mapper;
@@ -59,13 +60,13 @@ class CoalitionIntegrationTest extends AbstractIntegrationTest {
         var old = games.viewFor(id, 1).plannedOrders().getFirst(); assertThat(old.beneficiaryId()).isEqualTo(2);
         assertThat(games.editOrder(id, 1, 1, old, 4, 4)).isTrue();
         assertThat(games.undoOrders(id, 1, 1)).isTrue();
-        var restart = new JpaGameSessionStore(sessions, archives, mapper, catalog).load(id).orElseThrow();
+        var restart = new JpaGameSessionStore(sessions, archives, mapper, catalog, frames).load(id).orElseThrow();
         FleetOrder restoredOrder = restart.readState(current -> current.pendingOrders().get(1).getFirst());
         assertThat(restoredOrder).isEqualTo(new FleetOrder.Send(1, 3, 4, 3, 2));
         assertThat(games.submitTurn(id, 1)).isTrue(); assertThat(games.sendFleet(id, 1, 1, 3, 4, 1, 2)).isFalse();
         assertThat(games.submitTurn(id, 2)).isTrue();
         assertThat(games.viewFor(id, 1).ownFleets()).singleElement().satisfies(fleet -> assertThat(fleet.beneficiaryId()).isEqualTo(2));
-        var inFlight = new JpaGameSessionStore(sessions, archives, mapper, catalog).load(id).orElseThrow();
+        var inFlight = new JpaGameSessionStore(sessions, archives, mapper, catalog, frames).load(id).orElseThrow();
         assertThat(inFlight.readState(current -> current.fleets().getFirst()).beneficiaryId()).isEqualTo(2);
     }
 
@@ -88,7 +89,7 @@ class CoalitionIntegrationTest extends AbstractIntegrationTest {
     @Test void combatFactsAndPersonalTotalsSurviveRestartAndPermanentArchive() {
         var state = state(); arrival(state, 1, 50); arrival(state, 2, 50); combat.resolveArrivals(state);
         state.captureReplayFrame(); state.nextTurn(); state.endGame(1); var id = save(state);
-        var restart = new JpaGameSessionStore(sessions, archives, mapper, catalog).load(id).orElseThrow();
+        var restart = new JpaGameSessionStore(sessions, archives, mapper, catalog, frames).load(id).orElseThrow();
         var event = (TurnEvent.CoalitionBattle) restart.readState(current -> current.reports().get(1).events().getLast());
         assertThat(event.owner()).isEqualTo(1); assertThat(event.sides()).hasSize(2);
         assertThat(event.lostBy(1)).isEqualTo(30); assertThat(event.destroyedBy(1)).isEqualTo(30);

@@ -23,6 +23,7 @@ class NavigationIntegrationTest extends AbstractIntegrationTest {
     @Autowired private GameSessionStore store;
     @Autowired private GameSessionRepository sessions;
     @Autowired private GameArchiveStore archives;
+    @Autowired private ReplayFrameStore frames;
     @Autowired private GameArchiveRepository archiveRepository;
     @Autowired private RulesetCatalog catalog;
     @Autowired private ObjectMapper mapper;
@@ -43,7 +44,7 @@ class NavigationIntegrationTest extends AbstractIntegrationTest {
         assertThat(GameState.copyOf(state).fleets()).containsExactly(fleet);
         GameState jsonCopy = GameState.fromSnapshot(mapper.readValue(mapper.writeValueAsString(GameState.toSnapshot(state)), GameStateSnapshot.class));
         assertThat(jsonCopy.navigationSettings()).isEqualTo(state.navigationSettings()); assertThat(jsonCopy.fleets()).containsExactly(fleet);
-        GameId id = save(state); var restarted = new JpaGameSessionStore(sessions, archives, mapper, catalog).load(id).orElseThrow();
+        GameId id = save(state); var restarted = new JpaGameSessionStore(sessions, archives, mapper, catalog, frames).load(id).orElseThrow();
         assertThat(restarted.readState(current -> current.fleets().getFirst()).journey().phase()).isEqualTo(Phase.STATION);
         registry.writeState(id, current -> { current.endGame(1); return null; });
         assertThat(archives.load(id).orElseThrow().state().fleets()).containsExactly(fleet);

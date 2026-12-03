@@ -75,6 +75,7 @@ class JpaGameSessionStoreRestoreTest extends AbstractIntegrationTest {
 
     @Autowired private ObjectMapper objectMapper;
     @Autowired private GameArchiveStore archiveStore;
+    @Autowired private ReplayFrameStore frames;
 
     @Test
     void reloadRestoresTransferredHostVisibilityAndInvitations() {
@@ -85,7 +86,7 @@ class JpaGameSessionStoreRestoreTest extends AbstractIntegrationTest {
             state.makePrivate();
             return null;
         });
-        var reloaded = new JpaGameSessionStore(repository, archiveStore, objectMapper);
+        var reloaded = new JpaGameSessionStore(repository, archiveStore, objectMapper, frames);
         reloaded.loadFromDatabase();
         var session = reloaded.load(id).orElseThrow();
         assertThat(session.hostPlayerId()).isEqualTo("bob");

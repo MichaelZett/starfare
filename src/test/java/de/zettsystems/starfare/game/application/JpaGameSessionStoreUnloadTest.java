@@ -39,6 +39,7 @@ class JpaGameSessionStoreUnloadTest extends AbstractIntegrationTest {
 
     @Autowired
     private GameArchiveStore archives;
+    @Autowired private ReplayFrameStore frames;
 
     @Autowired
     private ObjectMapper objectMapper;
@@ -115,7 +116,7 @@ class JpaGameSessionStoreUnloadTest extends AbstractIntegrationTest {
         GameId id = runningSingleHumanGame();
         // Eigene Store-Instanz mit eigener GameSession: Verklemmt sie sich doch, scheitert
         // der Test am Timeout, statt dass das Aufräumen über die Registry mit hängen bleibt.
-        JpaGameSessionStore isolated = new JpaGameSessionStore(repository, archives, objectMapper);
+        JpaGameSessionStore isolated = new JpaGameSessionStore(repository, archives, objectMapper, frames);
         GameSession session = isolated.load(id).orElseThrow();
         ExecutorService threads = Executors.newFixedThreadPool(2);
         CountDownLatch unloadStarted = new CountDownLatch(1);

@@ -22,6 +22,7 @@ class AutoplayToEndTest extends AbstractIntegrationTest {
 
     @Autowired private GameSessionRepository sessions;
     @Autowired private GameArchiveStore archives;
+    @Autowired private ReplayFrameStore frames;
     @Autowired private GameEndRecorder gameEnds;
     @Autowired private GameEndRepository ends;
     @Autowired private ObjectMapper mapper;
@@ -38,7 +39,7 @@ class AutoplayToEndTest extends AbstractIntegrationTest {
 
         autoplay.autoplayToEnd(id);
 
-        var restartedStore = new JpaGameSessionStore(sessions, archives, mapper);
+        var restartedStore = new JpaGameSessionStore(sessions, archives, mapper, frames);
         restartedStore.loadFromDatabase();
         var restored = restartedStore.load(id).orElseThrow();
         assertThat(restored.readState(GameState::gameOver).booleanValue()).isTrue();

@@ -306,7 +306,12 @@ other modules. New modules need the same declaration.
   `GameRegistry.readState(gameId, fn)` / `writeState(gameId, fn)`.
 - `JpaGameSessionStore` caches sessions in memory and persists a
   `GameStateSnapshot` JSON document after every write. At application
-  startup it recreates all sessions from `game_sessions`.
+  startup it recreates all sessions from `game_sessions`. The replay frames are
+  not part of that document: `ReplayFrameStore` keeps one row per round in
+  `game_replay_frames` (V2_18), and a save writes only frames that are new or
+  changed (compared by identity with what was stored). Snapshots from before
+  still carry their frames; loading merges both, an embedded frame wins, and the
+  next save moves them. Archives keep the frames inside their snapshot.
 - Services operate on the `GameState` instance passed in, never hold
   references between calls and never reach for the repository
   themselves. `GameService` is the only orchestrator.
@@ -533,7 +538,8 @@ the rules in Java; an unreadable archive is listed without seats.
 
 `GameState.replayFrames` stores immutable systems, fleets and reports at game
 start and after every resolved turn. It is optional in `GameStateSnapshot` so
-older archives still load. During archive review, the map's timeline selects a
+older archives still load; running games store it in `game_replay_frames`
+(see the state contract above). During archive review, the map's timeline selects a
 frame through `replayFor`; replay data is read-only and is rendered without fog.
 The final timeline position returns to `reviewFor`, where participant perspective
 and fog remain selectable.

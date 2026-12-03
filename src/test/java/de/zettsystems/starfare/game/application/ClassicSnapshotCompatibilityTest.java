@@ -35,6 +35,7 @@ class ClassicSnapshotCompatibilityTest extends AbstractIntegrationTest {
     @Autowired private ObjectMapper mapper;
     @Autowired private GameSessionRepository repository;
     @Autowired private GameArchiveStore archives;
+    @Autowired private ReplayFrameStore frames;
     @Autowired private GameArchiveRepository archiveRepository;
     @Autowired private GameService games;
     @Autowired private GameTemplateService templates;
@@ -177,7 +178,7 @@ class ClassicSnapshotCompatibilityTest extends AbstractIntegrationTest {
         var entity = repository.saveAndFlush(new GameSessionEntity(id.value(), "Classic fixture", "fixture-alpha",
                 Instant.parse("2026-09-01T10:00:00Z"), originalJson));
         long version = entity.getVersion();
-        var restarted = new JpaGameSessionStore(repository, archives, mapper);
+        var restarted = new JpaGameSessionStore(repository, archives, mapper, frames);
         restarted.loadFromDatabase();
         var session = restarted.load(id).orElseThrow();
         assertThat(restarted.listIds()).contains(id);

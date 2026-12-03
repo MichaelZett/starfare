@@ -6,13 +6,17 @@ import de.zettsystems.starfare.game.domain.GameState;
 import de.zettsystems.starfare.game.domain.GameStateSnapshot;
 import de.zettsystems.starfare.game.values.GameId;
 import de.zettsystems.starfare.game.values.GameSummary;
+import de.zettsystems.starfare.game.values.ReplayFrame;
 import de.zettsystems.starfare.game.values.RulesetCatalog;
-import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import jakarta.annotation.PostConstruct;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.ObjectMapper;
 
@@ -22,8 +26,6 @@ import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 
 @Component
-@SuppressFBWarnings(value = "EI_EXPOSE_REP2",
-        justification = "Spring-injected GameSessionRepository and ObjectMapper are kept by reference for the bean's lifetime by design.")
 public class JpaGameSessionStore implements GameSessionStore {
 
     private static final Logger LOG = LoggerFactory.getLogger(JpaGameSessionStore.class);
@@ -31,6 +33,11 @@ public class JpaGameSessionStore implements GameSessionStore {
     private final GameSessionRepository repository;
     private final GameArchiveStore archives;
     private final ObjectMapper objectMapper;
+    /** Writes the snapshot without its replay frames; those go to {@link ReplayFrameStore}. */
+    private final ObjectMapper sessionWriter;
+    private final ReplayFrameStore frames;
+    /** Per loaded game the frames as they are stored, by identity: a save writes only frames not among them. */
+    private final ConcurrentHashMap<GameId, Map<Integer, ReplayFrame>> storedFrames = new ConcurrentHashMap<>();
     private final RulesetCatalog catalog;
     private final ConcurrentHashMap<GameId, GameSession> cache = new ConcurrentHashMap<>();
     private final ConcurrentHashMap<GameId, Instant> lastAccess = new ConcurrentHashMap<>();
@@ -40,17 +47,25 @@ public class JpaGameSessionStore implements GameSessionStore {
     private final Object cacheMonitor = new Object();
     private final java.util.concurrent.atomic.AtomicLong version = new java.util.concurrent.atomic.AtomicLong();
 
-    public JpaGameSessionStore(GameSessionRepository repository, GameArchiveStore archives, ObjectMapper objectMapper) {
-        this(repository, archives, objectMapper, RulesetCatalog.builtIn());
+    JpaGameSessionStore(GameSessionRepository repository, GameArchiveStore archives, ObjectMapper objectMapper,
+                        ReplayFrameStore frames) {
+        this(repository, archives, objectMapper, RulesetCatalog.builtIn(), frames);
     }
 
     @Autowired
-    public JpaGameSessionStore(GameSessionRepository repository, GameArchiveStore archives, ObjectMapper objectMapper,
-                               RulesetCatalog catalog) {
+    JpaGameSessionStore(GameSessionRepository repository, GameArchiveStore archives, ObjectMapper objectMapper,
+                        RulesetCatalog catalog, ReplayFrameStore frames) {
         this.catalog = catalog;
         this.repository = repository;
         this.archives = archives;
         this.objectMapper = objectMapper;
+        this.sessionWriter = objectMapper.rebuild().addMixIn(GameStateSnapshot.class, WithoutReplayFrames.class).build();
+        this.frames = frames;
+    }
+
+    /** Leaves the replay frames out of the written snapshot; reading still accepts them (snapshots before V2_18). */
+    @JsonIgnoreProperties("replayFrames")
+    private abstract static class WithoutReplayFrames {
     }
 
     /**
@@ -86,9 +101,11 @@ public class JpaGameSessionStore implements GameSessionStore {
             catalog.requireSupported(state.ruleset());
             String idValue = Objects.requireNonNull(entity.getId(), "Persisted game session must have an id");
             GameId id = GameId.of(idValue);
+            Map<Integer, ReplayFrame> stored = mergeStoredFrames(id, state);
             if (cache.putIfAbsent(id, new GameSession(id, entity.getName(), entity.getHostPlayerId(), entity.getCreatedAt(), state)) == null) {
                 // Ohne Zugriffszeit wäre die Partie für unloadInactiveSingleHumanGames nie untätig.
                 lastAccess.put(id, Instant.now());
+                storedFrames.put(id, stored);
             }
             readableIds.add(id);
             parked.remove(id);
@@ -100,7 +117,21 @@ public class JpaGameSessionStore implements GameSessionStore {
         }
     }
 
+    /**
+     * Adds the stored frames to those still embedded in the snapshot (written before V2_18, or by an older release
+     * after a rollback); an embedded frame is the newer one. Returns the frames that need no writing.
+     */
+    private Map<Integer, ReplayFrame> mergeStoredFrames(GameId id, GameState state) {
+        Map<Integer, ReplayFrame> embedded = state.replayFrames();
+        Map<Integer, ReplayFrame> unchanged = new HashMap<>();
+        frames.load(id).forEach((turn, frame) -> {
+            if (embedded.putIfAbsent(turn, frame) == null) { unchanged.put(turn, frame); }
+        });
+        return unchanged;
+    }
+
     @Override
+    @Transactional
     public void save(GameSession session) {
         GameStateSnapshot snapshot = session.readState(state -> {
             catalog.requireSupported(state.ruleset());
@@ -114,14 +145,36 @@ public class JpaGameSessionStore implements GameSessionStore {
             version.incrementAndGet();
         }
         try {
-            String json = objectMapper.writeValueAsString(snapshot);
+            String json = sessionWriter.writeValueAsString(snapshot);
             if (repository.replaceSnapshot(session.id().value(), json, session.hostPlayerId()) == 0) {
-                repository.save(new GameSessionEntity(session.id().value(), session.name(),
+                // Flushed at once: the frames below refer to the row.
+                repository.saveAndFlush(new GameSessionEntity(session.id().value(), session.name(),
                         session.hostPlayerId(), session.createdAt(), json));
             }
+            saveFrames(session.id(), Objects.requireNonNullElse(snapshot.replayFrames(), Map.of()));
             archives.save(session, snapshot);
         } catch (JacksonException e) {
             throw new IllegalStateException("Failed to persist game session " + session.id(), e);
+        }
+    }
+
+    /** Writes new and changed frames, removes those of rounds the game no longer has (a game set back). */
+    private void saveFrames(GameId id, Map<Integer, ReplayFrame> current) {
+        Map<Integer, ReplayFrame> stored = storedFrames.getOrDefault(id, Map.of());
+        Map<Integer, ReplayFrame> changed = new HashMap<>();
+        current.forEach((turn, frame) -> { if (stored.get(turn) != frame) { changed.put(turn, frame); } });
+        List<Integer> removed = stored.keySet().stream().filter(turn -> !current.containsKey(turn)).toList();
+        frames.delete(id, removed);
+        frames.write(id, changed);
+        Map<Integer, ReplayFrame> written = Map.copyOf(current);
+        // Only once committed: after a rollback the next save writes the frames again.
+        if (TransactionSynchronizationManager.isSynchronizationActive()) {
+            TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+                @Override public void afterCommit() { storedFrames.computeIfPresent(id, (_, _) -> written); }
+            });
+            storedFrames.putIfAbsent(id, Map.of());
+        } else {
+            storedFrames.put(id, written);
         }
     }
 
@@ -153,6 +206,7 @@ public class JpaGameSessionStore implements GameSessionStore {
         repository.deleteById(id.value());
         synchronized (cacheMonitor) {
             cache.remove(id);
+            storedFrames.remove(id);
             lastAccess.remove(id);
             readableIds.remove(id);
             parked.remove(id);
@@ -164,6 +218,7 @@ public class JpaGameSessionStore implements GameSessionStore {
     public void invalidate(GameId id) {
         synchronized (cacheMonitor) {
             cache.remove(id);
+            storedFrames.remove(id);
             lastAccess.remove(id);
             parked.remove(id);
             version.incrementAndGet();
@@ -196,6 +251,7 @@ public class JpaGameSessionStore implements GameSessionStore {
                 // Zwischenzeitlich gespeichert oder berührt: nicht mehr untätig.
                 if (isIdle(id, cutoff) && cache.remove(id, candidate.session())) {
                     lastAccess.remove(id);
+                    storedFrames.remove(id);
                     parked.put(id, candidate.summary());
                     version.incrementAndGet();
                     unloaded++;

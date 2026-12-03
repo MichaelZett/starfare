@@ -17,6 +17,7 @@ class RulesetPersistenceTest extends AbstractIntegrationTest {
     @Autowired private GameSessionRepository sessions;
     @Autowired private GameArchiveRepository archiveRepository;
     @Autowired private GameArchiveStore archives;
+    @Autowired private ReplayFrameStore frames;
     @Autowired private RulesetCatalog catalog;
 
     @AfterEach
@@ -44,7 +45,7 @@ class RulesetPersistenceTest extends AbstractIntegrationTest {
         assertThat(GameState.fromSnapshot(mapper.readValue(json, GameStateSnapshot.class)).ruleset())
                 .isEqualTo(RulesetRef.SECTOR_FORCES);
         sessions.save(new GameSessionEntity(VALID, "Valid", "host", Instant.now(), json));
-        var store = new JpaGameSessionStore(sessions, archives, mapper, catalog);
+        var store = new JpaGameSessionStore(sessions, archives, mapper, catalog, frames);
         assertThat(store.load(GameId.of(VALID)).orElseThrow().readState(GameState::ruleset))
                 .isEqualTo(RulesetRef.SECTOR_FORCES);
         archiveRepository.save(new GameArchiveEntity(INVALID, "Archive", "host", Instant.now(), json));
@@ -81,7 +82,7 @@ class RulesetPersistenceTest extends AbstractIntegrationTest {
                 mapper.writeValueAsString(GameState.toSnapshot(state(RulesetRef.SECTOR_FORCES)))));
         var before = sessions.findById(INVALID).orElseThrow();
         long version = before.getVersion();
-        var store = new JpaGameSessionStore(sessions, archives, mapper, catalog);
+        var store = new JpaGameSessionStore(sessions, archives, mapper, catalog, frames);
         store.loadFromDatabase();
         assertThat(store.load(GameId.of(INVALID))).isEmpty();
         assertThat(store.listIds()).contains(GameId.of(VALID)).doesNotContain(GameId.of(INVALID));
@@ -97,7 +98,7 @@ class RulesetPersistenceTest extends AbstractIntegrationTest {
     void unsupportedSavesAreRejectedBeforeDatabaseAndCacheMutation() {
         GameState state = state(new RulesetRef("extended", "9.0.0"));
         var session = new GameSession(GameId.of(INVALID), "Unsupported", "host", Instant.now(), state);
-        var store = new JpaGameSessionStore(sessions, archives, mapper, catalog);
+        var store = new JpaGameSessionStore(sessions, archives, mapper, catalog, frames);
         assertThatThrownBy(() -> store.save(session)).isInstanceOf(IllegalArgumentException.class);
         assertThat(sessions.existsById(INVALID)).isFalse();
         assertThat(store.loadedIds()).doesNotContain(GameId.of(INVALID));
