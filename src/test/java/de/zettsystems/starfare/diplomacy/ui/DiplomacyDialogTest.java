@@ -5,7 +5,6 @@ import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.details.Details;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.H3;
-import com.vaadin.flow.component.html.Span;
 import de.zettsystems.starfare.diplomacy.values.AllianceGroup;
 import de.zettsystems.starfare.diplomacy.values.DiplomacyOrder;
 import de.zettsystems.starfare.diplomacy.values.DiplomacyState;
@@ -237,10 +236,6 @@ class DiplomacyDialogTest {
     private Div others() {
         return descendants(content()).filter(component -> component.hasClassName("diplomacy-others"))
                 .map(Div.class::cast).findFirst().orElseThrow();
-    }
-
-    private Component lastChild() {
-        return content().getChildren().toList().getLast();
     }
 
     private List<String> headings() {

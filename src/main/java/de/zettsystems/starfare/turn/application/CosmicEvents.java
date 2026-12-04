@@ -76,6 +76,11 @@ final class CosmicEvents {
             panicJumps(state, rng, destroyed);
         }
         landPirates(state, rng);
+        rollNewEvents(state, options, rng);
+    }
+
+    /** One roll per event in a fixed order, so the same random sequence gives the same round. */
+    private void rollNewEvents(GameState state, SectorOptions options, Random rng) {
         if (strikes(rng, state, CosmicEvent.COSMIC_STORM)) { storm(state); }
         if (strikes(rng, state, CosmicEvent.SPACETIME_QUAKE)) { spacetimeQuake(state); }
         if (strikes(rng, state, CosmicEvent.DISAPPEARANCE)) { disappearance(state, rng); }
