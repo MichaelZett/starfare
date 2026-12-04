@@ -59,7 +59,8 @@ public final class FleetUiStates {
     private static GameState extended() {
         GameState state = new GameState();
         state.resetForNewGame();
-        state.rememberSetup(GameSetup.defaults().selectRuleset(RulesetRef.EXTENDED));
+        // Random events stay off, so the rounds of a test resolve the same every time.
+        state.rememberSetup(GameSetup.defaults().selectRuleset(RulesetRef.EXTENDED).chooseEvents(java.util.Set.of()));
         return state;
     }
 

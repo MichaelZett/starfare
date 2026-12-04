@@ -556,7 +556,7 @@ class GameStateTest {
     void startCalibratesTheExtendedRangeWhenNoneWasConfigured() {
         GameState state = new GameState();
         state.resetForNewGame();
-        state.rememberSetup(GameSetup.defaults().selectRuleset(RulesetRef.EXTENDED));
+        state.rememberSetup(GameSetup.defaults().selectRuleset(RulesetRef.EXTENDED).chooseEvents(java.util.Set.of()));
         state.players().add(new Player(1, "P1", false, "#fff"));
         state.systems().add(new StarSystem(1, "A", 0, 0, 1, 5, 2, false));
         state.systems().add(new StarSystem(2, "B", 30, 40, null, 5, 2, true));

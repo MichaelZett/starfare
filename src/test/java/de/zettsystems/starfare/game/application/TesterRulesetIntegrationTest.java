@@ -32,7 +32,7 @@ class TesterRulesetIntegrationTest extends AbstractIntegrationTest {
     private static final String OTHER_TESTER = "tester-2";
     private static final String PLAYER = "player";
     private static final GameSetup CLASSIC = twoHumans();
-    private static final GameSetup EXTENDED = twoHumans().selectRuleset(RulesetRef.EXTENDED);
+    private static final GameSetup EXTENDED = twoHumans().selectRuleset(RulesetRef.EXTENDED).chooseEvents(java.util.Set.of());
 
     /** Accounts whose Alpha role the platform took away during the test. */
     private static final Set<String> REVOKED = ConcurrentHashMap.newKeySet();

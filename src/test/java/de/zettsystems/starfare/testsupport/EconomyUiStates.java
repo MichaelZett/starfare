@@ -16,7 +16,8 @@ public final class EconomyUiStates {
     public static GameState industry() {
         GameState state = new GameState();
         state.resetForNewGame();
-        state.rememberSetup(GameSetup.defaults().selectRuleset(RulesetRef.EXTENDED));
+        // Random events stay off, so the rounds of a test resolve the same every time.
+        state.rememberSetup(GameSetup.defaults().selectRuleset(RulesetRef.EXTENDED).chooseEvents(java.util.Set.of()));
         state.players().addAll(List.of(new Player(1, "Industrialist", false, "#56b4e9"),
                 new Player(2, "Opponent", false, "#d55e00")));
         state.systems().add(new StarSystem(1, "Alpha", 400, 350, 1, 12, 10, false));

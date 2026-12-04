@@ -23,7 +23,7 @@ class ExtendedReleaseIntegrationTest extends AbstractIntegrationTest {
 
     @Test
     void newExtendedGameStartsWithIndustryAndRangeAndResolvesRounds() {
-        GameId id = games.newGame(GameSetup.defaults().selectRuleset(RulesetRef.EXTENDED), HOST, "Extended release");
+        GameId id = games.newGame(GameSetup.defaults().selectRuleset(RulesetRef.EXTENDED).chooseEvents(java.util.Set.of()), HOST, "Extended release");
         int seat = games.joinGame(id, HOST).orElseThrow();
         assertThat(games.startGame(id)).isTrue();
 
