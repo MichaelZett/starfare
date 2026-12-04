@@ -318,7 +318,9 @@ final class FleetAndOrdersPanel extends VerticalLayout {
 
     private static String shipValue(VisibleSystem system) {
         String ships = value(system.garrison());
-        return system.approximate() && system.garrison() != null ? "~" + ships : ships;
+        Integer counted = system.countedTurn();
+        if (counted != null && system.garrison() != null) { return I18n.t(UiTexts.MAP_SIDEBAR_COUNTED_AT, ships, counted); }
+        return system.garrisonEstimated() && system.garrison() != null ? "~" + ships : ships;
     }
 
     private static String productionValue(VisibleSystem system) {
@@ -356,7 +358,7 @@ final class FleetAndOrdersPanel extends VerticalLayout {
                         detail(I18n.t(UiTexts.MAP_SIDEBAR_SYSTEM), system.name()),
                         intelligenceHeader(allied ? UiTexts.MAP_SIDEBAR_ALLIED_SYSTEM : UiTexts.MAP_SIDEBAR_INTELLIGENCE),
                         detail(I18n.t(UiTexts.MAP_SIDEBAR_OWNER), ownerName(view, system.ownerId())),
-                        detail(I18n.t(allied ? UiTexts.MAP_COLUMN_SHIPS : system.approximate() ? UiTexts.MAP_SIDEBAR_ESTIMATED_SHIPS
+                        detail(I18n.t(allied ? UiTexts.MAP_COLUMN_SHIPS : system.garrisonEstimated() ? UiTexts.MAP_SIDEBAR_ESTIMATED_SHIPS
                                         : UiTexts.MAP_SIDEBAR_COUNTED_SHIPS), shipValue(system)),
                         detail(I18n.t(UiTexts.MAP_SIDEBAR_PRODUCTION), productionValue(system)),
                         detail(I18n.t(UiTexts.MAP_SIDEBAR_LAST_CONTACT), contactAge(system)));

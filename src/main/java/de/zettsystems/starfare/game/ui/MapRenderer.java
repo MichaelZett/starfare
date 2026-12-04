@@ -452,7 +452,8 @@ final class MapRenderer {
         dot.setText(sys.name());
         Integer garrison = sys.garrison();
         if (garrison == null) { return; }
-        boolean estimated = sys.approximate() && !sys.fullyVisible();
+        // A garrison counted in a battle is exact although the production stays an estimate (User 04.12.2026).
+        boolean estimated = sys.garrisonEstimated() && !sys.fullyVisible();
         dot.getElement().appendChild(stat("sys-garrison", (estimated ? "~" : "") + garrison));
         String production = productionLabel(sys);
         if (!production.isEmpty()) { dot.getElement().appendChild(stat("sys-production", production)); }
@@ -471,7 +472,8 @@ final class MapRenderer {
         String ships = estimated ? I18n.t(UiTexts.MAP_SYSTEM_ABOUT, garrison) : String.valueOf(garrison);
         Integer production = sys.productionPerTurn();
         if (production == null) { return I18n.t(UiTexts.MAP_SYSTEM_ARIA_GARRISON, sys.name(), ships); }
-        String rate = estimated ? I18n.t(UiTexts.MAP_SYSTEM_ABOUT, production) : String.valueOf(production);
+        String rate = sys.approximate() && !sys.fullyVisible() ? I18n.t(UiTexts.MAP_SYSTEM_ABOUT, production)
+                : String.valueOf(production);
         return I18n.t(UiTexts.MAP_SYSTEM_ARIA, sys.name(), ships, rate);
     }
 

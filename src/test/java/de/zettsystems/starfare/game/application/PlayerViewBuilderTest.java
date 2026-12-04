@@ -268,6 +268,53 @@ class PlayerViewBuilderTest {
 
         assertThat(seen.approximate()).isTrue();
         assertThat(seen.garrison()).as("exakt statt gerundet").isEqualTo(12);
+        assertThat(seen.countedTurn()).isEqualTo(state.turn() - 1);
+        assertThat(seen.garrisonEstimated()).as("gezaehlt, nur die Produktion bleibt geschaetzt").isFalse();
+    }
+
+    /** User 04.12.2026: a neutral system builds no ships, so a failed attack's count stays valid with its round. */
+    @Test
+    void aNeutralGarrisonCountedInABattleStaysExactWithItsRound() {
+        state.systems().add(new StarSystem(4, "S4", 80, 0, null, 3, 16, true));
+        for (int i = 0; i < 5; i++) {
+            state.nextTurn();
+        }
+        state.intel().get(1).put(4, new GameState.Intel(null, 1, 3));
+
+        VisibleSystem seen = visible(builder.forPlayer(state, 1), 4);
+
+        assertThat(seen.garrison()).isEqualTo(3);
+        assertThat(seen.countedTurn()).isEqualTo(1);
+        assertThat(seen.garrisonEstimated()).isFalse();
+        assertThat(seen.approximate()).as("die Produktion bleibt geschaetzt").isTrue();
+        assertThat(seen.productionPerTurn()).isEqualTo(16);
+    }
+
+    @Test
+    void aNeutralCountGivesWayWhenTheSensorsSeeAnotherSize() {
+        state.systems().add(new StarSystem(4, "S4", 80, 0, null, 20, 3, true));
+        for (int i = 0; i < 5; i++) {
+            state.nextTurn();
+        }
+        state.intel().get(1).put(4, new GameState.Intel(null, 1, 3));
+
+        VisibleSystem seen = visible(builder.forPlayer(state, 1), 4);
+
+        assertThat(seen.countedTurn()).isNull();
+        assertThat(seen.garrisonEstimated()).isTrue();
+        assertThat(seen.garrison()).isEqualTo(15);
+    }
+
+    @Test
+    void aCountOfAnotherOwnerIsNoLongerShown() {
+        state.systems().add(new StarSystem(4, "S4", 80, 0, 2, 3, 3, false));
+        state.nextTurn();
+        state.intel().get(1).put(4, new GameState.Intel(null, state.turn() - 1, 3));
+
+        VisibleSystem seen = visible(builder.forPlayer(state, 1), 4);
+
+        assertThat(seen.countedTurn()).as("erobert seit dem Kampf").isNull();
+        assertThat(seen.garrison()).isEqualTo(5);
     }
 
     @Test

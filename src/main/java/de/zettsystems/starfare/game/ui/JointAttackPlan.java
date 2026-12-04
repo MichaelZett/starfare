@@ -74,8 +74,13 @@ final class JointAttackPlan extends Div {
         close.setAriaLabel(I18n.t(UiTexts.JOINT_PLAN_CLOSE));
         Div head = new Div(title, close);
         head.addClassName("joint-plan-head");
-        Span defence = new Span(I18n.t(UiTexts.JOINT_PLAN_DEFENCE, target.name(), known(target.garrison(), target),
-                known(target.productionPerTurn(), target)));
+        // A garrison counted in an earlier battle shows exactly, with the round of the count (User 04.12.2026).
+        Integer counted = target.countedTurn();
+        Span defence = new Span(counted != null && target.garrison() != null
+                ? I18n.t(UiTexts.JOINT_PLAN_DEFENCE_COUNTED, target.name(), target.garrison(),
+                        known(target.productionPerTurn(), target), counted)
+                : I18n.t(UiTexts.JOINT_PLAN_DEFENCE, target.name(), known(target.garrison(), target),
+                        known(target.productionPerTurn(), target)));
         defence.addClassName("joint-plan-defence");
         add(head, defence);
 

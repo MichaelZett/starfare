@@ -26,7 +26,12 @@ class MapRendererLabelTest {
     @Test
     void theAriaLabelReadsGarrisonAndProductionOutInWords() {
         assertThat(MapRenderer.ariaLabel(own(4, null, null), 3, false)).isEqualTo("Altair, Garnison 3, Produktion 4");
-        assertThat(MapRenderer.ariaLabel(own(7, null, null), 19, true)).isEqualTo("Altair, Garnison etwa 19, Produktion etwa 7");
+        var estimated = new VisibleSystem(1, "Altair", 0, 0, 2, 19, 7, false, null, 1, true, null, List.of());
+        assertThat(MapRenderer.ariaLabel(estimated, 19, true)).isEqualTo("Altair, Garnison etwa 19, Produktion etwa 7");
+        var counted = new VisibleSystem(1, "Altair", 0, 0, null, 3, 7, false, null, 1, true, null, null, List.of(), null, 1);
+        assertThat(MapRenderer.ariaLabel(counted, 3, counted.garrisonEstimated()))
+                .as("a counted garrison is exact, its production still an estimate")
+                .isEqualTo("Altair, Garnison 3, Produktion etwa 7");
         var unknownProduction = new VisibleSystem(2, "Deneb", 0, 0, 2, 5, null, false, null, 1, true, null, List.of());
         assertThat(MapRenderer.ariaLabel(unknownProduction, 5, true)).isEqualTo("Deneb, Garnison etwa 5");
     }

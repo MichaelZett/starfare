@@ -199,6 +199,7 @@ public class DefaultPlayerViewBuilder implements PlayerViewBuilder {
         Integer production = null;
         String color = null;
         Integer lastSeen = null;
+        Integer counted = null;
         if (exact) {
             visibleOwner = s.ownerId();
             garrison = s.garrison() - committedBySystem.getOrDefault(s.id(), 0);
@@ -206,11 +207,12 @@ public class DefaultPlayerViewBuilder implements PlayerViewBuilder {
             color = playerById(state, Objects.requireNonNull(visibleOwner)).colorHex();
             lastSeen = state.turn();
         } else if (inRange) {
-            // Live-Sicht: Besitzer exakt. Die Garnison bleibt geschätzt — es sei denn,
-            // hier wurde eben gekämpft: dann kennt der Spieler die genaue Zahl bereits
-            // aus dem Rundenbericht und dürfte sie auf der Karte nicht gröber sehen.
+            // Live sight: the owner is exact, the garrison an estimate - unless a battle here counted it. That count
+            // stays shown, with its round, while it still fits what the sensors see (User 04.12.2026).
             visibleOwner = s.ownerId();
-            garrison = freshIntelGarrison(state, intel).orElseGet(() -> approximateGarrison(s.garrison()));
+            Optional<GameState.Intel> count = countedIntel(state, s, intel);
+            counted = count.map(GameState.Intel::turn).orElse(null);
+            garrison = count.map(GameState.Intel::garrison).orElseGet(() -> approximateGarrison(s.garrison()));
             production = approximateProduction(s.productionPerTurn());
             color = visibleOwner != null ? playerById(state, visibleOwner).colorHex() : null;
             lastSeen = state.turn();
@@ -237,7 +239,8 @@ public class DefaultPlayerViewBuilder implements PlayerViewBuilder {
                 own ? Math.max(0, s.garrison() - committedBySystem.getOrDefault(s.id(), 0) - reserved) : null,
                 own ? ownershipHistory(state, s.id()) : List.of(),
                 own ? industryView(state, s, playerId, Math.max(0, s.garrison()
-                        - committedBySystem.getOrDefault(s.id(), 0) - reserved), routedBySystem.getOrDefault(s.id(), 0)) : null);
+                        - committedBySystem.getOrDefault(s.id(), 0) - reserved), routedBySystem.getOrDefault(s.id(), 0)) : null,
+                counted);
     }
 
     private static @Nullable IndustryView industryView(GameState state, StarSystem system, int player, int available, int planned) {
@@ -265,13 +268,21 @@ public class DefaultPlayerViewBuilder implements PlayerViewBuilder {
         return List.copyOf(state.ownershipHistory().getOrDefault(systemId, List.of()));
     }
 
-    private static Optional<Integer> freshIntelGarrison(GameState state, GameState.@Nullable Intel intel) {
-        if (intel == null || intel.garrison() == null) {
+    /**
+     * The garrison a battle counted, while it is still the best knowledge: the owner is the one seen then, and either
+     * the count is fresh or the system is neutral, builds no ships, and the sensors still see the same size. An
+     * owned system keeps building, so its count is only shown right after the battle.
+     */
+    static Optional<GameState.Intel> countedIntel(GameState state, StarSystem system, GameState.@Nullable Intel intel) {
+        if (intel == null || intel.garrison() == null || !Objects.equals(intel.ownerId(), system.ownerId())) {
             return Optional.empty();
         }
-        return intel.turn() >= state.turn() - FRESH_INTEL_TURNS
-                ? Optional.of(intel.garrison())
-                : Optional.empty();
+        if (intel.turn() >= state.turn() - FRESH_INTEL_TURNS) {
+            return Optional.of(intel);
+        }
+        boolean unchanged = system.ownerId() == null
+                && approximateGarrison(intel.garrison()) == approximateGarrison(system.garrison());
+        return unchanged ? Optional.of(intel) : Optional.empty();
     }
 
     private static int approximateGarrison(int ships) {
