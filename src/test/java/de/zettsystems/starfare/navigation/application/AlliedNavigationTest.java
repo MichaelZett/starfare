@@ -171,7 +171,8 @@ class AlliedNavigationTest {
         assertThat(state.fleets()).isEmpty(); assertThat(state.getSystem(1).garrison()).isEqualTo(70);
     }
     @Test void automaticReturnUsesRemainingAlliesAndOneFullRoundAtEveryStop() {
-        var state = allied(); state.players().add(new de.zettsystems.starfare.game.values.Player(3, "Third", false, "#009e73")); de.zettsystems.starfare.testsupport.Contacts.meetEveryone(state);
+        var state = allied(); state.players().add(new de.zettsystems.starfare.game.values.Player(3, "Third", false, "#009e73"));
+        de.zettsystems.starfare.testsupport.Empires.settle(state, 3); de.zettsystems.starfare.testsupport.Contacts.meetEveryone(state);
         int group = state.diplomacy().groups().getFirst().id();
         assertThat(diplomacy.act(state, 3, new DiplomacyOrder(DiplomacyOrder.Action.JOIN, group))).isTrue();
         int proposal = state.diplomacy().proposals().getFirst().id();

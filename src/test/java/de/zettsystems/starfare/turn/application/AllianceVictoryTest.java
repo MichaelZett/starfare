@@ -106,7 +106,10 @@ class AllianceVictoryTest {
         assertThat(state.victoryRules().allianceVictoryAllowed()).isFalse();
         assertThat(new DefaultDiplomacyService().act(state, 1, new DiplomacyOrder(DiplomacyOrder.Action.FOUND, 2))).isFalse();
         var allowed = new GameState(); allowed.rememberSetup(GameSetup.defaults().selectRuleset(RulesetRef.EXTENDED));
-        allowed.players().addAll(state.players()); allowed.start(); de.zettsystems.starfare.testsupport.Contacts.meetEveryone(allowed);
+        allowed.players().addAll(state.players());
+        allowed.systems().addAll(List.of(new de.zettsystems.starfare.game.values.StarSystem(1, "A", 100, 100, 1, 5, 4, false),
+                new de.zettsystems.starfare.game.values.StarSystem(2, "B", 200, 100, 2, 5, 4, false)));
+        allowed.start(); de.zettsystems.starfare.testsupport.Contacts.meetEveryone(allowed);
         assertThat(new DefaultDiplomacyService().act(allowed, 1, new DiplomacyOrder(DiplomacyOrder.Action.FOUND, 2))).isTrue();
         var input1 = new VictoryRules(80, true, true, 90);
         assertThatThrownBy(() -> state.configureVictoryRules(input1)).isInstanceOf(IllegalStateException.class);

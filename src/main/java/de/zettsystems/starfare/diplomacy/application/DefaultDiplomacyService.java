@@ -23,8 +23,11 @@ public class DefaultDiplomacyService implements DiplomacyService {
         if (!state.victoryRules().alliancesAllowed() || !Routes.limited(state) || !state.started() || state.gameOver()) { return false; }
         if (!state.victoryRules().aiAlliancesAllowed() && bringsInAi(state, player, order)) { return false; }
         if (!metFor(state, player, order)) { return false; }
+        // A game saved before fallen empires left their alliances catches up here.
+        dropFallen(state);
         var before = state.diplomacy();
-        var result = Treaties.apply(before, player, order, state.turn(), state.players().stream().map(Player::id).collect(Collectors.toSet()));
+        var result = Treaties.apply(before, player, order, state.turn(), state.players().stream().map(Player::id)
+                .filter(seat -> !state.fallen(seat)).collect(Collectors.toSet()));
         result.ifPresent(after -> {
             state.agreeTreaties(after);
             tellOrder(state, player, order, before, after);
@@ -46,6 +49,30 @@ public class DefaultDiplomacyService implements DiplomacyService {
             }
         }
     }
+    @Override public void dropFallen(GameState state) {
+        if (!Routes.limited(state) || !state.victoryRules().alliancesAllowed()) { return; }
+        Set<Integer> fallen = fallen(state);
+        var previous = state.diplomacy();
+        var after = Treaties.dropFallen(previous, fallen);
+        if (after.equals(previous)) { return; }
+        state.agreeTreaties(after);
+        for (AllianceGroup group : previous.groups()) {
+            List<Integer> leavers = group.members().stream().filter(fallen::contains).sorted().toList();
+            if (leavers.isEmpty()) { continue; }
+            boolean dissolved = after.groups().stream().noneMatch(remaining -> remaining.id() == group.id());
+            String names = leavers.stream().map(leaver -> name(state, leaver)).collect(Collectors.joining(", "));
+            group.members().stream().filter(member -> !fallen.contains(member)).sorted()
+                    .forEach(stayer -> state.queueEvent(stayer, new AllianceChanged(stayer,
+                            dissolved ? Change.DISSOLVED : Change.LEFT, group.id(), leavers.getFirst(), names,
+                            partners(state, stayer, group.members()), 0)));
+        }
+    }
+
+    /** The empires of the running game that hold neither systems nor fleets. */
+    public static Set<Integer> fallen(GameState state) {
+        return state.players().stream().map(Player::id).filter(state::fallen).collect(Collectors.toSet());
+    }
+
     @Override public void answerAiProposals(GameState state) {
         for (var player : state.players().stream().filter(Player::ai).toList()) {
             for (var proposal : java.util.List.copyOf(state.diplomacy().proposals())) {

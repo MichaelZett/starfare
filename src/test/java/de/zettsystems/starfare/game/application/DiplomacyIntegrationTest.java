@@ -55,6 +55,25 @@ class DiplomacyIntegrationTest extends AbstractIntegrationTest {
         var classicId = save(classic); assertThat(games.diplomacyFor(classicId, "host")).isEmpty();
         assertThat(games.diplomacyOrder(classicId, "host", 1, order)).isFalse();
     }
+    @Test void aFallenEmpireIsNeitherListedNorOfferedEvenInAnAllianceSavedBeforeItLeft() {
+        var state = NavigationStates.running();
+        state.players().add(new de.zettsystems.starfare.game.values.Player(3, "Fallen", false, "#009e73"));
+        de.zettsystems.starfare.testsupport.Contacts.meetEveryone(state);
+        state.agreeTreaties(new DiplomacyState(2, List.of(new de.zettsystems.starfare.diplomacy.values.AllianceGroup(
+                1, java.util.Set.of(1, 2, 3), 3, java.util.Map.of())), List.of()));
+        var id = save(state);
+        var view = games.diplomacyFor(id, "host").orElseThrow();
+        assertThat(view.players()).extracting(de.zettsystems.starfare.game.values.Player::id).containsExactly(1, 2);
+        assertThat(view.treaties().groups()).singleElement().satisfies(group ->
+                assertThat(group.members()).containsExactlyInAnyOrder(1, 2));
+        java.util.Set<Integer> stored = registry.readState(id, current -> current.diplomacy().groups().getFirst().members());
+        assertThat(stored).as("reading changes nothing").containsExactlyInAnyOrder(1, 2, 3);
+        assertThat(games.diplomacyOrder(id, "host", 1, action(DiplomacyOrder.Action.LEAVE, 0))).isTrue();
+        de.zettsystems.starfare.diplomacy.values.AllianceGroup after =
+                registry.readState(id, current -> current.diplomacy().groups().getFirst());
+        assertThat(after.members()).as("the next order takes it out").containsExactlyInAnyOrder(1, 2);
+        assertThat(after.departures()).containsOnlyKeys(1);
+    }
     @Test void announcedDepartureSurvivesCopyJsonRestartAndPermanentArchive() {
         var state = NavigationStates.running(); found(state); diplomacy.act(state, 1, action(DiplomacyOrder.Action.LEAVE, 0));
         assertThat(GameState.copyOf(state).diplomacy()).isEqualTo(state.diplomacy());

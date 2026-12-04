@@ -66,6 +66,24 @@ public final class Treaties {
         var groups = state.groups().stream().map(group -> group.id() == own.orElseThrow().id() ? group.announceDeparture(player, turn) : group).toList();
         return Optional.of(new DiplomacyState(state.nextId(), groups, state.proposals()));
     }
+    /**
+     * Fallen empires (no systems, no fleets) leave every alliance at once; an alliance left with one member dissolves,
+     * and every proposal a fallen empire votes on lapses. Unchanged state when nobody of them takes part.
+     */
+    public static DiplomacyState dropFallen(DiplomacyState state, Set<Integer> fallen) {
+        boolean involved = state.groups().stream().anyMatch(group -> group.members().stream().anyMatch(fallen::contains))
+                || state.proposals().stream().anyMatch(proposal -> proposal.voters().stream().anyMatch(fallen::contains));
+        if (!involved) { return state; }
+        var groups = new ArrayList<AllianceGroup>();
+        for (var group : state.groups()) {
+            var remaining = new HashSet<>(group.members()); remaining.removeAll(fallen);
+            if (remaining.size() < 2) { continue; }
+            var departures = new java.util.HashMap<>(group.departures()); departures.keySet().retainAll(remaining);
+            groups.add(new AllianceGroup(group.id(), remaining, group.noticeRounds(), departures, group.foundedTurn()));
+        }
+        return new DiplomacyState(state.nextId(), groups, state.proposals().stream()
+                .filter(proposal -> proposal.voters().stream().noneMatch(fallen::contains)).toList());
+    }
     /** Applies due departures; former notice changes lapse like proposals whose electorate changed. */
     public static DiplomacyState beginRound(DiplomacyState state, int turn) {
         var groups = new ArrayList<AllianceGroup>();

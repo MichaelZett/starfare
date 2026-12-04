@@ -11,6 +11,9 @@ verwendet diesen Abschnitt als Release-Notes und bricht ohne ihn ab.
 - **Neue Partie schneller:** Der Assistent legt die Partie an, setzt den Gastgeber auf seinen Platz, öffnet sie bei
   Bedarf für alle und startet eine Partie gegen den Computer in einem Schritt. Der Spielstand wird dabei einmal statt
   dreimal gespeichert.
+- **Ausgeschiedene raus aus den Bündnissen:** Ein untergegangenes Reich tritt sofort aus seinem Bündnis aus, ein Bündnis
+  mit nur noch einem Mitglied löst sich auf, und die übrigen Mitglieder lesen es im Bericht. Der Bündnisdialog bietet
+  ausgeschiedene Reiche nicht mehr als Partner an, offene Abstimmungen mit ihnen verfallen.
 - **Weniger Schreiben:** Eine Aktion, die nichts ändert (etwa ein abgelehnter Befehl), speichert die Partie nicht mehr.
 
 ## 0.6.0 - 2026-12-04

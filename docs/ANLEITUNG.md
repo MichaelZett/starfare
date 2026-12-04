@@ -475,7 +475,8 @@ durch ihr Rundenlimit, gibt es keine Fortsetzung.
 Verliert ein Reich sein letztes System, hat aber noch Flotten unterwegs, warnt der Bericht nur
 dieses Reich. Hat es weder Systeme noch Flotten, ist es untergegangen: Es erfährt das selbst, und
 alle Reiche, die ihm begegnet sind, lesen „X ist ausgeschieden“. Wer ausgeschieden ist, kann der
-Partie weiter zusehen; auf ihn wartet keine Runde mehr.
+Partie weiter zusehen; auf ihn wartet keine Runde mehr. Aus seinem Bündnis tritt er sofort aus (bleibt nur ein
+Mitglied, ist das Bündnis aufgelöst), Abstimmungen mit ihm verfallen, und der Bündnisdialog führt ihn nicht mehr.
 
 **Aufgeben** steht im Kartenmenü neben **Verlassen**. Nach einer Rückfrage übernimmt
 der Computer dein Reich bis zum Ende der Partie. Anders als beim Verlassen kannst du

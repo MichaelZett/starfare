@@ -21,6 +21,26 @@ class TreatiesTest {
                 new AllianceGroup(2, Set.of(3, 4), 2, Map.of())), List.of());
     }
 
+    @Test void aFallenEmpireLeavesItsAllianceAtOnceAndAPairDissolves() {
+        var state = new DiplomacyState(9, List.of(new AllianceGroup(1, Set.of(1, 2, 5), 3, Map.of(2, 7), 2),
+                new AllianceGroup(2, Set.of(3, 4), 3, Map.of())),
+                List.of(new TreatyProposal(8, TreatyProposal.Kind.FOUND, 0, 6, 3, Set.of(6, 7), Set.of(6))));
+        var after = Treaties.dropFallen(state, Set.of(4, 5, 7));
+        assertThat(after.groups()).singleElement().satisfies(group -> {
+            assertThat(group.members()).containsExactlyInAnyOrder(1, 2);
+            assertThat(group.departures()).containsExactly(Map.entry(2, 7));
+            assertThat(group.foundedTurn()).isEqualTo(2);
+        });
+        assertThat(after.proposals()).as("the fallen empire would have to vote").isEmpty();
+        assertThat(after.nextId()).isEqualTo(9);
+    }
+
+    @Test void withoutAFallenEmpireInAnyTreatyNothingChanges() {
+        var state = twoGroups();
+        assertThat(Treaties.dropFallen(state, Set.of(6))).isSameAs(state);
+        assertThat(Treaties.dropFallen(state, Set.of())).isSameAs(state);
+    }
+
     @Test void everyNewAllianceGetsTheFixedNoticePeriod() {
         var proposed = Treaties.apply(DiplomacyState.EMPTY, 1, order(DiplomacyOrder.Action.FOUND, 2), 1, PLAYERS).orElseThrow();
         assertThat(proposed.proposals().getFirst().noticeRounds()).isEqualTo(AllianceGroup.NOTICE_ROUNDS);

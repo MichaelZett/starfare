@@ -3,6 +3,7 @@ package de.zettsystems.starfare.game.application;
 import de.zettsystems.gamesplatformapi.FinishedMatch;
 import de.zettsystems.starfare.diplomacy.application.DefaultDiplomacyService;
 import de.zettsystems.starfare.diplomacy.application.DiplomacyService;
+import de.zettsystems.starfare.diplomacy.domain.Treaties;
 import de.zettsystems.starfare.diplomacy.values.DiplomacyView;
 import de.zettsystems.starfare.diplomacy.values.DiplomacyOrder;
 import de.zettsystems.starfare.diplomacy.values.DiplomacyState;
@@ -151,9 +152,12 @@ public class DefaultGameService implements GameService {
             if (!state.victoryRules().alliancesAllowed() || !Routes.limited(state) || seat == null
                     || !access.mayCommand(state, account)
                     || !access.visible(state, session.hostPlayerId(), account)) { return Optional.empty(); }
-            return Optional.of(new DiplomacyView(state.turn(), seat,
-                    canPlan(state, seat, state.turn()), state.players(), new DiplomacyState(
-                            state.diplomacy().nextId(), state.diplomacy().groups(), state.diplomacy().proposals().stream()
+            // Fallen empires are out: not offered, not listed, even before the next round takes them out of the treaties.
+            var fallen = DefaultDiplomacyService.fallen(state);
+            var treaties = Treaties.dropFallen(state.diplomacy(), fallen);
+            return Optional.of(new DiplomacyView(state.turn(), seat, canPlan(state, seat, state.turn()),
+                    state.players().stream().filter(player -> !fallen.contains(player.id())).toList(), new DiplomacyState(
+                            treaties.nextId(), treaties.groups(), treaties.proposals().stream()
                             .filter(proposal -> proposal.voters().contains(seat)).toList()),
                     state.victoryRules().aiAlliancesAllowed(), state.victoryRules().allianceSystemPercent(), state.met(seat)));
         }));

@@ -119,6 +119,7 @@ public class RoundPipeline {
         jointDepartures.cancelLost(state);
         encounters.recordContacts(state, arrivingContacts);
         fates.report(state, holdings);
+        diplomacy.dropFallen(state);
         // Treaty changes of the open round and of this resolution reach the report now (K11g).
         state.takePendingEvents().forEach((player, events) -> events.forEach(event -> reportService.appendEvent(state, player, event)));
         checkVictory(state);

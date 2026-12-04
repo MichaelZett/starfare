@@ -20,7 +20,39 @@ class DiplomacyServiceTest {
         assertThat(service.act(state, 2, order(DiplomacyOrder.Action.APPROVE, state.diplomacy().proposals().getFirst().id()))).isTrue();
     }
     private static GameState threePlayers() {
-        var state = NavigationStates.running(); state.players().add(new Player(3, "Third", false, "#009e73")); return de.zettsystems.starfare.testsupport.Contacts.meetEveryone(state);
+        var state = NavigationStates.running(); state.players().add(new Player(3, "Third", false, "#009e73"));
+        de.zettsystems.starfare.testsupport.Empires.settle(state, 3);
+        return de.zettsystems.starfare.testsupport.Contacts.meetEveryone(state);
+    }
+    /** The Navigator takes every system of the empire; with no fleet it has fallen. */
+    private static void fall(GameState state, int player) {
+        state.systems().replaceAll(system -> java.util.Objects.equals(system.ownerId(), player) ? system.captureBy(1, 1) : system);
+    }
+    @Test void aFallenAllyLeavesAndTheOthersLearnIt() {
+        var state = threePlayers(); found(state);
+        int group = state.diplomacy().groups().getFirst().id();
+        assertThat(service.act(state, 3, order(DiplomacyOrder.Action.JOIN, group))).isTrue();
+        int request = state.diplomacy().proposals().getFirst().id();
+        assertThat(service.act(state, 1, order(DiplomacyOrder.Action.APPROVE, request))).isTrue();
+        assertThat(service.act(state, 2, order(DiplomacyOrder.Action.APPROVE, request))).isTrue();
+        state.takePendingEvents();
+        fall(state, 3); service.dropFallen(state);
+        assertThat(state.diplomacy().groups()).singleElement().extracting(AllianceGroup::members)
+                .isEqualTo(Set.of(1, 2));
+        assertThat(state.takePendingEvents()).containsOnly(
+                Map.entry(1, List.of(change(1, Change.LEFT, group, 3, "Third", "Opponent, Third", 0))),
+                Map.entry(2, List.of(change(2, Change.LEFT, group, 3, "Third", "Navigator, Third", 0))));
+        fall(state, 2); service.dropFallen(state);
+        assertThat(state.diplomacy().groups()).as("one member is no alliance").isEmpty();
+        assertThat(state.takePendingEvents()).containsOnly(
+                Map.entry(1, List.of(change(1, Change.DISSOLVED, group, 2, "Opponent", "Opponent", 0))));
+        service.dropFallen(state);
+        assertThat(state.takePendingEvents()).as("told once").isEmpty();
+    }
+    @Test void nobodyCanAllyWithAFallenEmpire() {
+        var state = threePlayers(); fall(state, 3);
+        assertThat(service.act(state, 1, order(DiplomacyOrder.Action.FOUND, 3))).isFalse();
+        assertThat(state.diplomacy().proposals()).isEmpty();
     }
     @Test void foundingRequiresConsentAndRejectingDoesNotCreateMembership() {
         var state = threePlayers();
@@ -37,6 +69,7 @@ class DiplomacyServiceTest {
     }
     @Test void alliancesNeedEmpiresThatHaveMetAndComputersRefuseStrangers() {
         var state = NavigationStates.running(); state.players().add(new Player(3, "Third", false, "#009e73"));
+        de.zettsystems.starfare.testsupport.Empires.settle(state, 3);
         assertThat(service.act(state, 1, order(DiplomacyOrder.Action.FOUND, 2))).as("never met").isFalse();
         state.meet(1, 2); found(state);
         int group = state.diplomacy().groups().getFirst().id();
@@ -93,6 +126,7 @@ class DiplomacyServiceTest {
         state.players().add(new Player(3, "Third", false, "#009e73"));
         state.players().add(new Player(4, "Fourth", false, "#cc79a7"));
         state.players().add(new Player(5, "Fifth", false, "#d55e00"));
+        de.zettsystems.starfare.testsupport.Empires.settle(state, 3, 4, 5);
         state.meet(1, 2); state.meet(3, 4); state.meet(5, 3);
         assertThat(service.act(state, 1, order(DiplomacyOrder.Action.FOUND, 2))).isTrue();
         assertThat(service.act(state, 3, order(DiplomacyOrder.Action.FOUND, 4))).isTrue();
@@ -194,6 +228,7 @@ class DiplomacyServiceTest {
         var state = NavigationStates.running(de.zettsystems.starfare.game.values.RulesetRef.EXTENDED,
                 new de.zettsystems.starfare.game.values.VictoryRules(70, true, false, 70, aiAlliances));
         state.players().add(new Player(3, "Machine", true, "#009e73"));
+        de.zettsystems.starfare.testsupport.Empires.settle(state, 3);
         return de.zettsystems.starfare.testsupport.Contacts.meetEveryone(state);
     }
     @Test void withoutAiAlliancesNoAiEmpireBecomesANewPartyButHumansStillAlly() {
@@ -238,7 +273,8 @@ class DiplomacyServiceTest {
     }
     @Test void aStaleAiProposalDoesNotBlockApprovalOfAnotherHumanTreaty() {
         var state = withAi(false);
-        state.players().add(new Player(4, "Fourth", false, "#cc79a7")); state.players().add(new Player(5, "Fifth", false, "#d55e00")); de.zettsystems.starfare.testsupport.Contacts.meetEveryone(state);
+        state.players().add(new Player(4, "Fourth", false, "#cc79a7")); state.players().add(new Player(5, "Fifth", false, "#d55e00"));
+        de.zettsystems.starfare.testsupport.Empires.settle(state, 4, 5); de.zettsystems.starfare.testsupport.Contacts.meetEveryone(state);
         assertThat(service.act(state, 1, order(DiplomacyOrder.Action.FOUND, 2))).isTrue();
         state.players().replaceAll(player -> player.id() == 2 ? player.asAi() : player);
         assertThat(service.act(state, 4, order(DiplomacyOrder.Action.FOUND, 5))).isTrue();
