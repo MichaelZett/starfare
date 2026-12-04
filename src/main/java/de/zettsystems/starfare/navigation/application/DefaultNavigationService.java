@@ -57,8 +57,8 @@ public class DefaultNavigationService implements NavigationService {
         int current = journey.stations().get(journey.legIndex());
         int next = journey.stations().get(journey.legIndex() + 1);
         boolean finalLeg = journey.legIndex() + 1 == journey.stations().size() - 1;
-        return Routes.stationAllowed(state, fleet.ownerId(), current) && Routes.withinRange(state, current, next)
-                && (finalLeg || Routes.stationAllowed(state, fleet.ownerId(), next));
+        return Routes.waypointAllowed(state, fleet.ownerId(), current) && Routes.withinRange(state, current, next)
+                && (finalLeg || Routes.waypointAllowed(state, fleet.ownerId(), next));
     }
     @Override public boolean interceptStationArrival(GameState state, Fleet fleet) {
         var journey = fleet.journey();

@@ -211,6 +211,19 @@ public class GameState {
         industries.put(systemId, planned);
     }
 
+    /**
+     * A random event changed the industry of a system (User 04.12.2026): the ship production follows the new split at
+     * once, and a human owner's policy sets the allocation for the new capacity.
+     */
+    public void changeIndustryByEvent(int systemId, UnaryOperator<Industry> change) {
+        Industry current = industries.get(systemId);
+        if (current == null) { throw new IllegalArgumentException("Only Extended systems have an industry"); }
+        Industry changed = change.apply(current);
+        industries.put(systemId, changed);
+        updateSystem(systemId, system -> system.planShipbuilding(changed.shipbuilding()));
+        applyExpansionPolicy(systemId);
+    }
+
     /** Builds with this round's split; expanded capacity becomes available from the next round. */
     public void completeIndustrialProduction(int systemId, Industry expanded, int routed) {
         Industry current = industries.get(systemId);
@@ -250,6 +263,7 @@ public class GameState {
         }
         if (industries.size() != systems.size() || systems.stream().anyMatch(system -> {
             Industry industry = industries.get(system.id());
+            if (industry != null && cosmic.destroyed(system.id())) { return false; }
             return industry == null || industry.shipbuilding() != system.productionPerTurn()
                     || (system.neutral() && industry.expansionAllocation() != 0);
         })) { throw new IllegalArgumentException("System industry and ship production disagree"); }
@@ -868,7 +882,8 @@ public class GameState {
                     ? cleared.allocateExpansion(ExpansionPolicy.EMPIRE.points(cleared.capacity(), empireExpansionShare(Objects.requireNonNull(owner))))
                     : cleared;
         });
-        return captured == null ? updated : updated.planShipbuilding(captured.shipbuilding());
+        // An exploded world builds nothing again; its industry stays only for the record.
+        return captured == null || cosmic.destroyed(id) ? updated : updated.planShipbuilding(captured.shipbuilding());
     }
 
     private void recordOwnershipChange(StarSystem before, StarSystem after) {
@@ -973,6 +988,8 @@ public class GameState {
         c.fleets.addAll(s.fleets());
         c.reports.putAll(s.reports());
         s.intel().forEach((pid, inner) -> c.intel.put(pid, new HashMap<>(inner)));
+        // Before the economy: its check passes over worlds a supernova destroyed.
+        c.cosmic = CosmicState.orEmpty(s.cosmic());
         restoreOwnership(c, s);
         restoreEconomy(c, s);
         var resigned = s.resignedSeats();
@@ -985,7 +1002,6 @@ public class GameState {
         if (contacts != null) { contacts.forEach((pid, others) -> c.met.put(pid, new HashSet<>(others))); }
         var pending = s.pendingEvents();
         if (pending != null) { pending.forEach((pid, events) -> c.pendingEvents.put(pid, new ArrayList<>(events))); }
-        c.cosmic = CosmicState.orEmpty(s.cosmic());
         restoreTravel(c, s);
         restoreOrders(c, s);
         restoreSettings(c, s);

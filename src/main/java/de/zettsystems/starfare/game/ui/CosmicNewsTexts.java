@@ -39,6 +39,11 @@ final class CosmicNewsTexts {
             case SHIPYARD -> gain(UiTexts.SECTOR_NEWS_SHIPYARD, news);
             case DEFECTORS -> gain(UiTexts.SECTOR_NEWS_DEFECTORS, news);
             case REFERENDUM -> gain(UiTexts.SECTOR_NEWS_REFERENDUM, news);
+            case CAPACITY_GAIN -> gain(UiTexts.SECTOR_NEWS_CAPACITY_GAIN, news);
+            case INDUSTRIAL_ACCIDENT -> gain(UiTexts.SECTOR_NEWS_INDUSTRIAL_ACCIDENT, news);
+            case TECHNOLOGY_BOOST -> gain(UiTexts.SECTOR_NEWS_TECHNOLOGY_BOOST, news);
+            case STATION_OUTAGE -> I18n.t(UiTexts.SECTOR_NEWS_STATION_OUTAGE, news.systemName(), news.round());
+            case WORMHOLE -> I18n.t(UiTexts.SECTOR_NEWS_WORMHOLE, news.fleetNo(), news.systemName(), news.round());
         };
     }
 

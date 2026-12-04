@@ -17,13 +17,18 @@ public record RulesetCatalog(List<RulesetDefinition> definitions) {
         }
     }
 
-    /** Exactly one version per variant: classic 1.0.0 and extended 2.0.0. */
+    /**
+     * Classic 1.0.0 and Extended 2.1.0 for new games; Extended 2.0.0 only for games stored before the events
+     * (User 04.12.2026).
+     */
     public static RulesetCatalog builtIn() {
         return new RulesetCatalog(List.of(
                 new RulesetDefinition(RulesetRef.SECTOR_FORCES, RulesetDefinition.SECTOR_FORCES_NAME,
                         RulesetDefinition.SECTOR_FORCES_DESCRIPTION, Set.of(RulesetRef.SECTOR_FORCES.version()), true),
                 new RulesetDefinition(RulesetRef.EXTENDED, RulesetDefinition.EXTENDED_NAME,
-                        RulesetDefinition.EXTENDED_DESCRIPTION, Set.of(RulesetRef.EXTENDED.version()), true)));
+                        RulesetDefinition.EXTENDED_DESCRIPTION,
+                        Set.of(RulesetRef.EXTENDED.version(), RulesetRef.EXTENDED_WITHOUT_EVENTS.version()), true,
+                        Set.of(RulesetRef.EXTENDED.version()))));
     }
 
     public Optional<RulesetDefinition> find(String variant) {

@@ -160,7 +160,7 @@ class SimulationTest {
         StrategyBenchmark.main(new String[]{"--mode=" + mode, "--rules=extended", "--layouts=EVEN", "--systems=8",
                 "--seeds=1", "--rounds=12", "--fork-round=1", "--output=" + output});
         assertThat(Files.readString(output.resolve("invocation.txt"))).contains("source-sha256=", "java=");
-        assertThat(Files.readString(output.resolve("matches.csv"))).contains("extended,2.0.0");
+        assertThat(Files.readString(output.resolve("matches.csv"))).contains("extended," + de.zettsystems.starfare.game.values.RulesetRef.EXTENDED.version());
         assertThat(Files.readString(output.resolve("summary.md"))).contains("Strategiepruefstand");
     }
 

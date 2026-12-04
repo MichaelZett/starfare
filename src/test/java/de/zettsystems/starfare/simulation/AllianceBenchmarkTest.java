@@ -36,7 +36,7 @@ class AllianceBenchmarkTest {
                 "--seeds=1", "--layouts=EVEN", "--systems=8", "--rounds=3", "--output=" + output});
         var lines = Files.readAllLines(output.resolve("matches.csv"));
         assertThat(lines).hasSize(9);
-        assertThat(String.join("\n", lines)).contains("group-win-true", "group-win-false", "extended,2.0.0");
+        assertThat(String.join("\n", lines)).contains("group-win-true", "group-win-false", "extended," + de.zettsystems.starfare.game.values.RulesetRef.EXTENDED.version());
         assertThatThrownBy(() -> BenchmarkOptions.parse(new String[]{"--rules=classic", "--alliance-victory=true"}))
                 .isInstanceOf(IllegalArgumentException.class);
     }

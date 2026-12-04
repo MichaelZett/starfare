@@ -613,6 +613,10 @@ public final class UiTexts {
     public static final String SECTOR_EVENT_REINFORCEMENTS = "sector.event.reinforcements";
     public static final String SECTOR_EVENT_PROSPERITY = "sector.event.prosperity";
     public static final String SECTOR_EVENT_DEFECTION = "sector.event.defection";
+    public static final String SECTOR_EVENT_INDUSTRIAL_ACCIDENT = "sector.event.industrialAccident";
+    public static final String SECTOR_EVENT_STATION_OUTAGE = "sector.event.stationOutage";
+    public static final String SECTOR_EVENT_WORMHOLE = "sector.event.wormhole";
+    public static final String SECTOR_EVENT_TECHNOLOGY_BOOST = "sector.event.technologyBoost";
     public static final String SECTOR_ROUND_LIMIT = "sector.roundLimit";
     public static final String SECTOR_ROUND_LIMIT_LAST = "sector.roundLimit.last";
     public static final String SECTOR_ROUND_LIMIT_HINT = "sector.roundLimit.hint";
@@ -638,6 +642,12 @@ public final class UiTexts {
     public static final String SECTOR_NEWS_SHIPYARD = "sector.news.shipyard";
     public static final String SECTOR_NEWS_DEFECTORS = "sector.news.defectors";
     public static final String SECTOR_NEWS_REFERENDUM = "sector.news.referendum";
+    public static final String SECTOR_NEWS_CAPACITY_GAIN = "sector.news.capacityGain";
+    public static final String SECTOR_NEWS_INDUSTRIAL_ACCIDENT = "sector.news.industrialAccident";
+    public static final String SECTOR_NEWS_TECHNOLOGY_BOOST = "sector.news.technologyBoost";
+    public static final String SECTOR_NEWS_STATION_OUTAGE = "sector.news.stationOutage";
+    public static final String SECTOR_NEWS_WORMHOLE = "sector.news.wormhole";
+    public static final String MAP_EVENT_STATION_OUTAGE = "map.event.stationOutage";
     public static final String SECTOR_SCORE_TITLE = "sector.score.title";
     public static final String SECTOR_SCORE_LINE = "sector.score.line";
     public static final String ROUND_EVENT_VICTORY_SCORE = "round.event.victory.score";

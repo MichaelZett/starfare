@@ -17,7 +17,9 @@ public record RulesetRef(String variant, String version) {
      * Extended rules ("Erweitert"): industry expansion, limited range with stations, alliances and
      * coalition combat.
      */
-    public static final RulesetRef EXTENDED = new RulesetRef("extended", "2.0.0");
+    public static final RulesetRef EXTENDED = new RulesetRef("extended", "2.1.0");
+    /** Extended before its random events (User 04.12.2026); running games keep it and stay without events. */
+    public static final RulesetRef EXTENDED_WITHOUT_EVENTS = new RulesetRef("extended", "2.0.0");
 
     public RulesetRef {
         Objects.requireNonNull(variant, "variant");
@@ -27,8 +29,12 @@ public record RulesetRef(String variant, String version) {
         }
     }
 
-    /** Random events, positional start balance and the round limit belong to the classic rules only. */
+    /** Positional start balance and the round limit belong to the classic rules only. */
     public boolean usesSectorOptions() { return SECTOR_FORCES.equals(this); }
+
+    /** Random events: classic, and Extended from 2.1.0. */
+    @JsonIgnore
+    public boolean hasCosmicEvents() { return usesSectorOptions() || EXTENDED.equals(this); }
 
     /** Whether the game uses the extended rules (any stored version of the variant). */
     @JsonIgnore

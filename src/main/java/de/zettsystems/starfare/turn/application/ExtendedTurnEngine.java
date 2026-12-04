@@ -28,8 +28,10 @@ public class ExtendedTurnEngine implements RulesetRoundImplementation {
         this.pipeline = pipeline; this.economy = economy; this.ai = ai; this.fleets = fleets; this.reports = reports;
     }
     @Override public RulesetRef ruleset() { return RulesetRef.EXTENDED; }
+    /** Games stored before the events keep 2.0.0; the round differs only in the events, which the ruleset gates. */
+    @Override public java.util.Set<RulesetRef> rulesets() { return java.util.Set.of(RulesetRef.EXTENDED, RulesetRef.EXTENDED_WITHOUT_EVENTS); }
     @Override public void advanceTurn(GameState state) {
-        if (!ruleset().equals(state.ruleset())) { throw new IllegalArgumentException("Extended rules cannot resolve " + state.ruleset()); }
+        if (!rulesets().contains(state.ruleset())) { throw new IllegalArgumentException("Extended rules cannot resolve " + state.ruleset()); }
         pipeline.advanceTurn(state, () -> ai.plan(state, fleets), routed -> {
             var results = economy.produce(state, routed);
             results.forEach(result -> reports.appendEvent(state, result.ownerId(),

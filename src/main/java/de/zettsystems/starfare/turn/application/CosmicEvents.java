@@ -1,6 +1,7 @@
 package de.zettsystems.starfare.turn.application;
 
 import de.zettsystems.starfare.combat.domain.CombatResolver;
+import de.zettsystems.starfare.economy.domain.Industry;
 import de.zettsystems.starfare.game.domain.GameState;
 import de.zettsystems.starfare.game.values.CosmicEvent;
 import de.zettsystems.starfare.game.values.Fleet;
@@ -25,10 +26,11 @@ import java.util.function.Predicate;
 import java.util.function.Supplier;
 
 /**
- * Random events of SectorForces after Galactic Empire (1983). Runs after the arrivals of a round:
- * due suns explode first (refugees, pirates, panic jumps), landing pirates fight, then every switched-on
- * event gets its roll. Fleets already resolved this round are gone, so every fleet left is in hyperspace. Losses go to
- * the empires they hit, gains (reinforcements, prosperity, defection) only to the empire that receives them.
+ * Random events after Galactic Empire (1983), in Classic and from Extended 2.1.0 on (User 04.12.2026). Runs after the
+ * arrivals of a round: due suns explode first (refugees, pirates, panic jumps), landing pirates fight, then every
+ * switched-on event gets its roll. Fleets already resolved this round are gone; in Classic every fleet left is in
+ * hyperspace, in Extended some wait at a station and the flight events pass them by. Losses go to the empires they
+ * hit, gains (reinforcements, prosperity, defection) only to the empire that receives them.
  */
 @org.springframework.stereotype.Component
 final class CosmicEvents {
@@ -42,6 +44,8 @@ final class CosmicEvents {
     static final int PROSPERITY_LIMIT = 20;
     /** Rounds from the nearest own system within which a neutral system may defect. */
     static final int DEFECTION_REACH = 4;
+    /** Rounds a station outage lasts at least; one more at random. */
+    static final int STATION_OUTAGE_ROUNDS = 2;
 
     @org.springframework.beans.factory.annotation.Autowired
     CosmicEvents(ReportService reports) {
@@ -61,26 +65,31 @@ final class CosmicEvents {
 
     void resolve(GameState state) {
         SectorOptions options = state.sectorOptions();
-        if (!state.ruleset().usesSectorOptions()
+        if (!state.ruleset().hasCosmicEvents()
                 || (options.isDefault() && state.cosmic().unstableSystems().isEmpty() && state.cosmic().pirates().isEmpty())) {
             return;
         }
+        state.updateCosmic(cosmic -> cosmic.restoreStations(state.turn() + 1));
         Random rng = random.get();
         explodeDueSuns(state, options, rng);
         for (int destroyed : state.cosmic().destroyedSystems().stream().sorted().toList()) {
             panicJumps(state, rng, destroyed);
         }
         landPirates(state, rng);
-        if (strikes(rng, options, CosmicEvent.COSMIC_STORM)) { storm(state); }
-        if (strikes(rng, options, CosmicEvent.SPACETIME_QUAKE)) { spacetimeQuake(state); }
-        if (strikes(rng, options, CosmicEvent.DISAPPEARANCE)) { disappearance(state, rng); }
-        if (strikes(rng, options, CosmicEvent.SPACEPORT_QUAKE)) { spaceportQuake(state, rng); }
-        if (strikes(rng, options, CosmicEvent.SUPERNOVA) && options.allowsSupernova(supernovae(state))) {
+        if (strikes(rng, state, CosmicEvent.COSMIC_STORM)) { storm(state); }
+        if (strikes(rng, state, CosmicEvent.SPACETIME_QUAKE)) { spacetimeQuake(state); }
+        if (strikes(rng, state, CosmicEvent.DISAPPEARANCE)) { disappearance(state, rng); }
+        if (strikes(rng, state, CosmicEvent.SPACEPORT_QUAKE)) { spaceportQuake(state, rng); }
+        if (strikes(rng, state, CosmicEvent.SUPERNOVA) && options.allowsSupernova(supernovae(state))) {
             destabilizeSun(state, rng);
         }
-        if (strikes(rng, options, CosmicEvent.REINFORCEMENTS)) { reinforcements(state, rng); }
-        if (strikes(rng, options, CosmicEvent.PROSPERITY)) { prosperity(state, rng); }
-        if (strikes(rng, options, CosmicEvent.DEFECTION)) { defection(state, rng); }
+        if (strikes(rng, state, CosmicEvent.REINFORCEMENTS)) { reinforcements(state, rng); }
+        if (strikes(rng, state, CosmicEvent.PROSPERITY)) { prosperity(state, rng); }
+        if (strikes(rng, state, CosmicEvent.DEFECTION)) { defection(state, rng); }
+        if (strikes(rng, state, CosmicEvent.INDUSTRIAL_ACCIDENT)) { industrialAccident(state, rng); }
+        if (strikes(rng, state, CosmicEvent.STATION_OUTAGE)) { stationOutage(state, rng); }
+        if (strikes(rng, state, CosmicEvent.WORMHOLE)) { wormhole(state, rng); }
+        if (strikes(rng, state, CosmicEvent.TECHNOLOGY_BOOST)) { technologyBoost(state, rng); }
     }
 
     /** Suns that turned unstable in this game so far, exploded or still due. */
@@ -88,20 +97,21 @@ final class CosmicEvents {
         return state.cosmic().destroyedSystems().size() + state.cosmic().unstableSystems().size();
     }
 
-    private static boolean strikes(Random rng, SectorOptions options, CosmicEvent event) {
-        double chance = options.chance(event);
+    /** Rolls only for events that exist under the rules, so a Classic game draws exactly as before. */
+    private static boolean strikes(Random rng, GameState state, CosmicEvent event) {
+        double chance = state.sectorOptions().chance(event, state.ruleset());
         return chance > 0 && rng.nextDouble() < chance;
     }
 
     private void storm(GameState state) {
-        if (state.fleets().isEmpty() && state.cosmic().pirates().isEmpty()) { return; }
-        state.fleets().replaceAll(Fleet::delayedByOneTurn);
+        if (state.fleets().stream().noneMatch(Fleet::inFlight) && state.cosmic().pirates().isEmpty()) { return; }
+        state.fleets().replaceAll(fleet -> fleet.inFlight() ? fleet.delayedByOneTurn() : fleet);
         state.updateCosmic(cosmic -> cosmic.movePirates(p -> p.rescheduled(p.arrivalTurn() + 1)));
         tellFleetOwners(state, TurnEvent.Cosmic.news(CosmicNews.STORM));
     }
 
     private void spacetimeQuake(GameState state) {
-        if (state.fleets().isEmpty() && state.cosmic().pirates().isEmpty()) { return; }
+        if (state.fleets().stream().noneMatch(Fleet::inFlight) && state.cosmic().pirates().isEmpty()) { return; }
         int next = state.turn() + 1;
         state.fleets().replaceAll(fleet -> fleet.acceleratedTo(halved(next, fleet.arrivalTurn())));
         state.updateCosmic(cosmic -> cosmic.movePirates(p -> p.rescheduled(halved(next, p.arrivalTurn()))));
@@ -115,8 +125,9 @@ final class CosmicEvents {
     }
 
     private void disappearance(GameState state, Random rng) {
-        if (state.fleets().isEmpty()) { return; }
-        Fleet fleet = state.fleets().get(rng.nextInt(state.fleets().size()));
+        List<Fleet> flying = state.fleets().stream().filter(Fleet::inFlight).toList();
+        if (flying.isEmpty()) { return; }
+        Fleet fleet = flying.get(rng.nextInt(flying.size()));
         int lost = 1 + rng.nextInt(Math.max(1, fleet.ships() / 2));
         int remaining = Math.max(0, fleet.ships() - lost);
         state.fleets().remove(fleet);
@@ -156,8 +167,20 @@ final class CosmicEvents {
         });
     }
 
-    /** One ship more per round for good, for a world of a random empire below the limit. */
+    /**
+     * One ship more per round for good, for a world of a random empire below the limit. In Extended the world gains a
+     * capacity point instead, which its owner may build ships with or expand on (User 04.12.2026).
+     */
     private void prosperity(GameState state, Random rng) {
+        if (state.ruleset().isExtended()) {
+            Map<Integer, Industry> industries = state.industries();
+            randomWorldOfRandomEmpire(state, rng, system -> industry(industries, system).belowMaximum()).ifPresent(system -> {
+                state.changeIndustryByEvent(system.id(), Industry::plusOneCapacity);
+                reports.appendEvent(state, requireOwner(system), new TurnEvent.Cosmic(CosmicNews.CAPACITY_GAIN, system.id(),
+                        system.name(), 0, 1, industry(industries, system).capacity() + 1, 0, ""));
+            });
+            return;
+        }
         randomWorldOfRandomEmpire(state, rng, system -> system.productionPerTurn() < PROSPERITY_LIMIT).ifPresent(system -> {
             CosmicNews reason = reason(rng, CosmicNews.PROSPERITY_REASONS);
             state.updateSystem(system.id(), current -> current.prosper(1));
@@ -173,6 +196,8 @@ final class CosmicEvents {
      */
     private void defection(GameState state, Random rng) {
         Map<Integer, List<StarSystem>> empires = empires(state, _ -> true);
+        // In Extended an empire with an ally has help enough; worlds defect only to empires that stand alone.
+        if (state.ruleset().isExtended()) { empires.keySet().removeIf(empire -> hasAlly(state, empire)); }
         if (empires.isEmpty()) { return; }
         int owner = weakerMoreOften(empires, rng.nextDouble());
         List<StarSystem> worlds = Objects.requireNonNull(empires.get(owner));
@@ -195,6 +220,67 @@ final class CosmicEvents {
         state.updateSystem(system.id(), current -> current.captureBy(owner, current.garrison()));
         reports.appendEvent(state, owner, new TurnEvent.Cosmic(reason, system.id(), system.name(), 0,
                 system.garrison(), system.productionPerTurn(), 0, ""));
+    }
+
+    private static boolean hasAlly(GameState state, int empire) {
+        return state.diplomacy().groupFor(empire).map(group -> group.members().size() > 1).orElse(false);
+    }
+
+    /** Extended: a world of a random empire loses the progress of its current expansion level. */
+    private void industrialAccident(GameState state, Random rng) {
+        Map<Integer, Industry> industries = state.industries();
+        randomWorldOfRandomEmpire(state, rng, system -> industry(industries, system).expansionProgress() > 0).ifPresent(system -> {
+            int lost = industry(industries, system).expansionProgress();
+            state.changeIndustryByEvent(system.id(), Industry::progressLost);
+            reports.appendEvent(state, requireOwner(system), new TurnEvent.Cosmic(CosmicNews.INDUSTRIAL_ACCIDENT,
+                    system.id(), system.name(), 0, lost, industry(industries, system).capacity(), 0, ""));
+        });
+    }
+
+    /** Extended: a world of a random empire finishes its current expansion level at once. */
+    private void technologyBoost(GameState state, Random rng) {
+        Map<Integer, Industry> industries = state.industries();
+        randomWorldOfRandomEmpire(state, rng, system -> industry(industries, system).expanding()).ifPresent(system -> {
+            state.changeIndustryByEvent(system.id(), Industry::levelFinished);
+            reports.appendEvent(state, requireOwner(system), new TurnEvent.Cosmic(CosmicNews.TECHNOLOGY_BOOST,
+                    system.id(), system.name(), 0, 1, industry(industries, system).capacity() + 1, 0, ""));
+        });
+    }
+
+    /**
+     * Extended: a world of a random empire serves as no intermediate station for two or three rounds. Fleets may
+     * still land there and wait; they fly on once it is back. Its owner and allies, who route through it, hear of it.
+     */
+    private void stationOutage(GameState state, Random rng) {
+        randomWorldOfRandomEmpire(state, rng, system -> !state.cosmic().stationDown(system.id(), state.turn() + 1))
+                .ifPresent(system -> {
+                    int availableAgain = state.turn() + 1 + STATION_OUTAGE_ROUNDS + rng.nextInt(2);
+                    state.updateCosmic(cosmic -> cosmic.failStation(system.id(), availableAgain));
+                    int owner = requireOwner(system);
+                    TurnEvent.Cosmic news = new TurnEvent.Cosmic(CosmicNews.STATION_OUTAGE, system.id(), system.name(),
+                            0, 0, 0, availableAgain - 1, "");
+                    state.players().stream().map(Player::id)
+                            .filter(player -> player == owner || state.allied(player, owner))
+                            .forEach(player -> reports.appendEvent(state, player, news));
+                });
+    }
+
+    /** Extended: one fleet in hyperspace skips its remaining stations and arrives in the next round. */
+    private void wormhole(GameState state, Random rng) {
+        int arrival = state.turn() + 2;
+        List<Fleet> candidates = state.fleets().stream()
+                .filter(fleet -> fleet.inFlight() && fleet.finalArrivalTurn() > arrival
+                        && fleet.fromSystemId() != fleet.destination() && !state.destroyed(fleet.destination()))
+                .toList();
+        if (candidates.isEmpty()) { return; }
+        Fleet fleet = candidates.get(rng.nextInt(candidates.size()));
+        state.replaceFleet(fleet.throughWormhole(arrival));
+        reports.appendEvent(state, fleet.ownerId(), new TurnEvent.Cosmic(CosmicNews.WORMHOLE, fleet.destination(),
+                name(state, fleet.destination()), fleet.localNo(), fleet.ships(), 0, arrival, ""));
+    }
+
+    private static Industry industry(Map<Integer, Industry> industries, StarSystem system) {
+        return Objects.requireNonNull(industries.get(system.id()), "every Extended system has an industry");
     }
 
     /** The empire a roll in [0, 1) picks when each one weighs one over its number of worlds. */
@@ -284,12 +370,15 @@ final class CosmicEvents {
         return false;
     }
 
-    /** Fleets bound for the destroyed system find nothing there and jump on to a random system. */
+    /**
+     * Fleets bound for the destroyed system find nothing there and jump on to a random system. In Extended a fleet may
+     * have waited there at a station; it jumps from the coming round, not from its long past arrival.
+     */
     private void panicJumps(GameState state, Random rng, int destroyed) {
         List<Fleet> bound = state.fleets().stream().filter(fleet -> fleet.toSystemId() == destroyed).toList();
         for (Fleet fleet : bound) {
             randomTarget(state, rng, destroyed).ifPresent(target -> {
-                int arrival = fleet.arrivalTurn() + state.travelRounds(destroyed, target);
+                int arrival = Math.max(fleet.arrivalTurn(), state.turn() + 1) + state.travelRounds(destroyed, target);
                 state.fleets().set(state.fleets().indexOf(fleet), fleet.panicJump(target, arrival));
                 reports.appendEvent(state, fleet.ownerId(), new TurnEvent.Cosmic(CosmicNews.PANIC_JUMP, destroyed,
                         name(state, destroyed), fleet.localNo(), fleet.ships(), 0, arrival, name(state, target)));

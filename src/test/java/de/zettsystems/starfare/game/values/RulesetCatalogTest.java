@@ -8,12 +8,21 @@ import static org.assertj.core.api.Assertions.*;
 class RulesetCatalogTest {
     private final RulesetCatalog catalog = RulesetCatalog.builtIn();
 
-    @Test void eachVariantHasExactlyOneVersion() {
+    /** User 04.12.2026: new games get Extended 2.1.0 with events; games stored with 2.0.0 keep loading without. */
+    @Test void eachVariantCreatesOneVersionAndExtendedStillLoadsItsVersionWithoutEvents() {
         var extended = catalog.find("extended").orElseThrow();
         assertThat(extended.defaultRef()).isEqualTo(RulesetRef.EXTENDED);
-        assertThat(extended.supportedVersions()).containsExactly(RulesetRef.EXTENDED.version());
+        assertThat(extended.supportedVersions()).containsExactlyInAnyOrder(RulesetRef.EXTENDED.version(),
+                RulesetRef.EXTENDED_WITHOUT_EVENTS.version());
+        assertThat(extended.creationChoices()).containsExactly(RulesetRef.EXTENDED);
         assertThat(extended.creationEnabled()).isTrue();
         assertThatCode(() -> catalog.requireCreatable(RulesetRef.EXTENDED)).doesNotThrowAnyException();
+        assertThatCode(() -> catalog.requireSupported(RulesetRef.EXTENDED_WITHOUT_EVENTS)).doesNotThrowAnyException();
+        assertThatThrownBy(() -> catalog.requireCreatable(RulesetRef.EXTENDED_WITHOUT_EVENTS))
+                .isInstanceOf(IllegalArgumentException.class);
+        assertThat(RulesetRef.EXTENDED.hasCosmicEvents()).isTrue();
+        assertThat(RulesetRef.EXTENDED_WITHOUT_EVENTS.hasCosmicEvents()).isFalse();
+        assertThat(RulesetRef.SECTOR_FORCES.hasCosmicEvents()).isTrue();
         var classic = catalog.find("classic").orElseThrow();
         assertThat(classic.supportedVersions()).containsExactly(RulesetRef.SECTOR_FORCES.version());
         assertThatCode(() -> catalog.requireCreatable(RulesetRef.SECTOR_FORCES)).doesNotThrowAnyException();

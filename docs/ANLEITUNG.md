@@ -105,7 +105,7 @@ Doppelten des normalen Werts.
 
 **Zufall**
 
-| Stufe | Kampfstärke | Ereignisse (klassisch) | Mehrere Angreifer |
+| Stufe | Kampfstärke | Ereignisse | Mehrere Angreifer |
 | --- | --- | --- | --- |
 | Kein | genau nach Stärke | keine | stärkster zuerst |
 | Wenig (Vorgabe) | ±5 % je Seite | selten | zufällige Reihenfolge |
@@ -118,10 +118,10 @@ In zehn Runden treten über die ganze Partie im Mittel etwa 0,8 (Wenig), 1,6 (Mi
 In den erweiterten Regeln kämpfen alle feindlichen Seiten gleichzeitig; dort wirkt
 die Stufe nur auf die Kampfstärke.
 
-**Details** (aufklappbar, nur bei klassischen Regeln)
+**Details** (aufklappbar)
 
-- Die **Galaxie-Ereignisse** einzeln, solange der Zufall nicht auf **Kein** steht.
-- **Spielende nach Runden**: aus oder 10–500 Runden.
+- Die **Galaxie-Ereignisse** einzeln, solange der Zufall nicht auf **Kein** steht; jede Regel bietet ihre eigenen.
+- **Spielende nach Runden** (nur Klassisch): aus oder 10–500 Runden.
 
 Fest eingestellt sind: Sieg mit 70 % aller Systeme, Zuschauer und Wiedereinstieg
 erlaubt, Schlachten zunächst mit Wiedergabe (eine gespeicherte persönliche
@@ -474,7 +474,7 @@ durch ihr Rundenlimit, gibt es keine Fortsetzung.
 der Computer dein Reich bis zum Ende der Partie. Anders als beim Verlassen kannst du
 nicht zurückkehren, auch wenn die Partie Wiedereinstieg erlaubt.
 
-## Galaxie-Ereignisse und Wertung (Klassisch)
+## Galaxie-Ereignisse und Wertung
 
 Nach dem C64-Klassiker Galactic Empire (1983). Wie oft Ereignisse eintreten, folgt der
 **Zufallsstufe** der Partie (Kein: nie, Wenig: etwa 0,8, Mittel: 1,6, Viel: 2,6 Ereignisse in zehn Runden). Unter
@@ -510,6 +510,21 @@ Ticker-Karten:
 Verstärkung, Aufschwung und Überläufer erfährt nur das Reich, das sie bekommt; der
 Rundendurchgang zeigt sie am System („+8“, „+1 Prod.“, „beigetreten“). Gewinne und Verluste
 teilen sich die Häufigkeit oben: Es gibt dadurch nicht mehr Ereignisse, nur mehr verschiedene.
+
+**In den erweiterten Regeln** gibt es dieselben Ereignisse, angepasst an Industrie und Stationen, und vier eigene; die
+Häufigkeit oben bleibt gleich, die Ereignisse teilen sie sich nur anders auf:
+
+- Stürme, Raum-Zeit-Erschütterung und Verschwinden treffen nur Flotten im Flug, nicht solche, die an einer Station
+  warten. Die Erschütterung verkürzt die ganze Reise entsprechend.
+- **Aufschwung** gibt dem System einen Punkt Kapazität mehr (höchstens 50).
+- **Überläufer** schließen sich nur Reichen ohne Bündnispartner an.
+- **Industrieunfall:** Ein System verliert den Fortschritt seiner laufenden Ausbaustufe.
+- **Technologieschub:** Die laufende Ausbaustufe eines Systems ist sofort fertig.
+- **Stationsausfall:** Ein System dient zwei bis drei Runden nicht als Zwischenstation. Flotten können dort noch
+  landen und starten, fliegen aber erst weiter, wenn es wieder geht. Besitzer und Bündnispartner erfahren es.
+- **Wurmloch:** Eine Flotte im Flug überspringt alle restlichen Stationen und kommt in der nächsten Runde am Ziel an.
+
+Erweiterte Partien, die vor diesen Ereignissen begonnen haben, laufen ohne sie zu Ende.
 
 **Spielende nach Runden** (10 bis 500): Erreicht bis dahin niemand die Siegschwelle, endet
 die Partie nach der letzten Runde. Es gewinnt die höchste Wertung: 400 Punkte je System,
@@ -560,8 +575,8 @@ in ihrem Rahmen. Im eigenen Start bündelt **Mein Bereich** Lobby und Archiv.
 ## Erweiterte Regeln
 
 Erweitert ist Klassisch plus vier Dinge: ausbaubare Industrie, begrenzte Flugreichweite
-mit Zwischenstationen, Bündnisse und gemeinsame Schlachten. Ereignisse, Startausgleich nach
-Lage und Rundenlimit gibt es nur in Klassisch. Partien der früheren erweiterten Fassungen
+mit Zwischenstationen, Bündnisse und gemeinsame Schlachten. Galaxie-Ereignisse gibt es auch hier
+(eigene Auswahl, siehe oben); Startausgleich nach Lage und Rundenlimit nur in Klassisch. Partien der früheren erweiterten Fassungen
 1.x lassen sich nicht mehr öffnen.
 
 ### Industrie

@@ -22,12 +22,13 @@ Every game stores its variant and rule version.
 | Variant | Status |
 |---|---|
 | **Classic** (`classic`) | Playable, rules 1.0.0 |
-| **Extended** (`extended`) | Playable, rules 2.0.0 (Classic plus industrial expansion, flight range with stations, alliances and coalition combat); alpha stage inside the platform host |
+| **Extended** (`extended`) | Playable, rules 2.1.0 (Classic plus industrial expansion, flight range with stations, alliances, coalition combat and random events of its own); alpha stage inside the platform host |
 
 The classic rules are the compact core of conquest and fleet movement. The
 extended rules add industrial expansion, limited flight range, alliances and
 coalition combat. In code, commands and stored rule versions the extended rules carry
-the technical key `extended` (`extended/2.0.0`).
+the technical key `extended` (`extended/2.1.0`; games stored with `extended/2.0.0` keep
+loading and stay without random events).
 
 Starfare is an independent hobby project. It is not affiliated with or endorsed
 by the publishers or rights holders of *Sector Forces* or *Galactic Empire*; their
@@ -62,8 +63,9 @@ complete game.
 ## Game variants and rule versions
 
 Choose the rules first in the new-game dialog: **Classic** (rules **1.0.0**) is preselected,
-**Extended** uses rules **2.0.0**; each variant has exactly one version and the dialog
-shows no version number. Inside the games platform host each variant has a stage the
+**Extended** uses rules **2.1.0**; new games get exactly one version per variant and the
+dialog shows no version number. Extended games stored with 2.0.0 still load and play on
+without random events. Inside the games platform host each variant has a stage the
 platform keeps (alpha, beta, production; Extended starts in alpha): the platform decides
 who may use it, the rules card marks alpha and beta variants, and an account that may no
 longer use a variant loses access to its games, running ones included. In Starfare's own
@@ -741,7 +743,7 @@ The opt-in `strategyBenchmark` task runs Classic and Extended games through the 
 turn engines without Spring, PostgreSQL, a browser or audio. Running the tooling does
 not alter stored games or their AI selections. Modes are `matrix` (default),
 `multiplayer`, `decision`, `alliance` and `strength`; `--rules=classic` selects Classic
-1.0.0, `--rules=extended` Extended 2.0.0.
+1.0.0, `--rules=extended` Extended 2.1.0.
 
 ```powershell
 # Pairwise matches, with both seat assignments for every pair.

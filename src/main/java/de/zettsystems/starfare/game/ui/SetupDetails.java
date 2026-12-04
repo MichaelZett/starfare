@@ -6,6 +6,7 @@ import com.vaadin.flow.component.details.Details;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.textfield.IntegerField;
 import de.zettsystems.starfare.game.values.CosmicEvent;
+import de.zettsystems.starfare.game.values.RulesetRef;
 import de.zettsystems.starfare.game.values.SectorOptions;
 import de.zettsystems.starfare.i18n.I18n;
 
@@ -18,8 +19,9 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 /**
- * Collapsed details of a classic game after Galactic Empire (1983): which cosmic events may strike and a round
- * limit with a score. How often events strike follows the chosen randomness.
+ * Collapsed details after Galactic Empire (1983): which cosmic events may strike and, in Classic, a round limit with a
+ * score. How often events strike follows the chosen randomness. Each rule offers its own events (User 04.12.2026);
+ * what the host switched off stays off when the rules change.
  */
 final class SetupDetails extends Details {
     static final int DEFAULT_ROUND_LIMIT = 60;
@@ -34,20 +36,29 @@ final class SetupDetails extends Details {
     private final CheckboxGroup<CosmicEvent> events = new CheckboxGroup<>(I18n.t(UiTexts.SECTOR_EVENTS_CHOICE));
     private final Checkbox roundLimitEnabled = new Checkbox(I18n.t(UiTexts.SECTOR_ROUND_LIMIT));
     private final IntegerField roundLimit = new IntegerField(I18n.t(UiTexts.SECTOR_ROUND_LIMIT_LAST));
+    /** Events the host switched off, also those the current rules do not offer. */
+    private final EnumSet<CosmicEvent> switchedOff = EnumSet.noneOf(CosmicEvent.class);
+    private RulesetRef rules = RulesetRef.SECTOR_FORCES;
 
     SetupDetails() {
         super(I18n.t(UiTexts.SETUP_SECTION_DETAILS));
         addClassName("setup-details");
         setId("setup-details");
         events.setId("sector-events");
-        events.setItems(CosmicEvent.values());
+        events.setItems(offered());
         events.setItemLabelGenerator(SetupDetails::label);
-        events.setValue(EnumSet.allOf(CosmicEvent.class));
+        events.setValue(offered());
         events.setItemEnabledProvider(event -> event != CosmicEvent.PIRATES
                 || events.getValue().contains(CosmicEvent.SUPERNOVA));
         com.vaadin.flow.component.shared.Tooltip.forComponent(events).setText(I18n.t(UiTexts.SECTOR_EVENTS_HINT));
         // refreshAll() would rebuild the boxes and drop the selection; only the pirates depend on another box.
-        events.addValueChangeListener(_ -> events.getDataProvider().refreshItem(CosmicEvent.PIRATES));
+        events.addValueChangeListener(change -> {
+            EnumSet<CosmicEvent> shownOff = offered();
+            shownOff.removeAll(change.getValue());
+            switchedOff.removeAll(offered());
+            switchedOff.addAll(shownOff);
+            events.getDataProvider().refreshItem(CosmicEvent.PIRATES);
+        });
         roundLimitEnabled.setId("sector-round-limit-enabled");
         com.vaadin.flow.component.shared.Tooltip.forComponent(roundLimitEnabled).setText(I18n.t(UiTexts.SECTOR_ROUND_LIMIT_HINT));
         roundLimit.setId("sector-round-limit");
@@ -68,13 +79,34 @@ final class SetupDetails extends Details {
         roundLimitEnabled.setHelperText(shown ? I18n.t(UiTexts.SECTOR_ROUND_LIMIT_HINT) : null);
     }
 
+    /** Offers the events of the rules, keeps what was switched off, and the round limit only in Classic. */
+    void showRules(RulesetRef chosen) {
+        if (chosen.equals(rules)) { return; }
+        rules = chosen;
+        EnumSet<CosmicEvent> on = offered();
+        on.removeAll(switchedOff);
+        events.setItems(offered());
+        events.setValue(on);
+        roundLimitEnabled.setVisible(chosen.usesSectorOptions());
+        roundLimit.setVisible(chosen.usesSectorOptions());
+    }
+
+    private EnumSet<CosmicEvent> offered() {
+        EnumSet<CosmicEvent> offered = EnumSet.noneOf(CosmicEvent.class);
+        Arrays.stream(CosmicEvent.values()).filter(event -> event.availableIn(rules)).forEach(offered::add);
+        return offered;
+    }
+
     /** Single events only matter when the randomness lets events strike at all. */
     void showEvents(boolean shown) {
         events.setVisible(shown);
     }
 
+    /** Every event that is not switched off; the rules decide which of them can strike. */
     Set<CosmicEvent> chosenEvents() {
-        return events.getValue().isEmpty() ? EnumSet.noneOf(CosmicEvent.class) : EnumSet.copyOf(events.getValue());
+        EnumSet<CosmicEvent> chosen = EnumSet.allOf(CosmicEvent.class);
+        chosen.removeAll(switchedOff);
+        return chosen;
     }
 
     /**
@@ -99,13 +131,14 @@ final class SetupDetails extends Details {
         String off = choices.get(EVENTS_OFF);
         String on = choices.get(LEGACY_EVENTS_ON);
         if (off != null) {
-            EnumSet<CosmicEvent> chosen = EnumSet.allOf(CosmicEvent.class);
-            chosen.removeAll(named(off));
-            events.setValue(chosen);
+            switchOff(named(off));
         } else if (on != null) {
-            EnumSet<CosmicEvent> chosen = named(on);
-            chosen.addAll(ADDED_IN_K10);
-            events.setValue(chosen);
+            // Only the classic events of then could be switched off; everything added since starts switched on.
+            EnumSet<CosmicEvent> legacyOff = EnumSet.noneOf(CosmicEvent.class);
+            Arrays.stream(CosmicEvent.values()).filter(event -> event.availableIn(RulesetRef.SECTOR_FORCES)).forEach(legacyOff::add);
+            legacyOff.removeAll(named(on));
+            legacyOff.removeAll(ADDED_IN_K10);
+            switchOff(legacyOff);
         }
         NewGamePanel.number(choices, "roundLimit").ifPresent(last -> {
             boolean limited = last >= SectorOptions.MIN_ROUND_LIMIT && last <= SectorOptions.MAX_ROUND_LIMIT;
@@ -114,6 +147,14 @@ final class SetupDetails extends Details {
                 roundLimit.setValue(last);
             }
         });
+    }
+
+    private void switchOff(Set<CosmicEvent> off) {
+        switchedOff.clear();
+        switchedOff.addAll(off);
+        EnumSet<CosmicEvent> on = offered();
+        on.removeAll(off);
+        events.setValue(on);
     }
 
     private static EnumSet<CosmicEvent> named(String names) {
@@ -142,6 +183,10 @@ final class SetupDetails extends Details {
             case REINFORCEMENTS -> UiTexts.SECTOR_EVENT_REINFORCEMENTS;
             case PROSPERITY -> UiTexts.SECTOR_EVENT_PROSPERITY;
             case DEFECTION -> UiTexts.SECTOR_EVENT_DEFECTION;
+            case INDUSTRIAL_ACCIDENT -> UiTexts.SECTOR_EVENT_INDUSTRIAL_ACCIDENT;
+            case STATION_OUTAGE -> UiTexts.SECTOR_EVENT_STATION_OUTAGE;
+            case WORMHOLE -> UiTexts.SECTOR_EVENT_WORMHOLE;
+            case TECHNOLOGY_BOOST -> UiTexts.SECTOR_EVENT_TECHNOLOGY_BOOST;
         });
     }
 }

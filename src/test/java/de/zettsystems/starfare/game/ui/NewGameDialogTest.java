@@ -138,7 +138,8 @@ class NewGameDialogTest extends AbstractBrowserlessTest {
         loginAsNewPlayer("Sector Host");
         openDialog();
         details().setOpened(true);
-        assertThat(events().getValue()).containsExactlyInAnyOrder(CosmicEvent.values());
+        assertThat(events().getValue()).containsExactlyInAnyOrder(java.util.Arrays.stream(CosmicEvent.values())
+                .filter(event -> event.availableIn(RulesetRef.SECTOR_FORCES)).toArray(CosmicEvent[]::new));
         events().deselect(CosmicEvent.SUPERNOVA);
         assertThat(events().getItemEnabledProvider().test(CosmicEvent.PIRATES)).as("pirates need the supernova").isFalse();
         events().deselect(CosmicEvent.SPACEPORT_QUAKE);
@@ -150,16 +151,24 @@ class NewGameDialogTest extends AbstractBrowserlessTest {
         assertThat(find(CheckboxGroup.class).withId("sector-events").all()).as("no events without chance").isEmpty();
         randomness().setValue(RandomnessLevel.HIGH);
         assertThat(events().isVisible()).isTrue();
+        // User 04.12.2026: Extended offers its events too, its own four among them, but no round limit.
         chooseVariant(RulesetRef::isExtended);
-        assertThat(find(Details.class).withId("setup-details").all()).as("extended games have none of these").isEmpty();
+        assertThat(events().isVisible()).isTrue();
+        assertThat(events().getValue()).as("what was switched off stays off").doesNotContain(CosmicEvent.SUPERNOVA)
+                .contains(CosmicEvent.WORMHOLE, CosmicEvent.STATION_OUTAGE);
+        assertThat(find(Checkbox.class).withId("sector-round-limit-enabled").all()).isEmpty();
+        events().deselect(CosmicEvent.WORMHOLE);
         chooseVariant(ref -> ref == RulesetRef.SECTOR_FORCES);
+        assertThat(events().getValue()).doesNotContain(CosmicEvent.WORMHOLE, CosmicEvent.SUPERNOVA)
+                .contains(CosmicEvent.COSMIC_STORM);
         test(computers()).selectItem("1");
 
         GameId id = create();
 
         assertThat(registry.readState(id, GameState::sectorOptions)).isEqualTo(new SectorOptions(EventFrequency.FREQUENT,
                 EnumSet.of(CosmicEvent.COSMIC_STORM, CosmicEvent.SPACETIME_QUAKE, CosmicEvent.DISAPPEARANCE,
-                        CosmicEvent.PIRATES, CosmicEvent.REINFORCEMENTS, CosmicEvent.PROSPERITY, CosmicEvent.DEFECTION),
+                        CosmicEvent.PIRATES, CosmicEvent.REINFORCEMENTS, CosmicEvent.PROSPERITY, CosmicEvent.DEFECTION,
+                        CosmicEvent.INDUSTRIAL_ACCIDENT, CosmicEvent.STATION_OUTAGE, CosmicEvent.TECHNOLOGY_BOOST),
                 true, 40));
         assertThat(registry.readState(id, GameState::combatRandomnessPercent)).isEqualTo(20);
     }

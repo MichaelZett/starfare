@@ -33,8 +33,13 @@ public final class RulesetTurnEngine implements TurnEngine {
     @Autowired
     public RulesetTurnEngine(RulesetCatalog catalog, List<RulesetRoundImplementation> implementations,
                              @Value("${starfare.timing.slow-round-ms:1000}") long slowRoundMillis) {
-        this(catalog, implementations.stream().collect(Collectors.toMap(
-                RulesetRoundImplementation::ruleset, Function.identity())), slowRoundMillis);
+        this(catalog, engines(implementations), slowRoundMillis);
+    }
+
+    private static Map<RulesetRef, TurnEngine> engines(List<RulesetRoundImplementation> implementations) {
+        return implementations.stream().flatMap(implementation -> implementation.rulesets().stream()
+                .map(ref -> Map.entry(ref, (TurnEngine) implementation)))
+                .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
     }
 
     RulesetTurnEngine(RulesetCatalog catalog, List<RulesetRoundImplementation> implementations) {

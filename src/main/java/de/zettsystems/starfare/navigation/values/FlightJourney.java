@@ -44,5 +44,7 @@ public record FlightJourney(List<Integer> stations, int legIndex, Phase phase, i
     public FlightJourney block() { return new FlightJourney(stations, legIndex, Phase.BLOCKED, readyTurn, finalArrivalTurn, returningHome, deepSpace); }
     public FlightJourney resume(int ready, int arrival) { return new FlightJourney(stations, legIndex, Phase.STATION, ready, arrival, returningHome, deepSpace); }
     public FlightJourney depart(int arrival) { return new FlightJourney(stations, legIndex + 1, Phase.FLYING, 0, arrival, returningHome, deepSpace); }
+    /** The flight takes {@code rounds} fewer to its destination (a space-time quake shortened the current leg). */
+    public FlightJourney quickened(int rounds) { return new FlightJourney(stations, legIndex, phase, readyTurn, finalArrivalTurn - rounds, returningHome, deepSpace); }
     public FlightJourney delayed() { return new FlightJourney(stations, legIndex, phase, readyTurn == 0 ? 0 : readyTurn + 1, finalArrivalTurn + 1, returningHome, deepSpace); }
 }

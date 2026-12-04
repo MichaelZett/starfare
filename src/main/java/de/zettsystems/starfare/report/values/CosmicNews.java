@@ -45,7 +45,17 @@ public enum CosmicNews {
     /** The neutral system defected to the own empire with its garrison of {@code ships}. */
     DEFECTORS,
     /** The neutral system voted to join the own empire with its garrison of {@code ships}. */
-    REFERENDUM;
+    REFERENDUM,
+    /** Extended prosperity: the own system gained {@code ships} capacity points, {@code remaining} now. */
+    CAPACITY_GAIN,
+    /** Extended: the own system lost {@code ships} points of progress of its current level; capacity {@code remaining}. */
+    INDUSTRIAL_ACCIDENT,
+    /** Extended: the current level of the own system is finished at once; capacity {@code remaining} now. */
+    TECHNOLOGY_BOOST,
+    /** Extended: the system serves as no intermediate station up to and including {@code round}. */
+    STATION_OUTAGE,
+    /** Extended: the own fleet {@code fleetNo} skipped its remaining stations and reaches the system in {@code round}. */
+    WORMHOLE;
 
     /** Kinds that bring the receiver ships, production or a system; one is drawn per event as its reason. */
     public static final List<CosmicNews> REINFORCEMENT_REASONS = List.of(WAR_FEVER, VOLUNTEERS, MERCENARIES);

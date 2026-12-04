@@ -19,6 +19,19 @@ class CosmicNewsTextsTest {
         }
     }
 
+    /** User 04.12.2026: the events of the extended rules name what changed and until when. */
+    @Test
+    void theExtendedEventsNameWhatChanged() {
+        assertThat(RoundEventTexts.text(new TurnEvent.Cosmic(CosmicNews.STATION_OUTAGE, 7, "Deneb", 0, 0, 0, 9, ""), false))
+                .contains("Stationsausfall", "Deneb", "Runde 9");
+        assertThat(RoundEventTexts.text(new TurnEvent.Cosmic(CosmicNews.WORMHOLE, 7, "Deneb", 3, 12, 0, 9, ""), false))
+                .contains("Wurmloch", "F3", "Deneb", "Runde 9");
+        assertThat(RoundEventTexts.text(new TurnEvent.Cosmic(CosmicNews.TECHNOLOGY_BOOST, 7, "Deneb", 0, 1, 12, 0, ""), false))
+                .contains("Technologieschub", "Deneb", "12");
+        assertThat(RoundEventTexts.text(new TurnEvent.Cosmic(CosmicNews.INDUSTRIAL_ACCIDENT, 7, "Deneb", 0, 4, 12, 0, ""), false))
+                .contains("Industrieunfall", "4 Punkte");
+    }
+
     @Test
     void refugeesNameFleetTargetAndArrival() {
         String text = RoundEventTexts.text(new TurnEvent.Cosmic(CosmicNews.REFUGEES, 7, "Deneb", 3, 12, 0, 9, "Wega"), false);

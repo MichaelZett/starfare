@@ -309,7 +309,7 @@ class CosmicEventsTest {
         state.addFleet(1, 1, 3, 5);
         int arrival = fleet(state, 1).arrivalTurn();
 
-        scripted(List.of(state.sectorOptions().chance(CosmicEvent.COSMIC_STORM)), List.of()).resolve(state);
+        scripted(List.of(state.sectorOptions().chance(CosmicEvent.COSMIC_STORM, state.ruleset())), List.of()).resolve(state);
 
         assertThat(fleet(state, 1).arrivalTurn()).isEqualTo(arrival);
         assertThat(news(state, 1)).isEmpty();

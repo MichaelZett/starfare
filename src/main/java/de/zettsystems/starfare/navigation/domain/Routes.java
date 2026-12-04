@@ -16,6 +16,13 @@ public final class Routes {
         StarSystem station = state.systems().stream().filter(candidate -> candidate.id() == system).findFirst().orElse(null);
         return station != null && (Objects.equals(station.ownerId(), owner) || state.allied(owner, station.ownerId()));
     }
+    /**
+     * Whether the system may serve as an intermediate station: allowed as a station and not out after a station
+     * outage (User 04.12.2026). A fleet may still land there and start from there; it only cannot fly on.
+     */
+    public static boolean waypointAllowed(GameState state, int owner, int system) {
+        return stationAllowed(state, owner, system) && !state.cosmic().stationDown(system, state.turn());
+    }
     public static boolean withinRange(GameState state, int from, int to) {
         if (state.systems().stream().noneMatch(system -> system.id() == from) || state.systems().stream().noneMatch(system -> system.id() == to)) { return false; }
         return !limited(state) || state.distance(from, to) <= state.navigationSettings().orElseThrow().range();
@@ -57,9 +64,11 @@ public final class Routes {
     public static Map<Integer, Map<Integer, Integer>> reachableRounds(GameState state, int owner) {
         Set<Integer> stations = stations(state, owner);
         if (stations.isEmpty()) { return Map.of(); }
+        Set<Integer> waypoints = new HashSet<>(stations);
+        waypoints.removeIf(id -> state.cosmic().stationDown(id, state.turn()));
         var edges = travelEdges(state);
         Map<Integer, Map<Integer, Integer>> routes = new HashMap<>();
-        for (int source : stations) { routes.put(source, shortestRounds(source, stations, edges, new HashMap<>())); }
+        for (int source : stations) { routes.put(source, shortestRounds(source, waypoints, edges, new HashMap<>())); }
         return Map.copyOf(routes);
     }
 
@@ -85,7 +94,7 @@ public final class Routes {
         costs.put(from, 0);
         stops.put(from, -1);
         while (true) {
-            Integer current = costs.keySet().stream().filter(id -> stations.contains(id) && !visited.contains(id))
+            Integer current = costs.keySet().stream().filter(id -> (id == from || stations.contains(id)) && !visited.contains(id))
                     .min(Comparator.comparingInt((Integer id) -> costs.getOrDefault(id, Integer.MAX_VALUE))
                             .thenComparingInt(Integer::intValue)).orElse(null);
             if (current == null) { break; }
@@ -172,7 +181,7 @@ public final class Routes {
             Collections.reverse(path); return List.copyOf(path);
         }
         private boolean usable(int current, int target) {
-            return !visited.contains(target) && (target == to || stationAllowed(state, owner, target))
+            return !visited.contains(target) && (target == to || waypointAllowed(state, owner, target))
                     && withinRange(state, current, target);
         }
     }

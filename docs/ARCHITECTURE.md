@@ -18,10 +18,13 @@ this document covers the structural decisions.
 `RulesetRef` stores a stable variant ID and rule version independently of the
 application release. Starfare implements SectorForces (after Galactic Empire, 1983) with two
 variants. Classic ("Klassisch") uses
-`classic / 1.0.0`, Extended ("Erweitert") `extended / 2.0.0`; the display names do
+`classic / 1.0.0`, Extended ("Erweitert") `extended / 2.1.0`; the display names do
 not change the stored identity. `RulesetCatalog` holds localized name and
 description keys, supported versions and availability for new-game creation.
-Each variant has exactly one supported version; the extended versions 1.0.0 to
+New games get exactly one version per variant. Extended also still supports 2.0.0
+(`RulesetRef.EXTENDED_WITHOUT_EVENTS`): games stored before its random events load and play
+on without them (`RulesetRef.hasCosmicEvents`); `ExtendedTurnEngine` resolves both through
+`RulesetRoundImplementation.rulesets()`. The extended versions 1.0.0 to
 1.3.0-r1 were removed with their turn engines, and their stored games no longer load
 (`RetiredRulesPlatformTest`). Inside the platform host each variant has a
 stage the platform keeps (games-platform-api 0.5.0 and later; `variants=classic:PRODUCTION,
@@ -44,7 +47,7 @@ mutating the registry state or saving a new game.
 It dispatches by the full reference to registered `RulesetRoundImplementation`
 beans. `DefaultTurnEngine` implements Classic 1.0.0 and keeps the frozen
 Classic pipeline through `RoundPipeline`. `ExtendedTurnEngine` implements Extended
-2.0.0 with the same order/arrival/victory sequence, its own AI planning and industrial
+2.1.0 (and the stored 2.0.0) with the same order/arrival/victory sequence, its own AI planning and industrial
 production. Every
 supported reference needs an explicit registered round implementation; incomplete registrations fail during application startup.
 The isolated third-variant tests verify extensibility without shipping another
@@ -200,7 +203,7 @@ battles do not reveal the industrial details. Observers and archives are read-on
 The BASELINE branch of `DefaultExtendedPlanning` uses filtered views, allocating one third of capacity
 to expansion in safe systems and all output to ships near known enemies.
 
-Extended 2.0.0 has no metal, mining, recycling, colonies, population or ship research;
+Extended has no metal, mining, recycling, colonies, population or ship research;
 expansion is the only economic decision.
 
 ## Classic compatibility contract
@@ -927,10 +930,10 @@ all browser acceptance tests.
 
 ## Creating Extended games
 
-`RulesetCatalog.builtIn()` holds exactly one version per variant: `classic / 1.0.0` and
-`extended / 2.0.0`; Classic stays first and therefore preselected in the new-game
-dialog. `RulesetDefinition.creatableVersions` and `supportedVersions` both contain only
-that version; `requireCreatable` applies the same choice to registry creation, and
+`RulesetCatalog.builtIn()` creates exactly one version per variant: `classic / 1.0.0` and
+`extended / 2.1.0`; Classic stays first and therefore preselected in the new-game
+dialog. `RulesetDefinition.creatableVersions` contains only that version, Extended's
+`supportedVersions` also `2.0.0` for stored games without events; `requireCreatable` applies the same choice to registry creation, and
 `SetupCards.rules` shows one card per variant without a version number.
 Templates and rematches use the current rules of their variant. `DefaultGameRegistry.createGame`
 initializes industry and the calibrated range directly after galaxy generation, so lobby

@@ -57,9 +57,9 @@ public record SectorOptions(EventFrequency eventFrequency, Set<CosmicEvent> enab
         return active;
     }
 
-    /** Chance of the event in one round, 0 when it is switched off. */
-    public double chance(CosmicEvent event) {
-        return enabled(event) ? eventFrequency.scale(event.baseChance()) : 0.0;
+    /** Chance of the event in one round under the given rules, 0 when it is switched off or unknown there. */
+    public double chance(CosmicEvent event, RulesetRef rules) {
+        return enabled(event) ? eventFrequency.scale(event.baseChance(rules)) : 0.0;
     }
 
     /**

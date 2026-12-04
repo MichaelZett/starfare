@@ -157,10 +157,13 @@ final class NewGamePanel extends Div {
         inviteOnly.setVisible(humanCount() > 1);
     }
 
+    /** Classic always has details (round limit); Extended only when its events can strike (User 04.12.2026). */
     private void refreshDetails() {
-        boolean classic = chosenRuleset().usesSectorOptions();
-        details.setVisible(classic);
-        details.showEvents(classic && chosenRandomness().hasEvents());
+        RulesetRef chosen = chosenRuleset();
+        boolean events = chosen.hasCosmicEvents() && chosenRandomness().hasEvents();
+        details.showRules(chosen);
+        details.setVisible(chosen.usesSectorOptions() || events);
+        details.showEvents(events);
     }
 
     int playerCount() {

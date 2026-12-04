@@ -38,6 +38,19 @@ public record Fleet(
         return new Fleet(globalId, ownerId, localNo, fromSystemId, toSystemId, survivors, launchTurn, arrivalTurn, journey, beneficiaryId);
     }
     public boolean inFlight() { return journey == null || journey.flying(); }
+    /** Where the fleet is bound in the end: the last station of its itinerary, or its target. */
+    public int destination() { return journey == null ? toSystemId : journey.destination(); }
+    /** When the fleet arrives at its destination, stops included. */
+    public int finalArrivalTurn() { return journey == null ? arrivalTurn : journey.finalArrivalTurn(); }
+    /**
+     * A wormhole carried the fleet past its remaining stations (User 04.12.2026): it flies straight to its destination
+     * and arrives at {@code arrival}. With an itinerary the jump counts as Deep Space, which knows no range.
+     */
+    public Fleet throughWormhole(int arrival) {
+        FlightJourney jump = journey == null ? null : new FlightJourney(java.util.List.of(fromSystemId, journey.destination()), 1,
+                FlightJourney.Phase.FLYING, 0, arrival, journey.returningHome(), true);
+        return new Fleet(globalId, ownerId, localNo, fromSystemId, destination(), ships, launchTurn, arrival, jump, beneficiaryId);
+    }
     /** Launched through Deep Space: one direct leg without range or stations. */
     public boolean viaDeepSpace() { return journey != null && journey.viaDeepSpace(); }
     /** A hostile intermediate arrival ends the itinerary at the site of combat. */
@@ -92,10 +105,14 @@ public record Fleet(
         return new Fleet(globalId, ownerId, localNo, fromSystemId, toSystemId, ships, launchTurn, arrivalTurn,
                 new FlightJourney(route.stations(), route.legIndex(), FlightJourney.Phase.BLOCKED, Math.max(1, route.readyTurn()), route.finalArrivalTurn(), true, route.deepSpace()), beneficiaryId);
     }
-    /** A space-time quake shortens the flight; only SectorForces fleets without an itinerary are affected. */
+    /**
+     * A space-time quake shortens the current flight; a fleet waiting at a station is not in hyperspace and stays. An
+     * itinerary arrives at its destination as many rounds earlier.
+     */
     public Fleet acceleratedTo(int arrival) {
-        if (journey != null || arrival > arrivalTurn) { return this; }
-        return new Fleet(globalId, ownerId, localNo, fromSystemId, toSystemId, ships, launchTurn, arrival, null, beneficiaryId);
+        if (!inFlight() || arrival > arrivalTurn) { return this; }
+        FlightJourney quickened = journey == null ? null : journey.quickened(arrivalTurn - arrival);
+        return new Fleet(globalId, ownerId, localNo, fromSystemId, toSystemId, ships, launchTurn, arrival, quickened, beneficiaryId);
     }
 
     /** The target exploded: the navigation computer panics and jumps from there to another system. */

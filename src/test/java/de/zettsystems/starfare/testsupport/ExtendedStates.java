@@ -28,7 +28,9 @@ public final class ExtendedStates {
     private static GameState ready(boolean tutorial) {
         GameState state = new GameState();
         state.resetForNewGame();
-        state.rememberSetup(GameSetup.defaults().selectRuleset(RulesetRef.EXTENDED).chooseTutorial(tutorial));
+        // Random events stay off, so the rounds of a test resolve the same every time; event tests switch them on.
+        state.rememberSetup(GameSetup.defaults().selectRuleset(RulesetRef.EXTENDED).chooseTutorial(tutorial)
+                .chooseEvents(java.util.Set.of()));
         state.players().addAll(List.of(new Player(1, "Human", false, "#111111"), new Player(2, "Opponent", false, "#222222")));
         state.systems().add(new StarSystem(1, "Alpha", 100, 100, 1, 12, 10, false));
         state.systems().add(new StarSystem(2, "Beta", 200, 100, 1, 3, 4, false));

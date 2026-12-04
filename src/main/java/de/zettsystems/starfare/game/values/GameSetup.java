@@ -159,13 +159,16 @@ public record GameSetup(
     }
 
     /**
-     * Classic options after Galactic Empire: the events at the frequency of the randomness level, the start
-     * balance and the round limit. Other rules have none of them.
+     * Options after Galactic Empire: the events at the frequency of the randomness level, in Classic also the start
+     * balance and the round limit. Extended has the events from 2.1.0 (User 04.12.2026), but neither balance nor limit.
      */
     public SectorOptions sectorOptions() {
-        if (!ruleset().usesSectorOptions()) {
-            return SectorOptions.none();
+        if (ruleset().usesSectorOptions()) {
+            return new SectorOptions(randomness().eventFrequency(), enabledEvents(), true, roundLimit);
         }
-        return new SectorOptions(randomness().eventFrequency(), enabledEvents(), true, roundLimit);
+        if (ruleset().hasCosmicEvents()) {
+            return new SectorOptions(randomness().eventFrequency(), enabledEvents(), false, 0);
+        }
+        return SectorOptions.none();
     }
 }

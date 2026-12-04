@@ -44,4 +44,22 @@ class IndustryTest {
         assertThat(EconomyRules.expansionCost(14)).isEqualTo(20);
         assertThat(EconomyRules.expansionCost(25)).isEqualTo(50);
     }
+
+    /** User 04.12.2026: prosperity and the technology boost add a point, an industrial accident takes the progress. */
+    @Test void eventsAddAPointOrTakeTheProgressWithinTheLimits() {
+        Industry industry = new Industry(10, 3, 9);
+        assertThat(industry.plusOneCapacity()).isEqualTo(new Industry(11, 3, 9));
+        assertThat(industry.levelFinished()).isEqualTo(new Industry(11, 3, 0));
+        assertThat(industry.progressLost()).isEqualTo(new Industry(10, 3, 0));
+        assertThat(new Industry(10, 0, 9).expanding()).isFalse();
+        assertThat(industry.expanding()).isTrue();
+        assertThat(new Industry(19, 2, 36).plusOneCapacity()).as("the progress counts towards the next level")
+                .isEqualTo(new Industry(20, 2, 36));
+        assertThat(new Industry(49, 5, 90).plusOneCapacity()).as("nothing left to build at the maximum")
+                .isEqualTo(new Industry(EconomyRules.MAX_CAPACITY, 0, 0));
+        Industry full = Industry.establish(EconomyRules.MAX_CAPACITY);
+        assertThat(full.belowMaximum()).isFalse();
+        assertThat(full.plusOneCapacity()).isEqualTo(full);
+        assertThat(full.levelFinished()).isEqualTo(full);
+    }
 }

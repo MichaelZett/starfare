@@ -92,7 +92,7 @@ final class RoundWalkthrough {
             case DISAPPEARANCE -> ownFleet(ownFleets, cosmic.fleetNo())
                     .map(fleet -> new MapMarks(Map.of(fleet.globalId(), loss(cosmic)), Map.of(), fleet.globalId()))
                     .orElseGet(() -> systemMark(step, loss(cosmic)));
-            case SPACEPORT_QUAKE_LIGHT, SPACEPORT_QUAKE_HEAVY -> systemMark(step, loss(cosmic));
+            case SPACEPORT_QUAKE_LIGHT, SPACEPORT_QUAKE_HEAVY, INDUSTRIAL_ACCIDENT -> systemMark(step, loss(cosmic));
             case REFUGEES, PANIC_JUMP -> ownFleet(ownFleets, cosmic.fleetNo())
                     .map(fleet -> new MapMarks(Map.of(fleet.globalId(), ""), Map.of(), null))
                     .orElse(MapMarks.NONE);
@@ -100,6 +100,11 @@ final class RoundWalkthrough {
             case WAR_FEVER, VOLUNTEERS, MERCENARIES -> systemMark(step, "+" + cosmic.ships());
             case ORE_DISCOVERY, SETTLERS, SHIPYARD -> systemMark(step, I18n.t(UiTexts.MAP_EVENT_PRODUCTION, cosmic.ships()));
             case DEFECTORS, REFERENDUM -> systemMark(step, I18n.t(UiTexts.MAP_EVENT_JOINED));
+            case CAPACITY_GAIN, TECHNOLOGY_BOOST -> systemMark(step, "↑" + cosmic.ships());
+            case STATION_OUTAGE -> systemMark(step, I18n.t(UiTexts.MAP_EVENT_STATION_OUTAGE, cosmic.round()));
+            case WORMHOLE -> ownFleet(ownFleets, cosmic.fleetNo())
+                    .map(fleet -> new MapMarks(Map.of(fleet.globalId(), "R" + fleet.arrivalTurn()), Map.of(), fleet.globalId()))
+                    .orElseGet(() -> systemMark(step, "R" + cosmic.round()));
             default -> MapMarks.NONE;
         };
     }
