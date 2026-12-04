@@ -41,6 +41,7 @@ public class RoundPipeline {
     private final CosmicEvents cosmicEvents;
     private final JointDepartures jointDepartures;
     private final Encounters encounters;
+    private final EmpireFates fates;
 
     public RoundPipeline(CombatService combatService, ReportService reportService, FleetService fleetService) {
         this(combatService, reportService, fleetService, new DefaultNavigationService());
@@ -69,6 +70,7 @@ public class RoundPipeline {
         this.cosmicEvents = new CosmicEvents(reportService, attackRandom);
         this.jointDepartures = new JointDepartures(fleetService, reportService);
         this.encounters = new Encounters(reportService);
+        this.fates = new EmpireFates(reportService);
         this.coalitions = coalitions;
         this.diplomacy = diplomacy;
         this.navigation = navigation;
@@ -83,6 +85,7 @@ public class RoundPipeline {
         this.cosmicEvents = cosmicEvents;
         this.jointDepartures = base.jointDepartures;
         this.encounters = base.encounters;
+        this.fates = base.fates;
         this.coalitions = base.coalitions;
         this.diplomacy = base.diplomacy;
         this.navigation = base.navigation;
@@ -101,6 +104,7 @@ public class RoundPipeline {
 
     public void advanceTurn(GameState state, Runnable planOrders, Consumer<Map<Integer, Integer>> produce) {
         if (state.gameOver()) { return; }
+        var holdings = fates.holdings(state);
         planOrders.run();
         jointDepartures.launchDue(state);
         applyOrders(state);
@@ -114,6 +118,7 @@ public class RoundPipeline {
         cosmicEvents.resolve(state);
         jointDepartures.cancelLost(state);
         encounters.recordContacts(state, arrivingContacts);
+        fates.report(state, holdings);
         // Treaty changes of the open round and of this resolution reach the report now (K11g).
         state.takePendingEvents().forEach((player, events) -> events.forEach(event -> reportService.appendEvent(state, player, event)));
         checkVictory(state);

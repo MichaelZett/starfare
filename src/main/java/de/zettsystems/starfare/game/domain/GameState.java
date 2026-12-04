@@ -575,11 +575,24 @@ public class GameState {
         return missedRounds;
     }
 
-    /** Menschen, die in dieser Runde noch nicht abgegeben haben. */
+    /** Menschen, die in dieser Runde noch nicht abgegeben haben; ein untergegangenes Reich hält niemanden auf. */
     public Set<Integer> pendingHumanPlayerIds() {
-        Set<Integer> pending = new HashSet<>(joinedHumanPlayerIds);
+        Set<Integer> pending = new HashSet<>(activeHumanPlayerIds());
         pending.removeAll(submittedThisTurn);
         return pending;
+    }
+
+    /** Menschen, deren Reich noch besteht (User 04.12.2026: Ausgeschiedene schauen nur noch zu). */
+    public Set<Integer> activeHumanPlayerIds() {
+        Set<Integer> active = new HashSet<>(joinedHumanPlayerIds);
+        active.removeIf(this::fallen);
+        return active;
+    }
+
+    /** Ob das Reich einer laufenden Partie weder Systeme noch Flotten hat. */
+    public boolean fallen(int seat) {
+        return started && systems.stream().noneMatch(system -> Objects.equals(system.ownerId(), seat))
+                && fleets.stream().noneMatch(fleet -> fleet.ownerId() == seat && fleet.ships() > 0);
     }
 
     /**

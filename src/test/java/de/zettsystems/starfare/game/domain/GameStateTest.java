@@ -380,9 +380,31 @@ class GameStateTest {
         return state;
     }
 
+    /** User 04.12.2026: a fallen empire only watches and holds no round up; fleets in flight keep it in the game. */
+    @Test
+    void aFallenEmpireHoldsNoRoundUp() {
+        GameState state = new GameState();
+        state.systems().addAll(List.of(new StarSystem(1, "S1", 0, 0, 1, 5, 1, false),
+                new StarSystem(2, "S2", 100, 0, 1, 5, 1, false)));
+        state.fleets().add(new Fleet(1, 2, 1, 2, 1, 4, 1, 3));
+        state.joinedHumanPlayerIds().addAll(Set.of(1, 2));
+        assertThat(state.fallen(2)).as("not before the game starts").isFalse();
+        state.start();
+
+        assertThat(state.fallen(2)).as("a fleet in flight keeps the empire alive").isFalse();
+        assertThat(state.pendingHumanPlayerIds()).containsExactlyInAnyOrder(1, 2);
+
+        state.fleets().clear();
+        assertThat(state.fallen(2)).isTrue();
+        assertThat(state.activeHumanPlayerIds()).containsExactly(1);
+        assertThat(state.pendingHumanPlayerIds()).containsExactly(1);
+    }
+
     @Test
     void stragglerClockRunsOnlyWhileExactlyOneOfSeveralHumansIsMissing() {
         GameState state = new GameState();
+        state.systems().addAll(List.of(new StarSystem(1, "S1", 0, 0, 1, 5, 1, false),
+                new StarSystem(2, "S2", 100, 0, 2, 5, 1, false)));
         state.start();
         state.joinedHumanPlayerIds().addAll(Set.of(1, 2));
         Instant start = state.turnStartedAt();

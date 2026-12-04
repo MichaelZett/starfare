@@ -29,6 +29,17 @@ class RoundEventTextsTest {
         assertThat(RoundEventTexts.text(coalition(), false)).isEqualTo(CoalitionPresentation.report(coalition()));
     }
 
+    /** User 04.12.2026: the fallen empire, those that met it and the last-system warning each get their own line. */
+    @Test
+    void theFateOfAnEmpireIsToldInItsOwnWords() {
+        assertThat(RoundEventTexts.text(new TurnEvent.EmpireFate(2, TurnEvent.EmpireFate.Fate.LAST_SYSTEM_LOST, 2, "Orion"),
+                false)).startsWith("Dein letztes System ist verloren.");
+        assertThat(RoundEventTexts.text(new TurnEvent.EmpireFate(2, TurnEvent.EmpireFate.Fate.FALLEN, 2, "Orion"), false))
+                .startsWith("Dein Reich ist untergegangen").contains("weiter zusehen");
+        assertThat(RoundEventTexts.text(new TurnEvent.EmpireFate(1, TurnEvent.EmpireFate.Fate.ELIMINATED, 2, "Orion"),
+                false)).isEqualTo("Orion ist ausgeschieden.");
+    }
+
     @Test
     void aChangedJointStartSaysWhyAndHowManyShipsLeft() {
         assertThat(RoundEventTexts.text(joint(TurnEvent.JointDeparture.Outcome.SOURCE_LOST, 0), false))

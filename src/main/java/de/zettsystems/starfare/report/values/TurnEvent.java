@@ -33,7 +33,8 @@ import java.util.OptionalInt;
         @JsonSubTypes.Type(value = TurnEvent.JointDeparture.class, name = "jointDeparture"),
         @JsonSubTypes.Type(value = TurnEvent.EmpireMet.class, name = "empireMet"),
         @JsonSubTypes.Type(value = TurnEvent.AllianceChanged.class, name = "allianceChanged"),
-        @JsonSubTypes.Type(value = TurnEvent.FleetDocked.class, name = "fleetDocked")
+        @JsonSubTypes.Type(value = TurnEvent.FleetDocked.class, name = "fleetDocked"),
+        @JsonSubTypes.Type(value = TurnEvent.EmpireFate.class, name = "empireFate")
 })
 public sealed interface TurnEvent {
 
@@ -51,7 +52,7 @@ public sealed interface TurnEvent {
             case JointDeparture event -> OptionalInt.of(event.systemId());
             case EmpireMet event -> OptionalInt.of(event.systemId());
             case FleetDocked event -> OptionalInt.of(event.systemId());
-            case Victory _, Defeat _, EconomySummary _, FinalScore _, AllianceChanged _ -> OptionalInt.empty();
+            case Victory _, Defeat _, EconomySummary _, FinalScore _, AllianceChanged _, EmpireFate _ -> OptionalInt.empty();
         };
     }
 
@@ -69,7 +70,7 @@ public sealed interface TurnEvent {
             case DefenseHeld event -> Optional.of(new BattleSite(event.systemId(), event.systemName()));
             case CoalitionBattle event -> Optional.of(new BattleSite(event.systemId(), event.systemName()));
             case Production _, Reinforcement _, Victory _, Defeat _, EconomySummary _, Cosmic _, FinalScore _,
-                 JointDeparture _, EmpireMet _, AllianceChanged _, FleetDocked _ -> Optional.empty();
+                 JointDeparture _, EmpireMet _, AllianceChanged _, FleetDocked _, EmpireFate _ -> Optional.empty();
         };
     }
 
@@ -414,6 +415,20 @@ public sealed interface TurnEvent {
      */
     record FleetDocked(int playerId, int systemId, String systemName, String hostName, int ships, String fleetLabel)
             implements TurnEvent {
+    }
+
+    /**
+     * An empire went under or nearly so (User 04.12.2026). {@code subjectId} is the empire concerned: the player itself
+     * for {@link Fate#LAST_SYSTEM_LOST} and {@link Fate#FALLEN}, another empire the player has met for
+     * {@link Fate#ELIMINATED}.
+     */
+    record EmpireFate(int playerId, Fate fate, int subjectId, String subjectName) implements TurnEvent {
+        /** What happened to the empire. */
+        public enum Fate { LAST_SYSTEM_LOST, FALLEN, ELIMINATED }
+
+        public EmpireFate {
+            Objects.requireNonNull(fate);
+        }
     }
 
     /** End-of-game notice sent to every player other than the winner. */

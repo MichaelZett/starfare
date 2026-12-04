@@ -34,6 +34,11 @@ final class RoundEventTexts {
             case TurnEvent.AllianceChanged changed -> alliance(changed);
             case TurnEvent.FleetDocked docked -> I18n.t(UiTexts.ROUND_EVENT_FLEET_DOCKED, docked.fleetLabel(), docked.ships(),
                     docked.systemName(), docked.hostName());
+            case TurnEvent.EmpireFate fate -> I18n.t(switch (fate.fate()) {
+                case LAST_SYSTEM_LOST -> UiTexts.ROUND_EVENT_LAST_SYSTEM_LOST;
+                case FALLEN -> UiTexts.ROUND_EVENT_EMPIRE_FALLEN;
+                case ELIMINATED -> UiTexts.ROUND_EVENT_EMPIRE_ELIMINATED;
+            }, fate.subjectName());
         };
     }
 
@@ -63,7 +68,7 @@ final class RoundEventTexts {
             case TurnEvent.CoalitionBattle _, TurnEvent.Production _, TurnEvent.Reinforcement _,
                  TurnEvent.Victory _, TurnEvent.Defeat _, TurnEvent.EconomySummary _,
                  TurnEvent.Cosmic _, TurnEvent.FinalScore _, TurnEvent.JointDeparture _, TurnEvent.EmpireMet _,
-                 TurnEvent.AllianceChanged _, TurnEvent.FleetDocked _ ->
+                 TurnEvent.AllianceChanged _, TurnEvent.FleetDocked _, TurnEvent.EmpireFate _ ->
                     new BattleReplayDialog.BattleSides("", "");
         };
     }

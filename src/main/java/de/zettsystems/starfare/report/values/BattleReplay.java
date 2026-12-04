@@ -62,7 +62,7 @@ public record BattleReplay(String systemName, int attacking, int defending, Outc
                     held.attackerStrength(), held.defenderStrength())) : Optional.empty();
             case TurnEvent.Production _, TurnEvent.Reinforcement _, TurnEvent.Victory _, TurnEvent.Defeat _,
                  TurnEvent.EconomySummary _, TurnEvent.Cosmic _, TurnEvent.FinalScore _, TurnEvent.JointDeparture _,
-                 TurnEvent.EmpireMet _, TurnEvent.AllianceChanged _, TurnEvent.FleetDocked _ ->
+                 TurnEvent.EmpireMet _, TurnEvent.AllianceChanged _, TurnEvent.FleetDocked _, TurnEvent.EmpireFate _ ->
                     Optional.empty();
         };
     }

@@ -965,7 +965,8 @@ public class DefaultGameService implements GameService {
         if (state.joinedHumanPlayerIds().isEmpty()) {
             return TurnResult.NONE;
         }
-        if (state.submittedThisTurn().containsAll(state.joinedHumanPlayerIds())) {
+        // Fallen empires only watch: they hold no round up, and alone they move it on themselves.
+        if (state.submittedThisTurn().containsAll(state.activeHumanPlayerIds())) {
             return advance(state);
         }
         state.updateStragglerClock(Instant.now());
@@ -1418,7 +1419,7 @@ public class DefaultGameService implements GameService {
                     case TurnEvent.Reinforcement _, TurnEvent.Victory _, TurnEvent.EconomySummary _,
                             TurnEvent.Defeat _, TurnEvent.Cosmic _, TurnEvent.FinalScore _, TurnEvent.JointDeparture _,
                             TurnEvent.EmpireMet _, TurnEvent.AllianceChanged _,
-                            TurnEvent.FleetDocked _ -> { }
+                            TurnEvent.FleetDocked _, TurnEvent.EmpireFate _ -> { }
                 }
             }
         }

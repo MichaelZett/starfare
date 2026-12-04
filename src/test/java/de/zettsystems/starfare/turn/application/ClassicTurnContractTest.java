@@ -113,9 +113,11 @@ class ClassicTurnContractTest {
                 new TurnEvent.DefenseHeld(1, 1, "Target", 12, 12, 0, 12, 12, "P2", "P1"),
                 new TurnEvent.SystemLost(1, 3, 1, "Target", 12, 0, 12, 12, 0, "P3", "P1", 2),
                 new TurnEvent.EmpireMet(1, 2, "P2", 1, "Target"),
-                new TurnEvent.EmpireMet(1, 3, "P3", 1, "Target"));
+                new TurnEvent.EmpireMet(1, 3, "P3", 1, "Target"),
+                new TurnEvent.EmpireFate(1, TurnEvent.EmpireFate.Fate.FALLEN, 1, "P1"));
         assertThat(state.reports().get(2).events()).contains(
-                new TurnEvent.BattleLost(2, 1, "Target", 12, 12, 0, 12, 12, "P2", "P1"));
+                new TurnEvent.BattleLost(2, 1, "Target", 12, 12, 0, 12, 12, "P2", "P1"),
+                new TurnEvent.EmpireFate(2, TurnEvent.EmpireFate.Fate.ELIMINATED, 1, "P1"));
         assertThat(state.reports().get(3).events()).contains(
                 new TurnEvent.BattleWon(3, 1, "Target", 12, 0, 12, false, 12, 0, "P3", "P1"));
     }

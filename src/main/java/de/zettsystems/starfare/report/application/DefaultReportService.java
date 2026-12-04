@@ -75,6 +75,11 @@ public class DefaultReportService implements ReportService {
             case TurnEvent.AllianceChanged changed -> allianceText(changed);
             case TurnEvent.FleetDocked docked -> "%s mit %d Schiffen angedockt bei %s (%s).".formatted(
                     docked.fleetLabel(), docked.ships(), docked.systemName(), docked.hostName());
+            case TurnEvent.EmpireFate fate -> switch (fate.fate()) {
+                case LAST_SYSTEM_LOST -> "Letztes System verloren.";
+                case FALLEN -> "Reich untergegangen.";
+                case ELIMINATED -> "%s ist ausgeschieden.".formatted(fate.subjectName());
+            };
             case TurnEvent.FinalScore(var round, var lines) -> "Wertung nach Runde %d: %s".formatted(round, lines.stream()
                     .map(line -> line.name() + " " + line.points()).collect(java.util.stream.Collectors.joining(", ")));
         };

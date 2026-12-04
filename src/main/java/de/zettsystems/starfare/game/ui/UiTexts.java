@@ -479,6 +479,9 @@ public final class UiTexts {
     public static final String MAP_SEND_DEEP_SPACE = "map.send.deepSpace";
     public static final String MAP_SEND_DEEP_SPACE_HINT = "map.send.deepSpace.hint";
     public static final String MAP_SIDEBAR_COUNTED_AT = "map.sidebar.countedAt";
+    public static final String ROUND_EVENT_LAST_SYSTEM_LOST = "round.event.lastSystemLost";
+    public static final String ROUND_EVENT_EMPIRE_FALLEN = "round.event.empireFallen";
+    public static final String ROUND_EVENT_EMPIRE_ELIMINATED = "round.event.empireEliminated";
     public static final String JOINT_PLAN_DEFENCE_COUNTED = "joint.plan.defence.counted";
     public static final String NAV_STATION = "navigation.station";
     public static final String NAV_BLOCKED = "navigation.blocked";

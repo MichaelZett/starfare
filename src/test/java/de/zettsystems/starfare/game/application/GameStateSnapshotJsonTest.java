@@ -153,6 +153,7 @@ class GameStateSnapshotJsonTest extends AbstractIntegrationTest {
     void roundRulesAndClocksSurviveJsonRoundTrip() {
         GameState state = sampleState();
         state.configureRoundRules(new RoundRules(Duration.ofDays(2), Duration.ofHours(6), AttackOrder.STRONGEST_FIRST));
+        state.systems().add(new StarSystem(2, "S2", 100, 0, 2, 10, 2, false));
         state.joinedHumanPlayerIds().addAll(List.of(1, 2));
         state.submittedThisTurn().add(1);
         state.updateStragglerClock(Instant.parse("2026-09-18T10:00:00Z"));
