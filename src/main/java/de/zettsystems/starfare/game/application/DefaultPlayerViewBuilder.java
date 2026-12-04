@@ -274,14 +274,15 @@ public class DefaultPlayerViewBuilder implements PlayerViewBuilder {
      * owned system keeps building, so its count is only shown right after the battle.
      */
     static Optional<GameState.Intel> countedIntel(GameState state, StarSystem system, GameState.@Nullable Intel intel) {
-        if (intel == null || intel.garrison() == null || !Objects.equals(intel.ownerId(), system.ownerId())) {
+        Integer counted = intel == null ? null : intel.garrison();
+        if (intel == null || counted == null || !Objects.equals(intel.ownerId(), system.ownerId())) {
             return Optional.empty();
         }
         if (intel.turn() >= state.turn() - FRESH_INTEL_TURNS) {
             return Optional.of(intel);
         }
         boolean unchanged = system.ownerId() == null
-                && approximateGarrison(intel.garrison()) == approximateGarrison(system.garrison());
+                && approximateGarrison(counted) == approximateGarrison(system.garrison());
         return unchanged ? Optional.of(intel) : Optional.empty();
     }
 

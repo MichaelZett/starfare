@@ -159,6 +159,8 @@ public class JpaGameSessionStore implements GameSessionStore {
     }
 
     /** Writes new and changed frames, removes those of rounds the game no longer has (a game set back). */
+    // rationale: an unchanged frame is the very object stored before; equals would compare every system of every frame.
+    @SuppressWarnings("ReferenceEquality")
     private void saveFrames(GameId id, Map<Integer, ReplayFrame> current) {
         Map<Integer, ReplayFrame> stored = storedFrames.getOrDefault(id, Map.of());
         Map<Integer, ReplayFrame> changed = new HashMap<>();
