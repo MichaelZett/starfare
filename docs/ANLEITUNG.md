@@ -65,7 +65,9 @@ gibt, fällt auf die Vorgabe zurück. Der Name wird jedes Mal neu gewürfelt.
   der nächste Schritt (System wählen und **Flotte senden**, Ziel anklicken, weitere Flotten
   oder **Runde abgeben**). In Erweitert nennt die Startkarte zusätzlich, was die Regeln
   ändern, und an eigenen Systemen erklären Hinweise Produktionsaufteilung, Reichweite und
-  Bündnisse. Jeder Hinweis hat einen Haken **Diesen Hinweis nicht mehr anzeigen**; er gilt
+  Bündnisse; auch gemeinsamer Angriff, Ausbau und Diplomatie erklären sich dort. Im normalen Spiel
+  stehen solche Erklärungen nur als Tooltip, im Assistenten erscheinen sie als Text, sobald der
+  Haken **Tutorial** gesetzt ist. Jeder Hinweis hat einen Haken **Diesen Hinweis nicht mehr anzeigen**; er gilt
   für dich in dieser Partie, auch nach Neuladen und auf anderen Geräten. Eine
   gestrichelte Raute am System zeigt die Zahl freier Schiffe, wenn dort mehr Schiffe stehen,
   als das System in einer Runde baut. Alle Teilnehmer
@@ -170,7 +172,7 @@ neutrale Systeme sind grau. Die sichtbaren Informationen hängen vom Kriegsnebel
 | --- | --- |
 | Eigenes System | Garnison und Produktion genau |
 | System eines Verbündeten (Erweitert) | Garnison und Produktion genau, ohne Steuerung |
-| Sensorreichweite | Aktueller Besitzer, geschätzte Garnison und Produktion (mit `~`, etwa `~19`) |
+| Sensorreichweite | Aktueller Besitzer, geschätzte Garnison und Produktion (mit `~`, etwa `~19`); nach einem Kampf die gezählte Garnison mit Rundenstand („3 · Stand Runde 7“), bei neutralen Systemen, solange die Sensoren dieselbe Größe sehen |
 | Außerhalb der Reichweite | Letzte Aufklärung aus einem Kampf oder unbekannte Werte; das Alter steht im Hinweistext |
 
 Auf der Karte steht unter dem Systemnamen die Garnison hinter einem Schild und die Produktion
@@ -297,8 +299,8 @@ möglichen Quellen, sortiert nach Ankunft („Altair · R40 · 8 Schiffe“).
    einen hellen Rand, das System einen grünen Ring; ein zweiter Klick oder der Haken
    wählt ab. Die Abzeichen vergleichen jetzt mit der gemeinsamen Ankunft, der
    spätesten Ankunft der gewählten Systeme.
-2. Jede gewählte Quelle hat ein Zahlenfeld mit −/+ und **alle** (vorgegeben: alle
-   freien Schiffe), darunter „Start sofort“ oder „Start in Runde 37 (+2)“ und die Ankunft.
+2. Jede gewählte Quelle hat ein Zahlenfeld mit −/+, ab zwei freien Schiffen einen Schieberegler, und **alle**
+   (vorgegeben: alle freien Schiffe), darunter „Start sofort“ oder „Start in Runde 37 (+2)“ und die Ankunft.
    Darunter steht die Summe: „Gemeinsame Ankunft R39 · 45 Schiffe“.
 3. **Angriff planen – 45 Schiffe, Ankunft R39** (bei einem eigenen Ziel **Senden
    planen**) übernimmt alles oder nichts; ohne Quelle oder mit ungültiger Menge ist der
@@ -470,6 +472,11 @@ Die anderen Teilnehmer werden automatisch informiert. Das zuerst erreichte
 Ergebnis bleibt in der Statistik der Plattform bestehen. Endet eine Partie nach klassischen Regeln
 durch ihr Rundenlimit, gibt es keine Fortsetzung.
 
+Verliert ein Reich sein letztes System, hat aber noch Flotten unterwegs, warnt der Bericht nur
+dieses Reich. Hat es weder Systeme noch Flotten, ist es untergegangen: Es erfährt das selbst, und
+alle Reiche, die ihm begegnet sind, lesen „X ist ausgeschieden“. Wer ausgeschieden ist, kann der
+Partie weiter zusehen; auf ihn wartet keine Runde mehr.
+
 **Aufgeben** steht im Kartenmenü neben **Verlassen**. Nach einer Rückfrage übernimmt
 der Computer dein Reich bis zum Ende der Partie. Anders als beim Verlassen kannst du
 nicht zurückkehren, auch wenn die Partie Wiedereinstieg erlaubt.
@@ -587,7 +594,8 @@ Kapazität baut Schiffe. In den Systemdetails eines eigenen Systems steht unter 
 die Kapazität (etwa „Kapazität 10 / 50“) und darunter:
 
 - **Ausbau im Reich**: ein Anteil für alle Systeme, die dem Reich folgen, auch für später
-  eroberte. Eine Änderung hier wirkt sofort auf alle diese Systeme.
+  eroberte (Zahlenfeld mit Plus/Minus und Schieberegler; gespeichert wird beim Loslassen). Eine
+  Änderung hier wirkt sofort auf alle diese Systeme.
 - **Wie Reich (25 %)**: Vorgabe für jedes System. Wer den Haken entfernt, gibt dem System
   einen eigenen Anteil im Feld **Ausbau** (Zahlenfeld mit Plus/Minus und Schieberegler von 0
   bis 100 %).
@@ -648,8 +656,8 @@ nach ihrer Eroberung als Zwischenstationen.
 **Deep Space** ist die zweite Flugart für einzelne Flotten: direkt zum Ziel, ohne
 Reichweitengrenze und ohne Stationen, aber halb so schnell (doppelte Reisezeit der
 Luftlinie). Der Versanddialog zeigt dafür einen Haken mit eigener Ankunftsrunde neben der
-Ankunft über die Sternenstraßen; erreicht keine Sternenstraße das Ziel, ist Deep Space
-schon gewählt, und ohne den Haken bleibt der Versand gesperrt. Mit dem Haken wird die
+Ankunft über die Sternenstraßen. Führt eine Sternenstraße zum Ziel, liegt der Haken im eingeklappten Bereich
+**Reisedetails**; erreicht keine Sternenstraße das Ziel, steht er oben und ist schon gewählt, und ohne den Haken bleibt der Versand gesperrt. Mit dem Haken wird die
 Vorschau auf der Karte zur geraden pinken Linie; auch die vorgemerkte Sendung und die Flotte
 unterwegs (Linie und Ring am Abzeichen) sind pink. Deep Space kostet sonst nichts. Wie jede Flotte im Flug sieht der Gegner sie unterwegs nicht; die Flottenkarte
 zeigt „Durch Deep Space nach …“. Verlegungen fliegen immer über die Sternenstraßen, und

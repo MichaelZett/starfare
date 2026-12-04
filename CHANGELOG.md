@@ -6,6 +6,30 @@ Alle nennenswerten Änderungen an Starfare. Format nach
 `## Unreleased` in `## <appVersion> - <Datum>` umbenannt; der Release-Job
 verwendet diesen Abschnitt als Release-Notes und bricht ohne ihn ab.
 
+## 0.6.0 - 2026-12-04
+
+Rückmeldungen aus der Testpartie mit 0.5.3 und Ereignisse für die erweiterten Regeln.
+
+- **Ereignisse in Erweitert:** Erweiterte Partien haben jetzt Galaxie-Ereignisse (Regelfassung 2.1.0). Die
+  klassischen gibt es angepasst: Flugereignisse treffen nur Flotten im Flug, Aufschwung gibt einen Punkt Kapazität,
+  Überläufer kommen nur zu Reichen ohne Bündnispartner. Neu sind Industrieunfall (Fortschritt der laufenden
+  Ausbaustufe verloren), Technologieschub (Ausbaustufe sofort fertig), Stationsausfall (ein System dient zwei bis
+  drei Runden nicht als Zwischenstation) und Wurmloch (eine Flotte überspringt ihre Stationen). Wie oft Ereignisse
+  eintreten, bleibt wie in Klassisch; unter „Details“ lässt sich jedes einzeln abwählen. Erweiterte Partien, die
+  vorher begonnen haben, laufen ohne Ereignisse zu Ende.
+- **Ausscheiden gemeldet:** Wer sein letztes System verliert, aber noch Flotten unterwegs hat, bekommt eine
+  Warnung. Ein Reich ohne Systeme und Flotten erfährt, dass es untergegangen ist; alle Reiche, die es getroffen
+  haben, lesen „X ist ausgeschieden“. Ausgeschiedene schauen weiter zu und halten keine Runde mehr auf.
+- **Erklärtexte nur im Tutorial:** Im normalen Spiel stehen Erklärungen nur noch als Tooltip; im Tutorial
+  erscheinen sie als Hinweise, die sich abhaken lassen. Das gilt auch für den Assistenten „Neue Partie“.
+- **Schieberegler:** „Ausbau im Reich“ und die Schiffszahlen je Quelle im Angriffsplan lassen sich mit einem
+  Schieberegler setzen; +/- bleibt zum Feinjustieren.
+- **Deep Space eingeklappt:** Führt eine Sternenstraße zum Ziel, steht Deep Space im eingeklappten Bereich
+  „Reisedetails“ des Sende- und des Weiterflugdialogs.
+- **Garnison nach Kampf exakt:** Nach einem Kampf zeigen Karte, Seitenleiste und Angriffsplan die gezählte
+  Garnison mit Rundenstand („3 · Stand Runde 7“) statt einer Schätzung. Bei neutralen Systemen bleibt die Zahl
+  gültig, solange die Sensoren dieselbe Größe sehen; die Produktion bleibt geschätzt.
+
 ## 0.5.3 - 2026-12-03
 
 Rückmeldungen und Messung aus der Testpartie mit 0.5.2 (erweiterte Regeln).
