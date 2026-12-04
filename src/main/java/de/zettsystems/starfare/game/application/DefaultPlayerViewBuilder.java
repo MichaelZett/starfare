@@ -170,7 +170,8 @@ public class DefaultPlayerViewBuilder implements PlayerViewBuilder {
                 .sorted(Comparator.comparingInt(ScheduledDeparture::departureTurn).thenComparingInt(ScheduledDeparture::fromSystemId))
                 .map(departure -> new PlannedDeparture(departure.fromSystemId(), departure.toSystemId(),
                         names.getOrDefault(departure.fromSystemId(), "?"), names.getOrDefault(departure.toSystemId(), "?"),
-                        departure.ships(), departure.departureTurn(), departure.arrivalTurn(), departure.beneficiaryId()))
+                        departure.ships(), departure.departureTurn(), departure.arrivalTurn(), departure.beneficiaryId(),
+                        departure.viaDeepSpace()))
                 .toList();
     }
 
@@ -246,7 +247,7 @@ public class DefaultPlayerViewBuilder implements PlayerViewBuilder {
     private static @Nullable IndustryView industryView(GameState state, StarSystem system, int player, int available, int planned) {
         int reachable = state.standingOrders().getOrDefault(player, List.of()).stream()
                 .filter(order -> order.fromSystemId() == system.id()
-                        && Routes.plan(state, player, order.fromSystemId(), order.toSystemId()).isPresent())
+                        && Routes.chosen(state, player, order.fromSystemId(), order.toSystemId(), order.viaDeepSpace()).isPresent())
                 .mapToInt(StandingOrder::ships).sum();
         IndustryView base = industryView(state.industries(), system, available, reachable);
         if (base == null) { return null; }
@@ -329,7 +330,8 @@ public class DefaultPlayerViewBuilder implements PlayerViewBuilder {
                     sysNames.getOrDefault(o.fromSystemId(), "?"),
                     sysNames.getOrDefault(o.toSystemId(), "?"),
                     prod, o.ships(), Routes.limited(state)
-                            ? Routes.plan(state, o.ownerId(), o.fromSystemId(), o.toSystemId()).orElse(null) : null, Routes.limited(state)));
+                            ? Routes.chosen(state, o.ownerId(), o.fromSystemId(), o.toSystemId(), o.viaDeepSpace()).orElse(null)
+                            : null, Routes.limited(state), o.viaDeepSpace()));
         }
         return List.copyOf(out);
     }

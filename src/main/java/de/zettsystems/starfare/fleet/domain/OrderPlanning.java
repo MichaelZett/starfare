@@ -43,22 +43,26 @@ public final class OrderPlanning {
             return false;
         }
         Map<Integer, Integer> arrivals = new HashMap<>();
+        java.util.Set<Integer> deepSpace = new java.util.HashSet<>();
         for (FleetDispatch dispatch : dispatches) {
+            // A source the star roads do not reach flies through Deep Space (User 04.12.2026).
             Optional<Integer> rounds = dispatch.sourceId() == target ? Optional.empty()
-                    : Routes.plan(state, player, dispatch.sourceId(), target).map(RoutePreview::rounds);
+                    : Routes.roadOrDeepSpace(state, player, dispatch.sourceId(), target).map(RoutePreview::rounds);
             if (rounds.isEmpty()) { return false; }
             arrivals.put(dispatch.sourceId(), state.turn() + rounds.orElseThrow());
+            if (Routes.onlyDeepSpace(state, player, dispatch.sourceId(), target)) { deepSpace.add(dispatch.sourceId()); }
         }
         int common = arrivals.values().stream().mapToInt(Integer::intValue).max().orElseThrow();
         List<FleetOrder> orders = new ArrayList<>(state.pendingOrders().getOrDefault(player, List.of()));
         List<ScheduledDeparture> departures = new ArrayList<>(state.departuresOf(player));
         for (FleetDispatch dispatch : dispatches) {
             int delay = common - arrivals.getOrDefault(dispatch.sourceId(), common);
+            Boolean direct = deepSpace.contains(dispatch.sourceId()) ? Boolean.TRUE : null;
             if (delay == 0) {
-                orders.add(new FleetOrder.Send(player, dispatch.sourceId(), target, dispatch.ships()));
+                orders.add(new FleetOrder.Send(player, dispatch.sourceId(), target, dispatch.ships(), null, direct));
             } else {
                 departures.add(new ScheduledDeparture(player, dispatch.sourceId(), target, dispatch.ships(),
-                        state.turn() + delay, common, null));
+                        state.turn() + delay, common, null, direct));
             }
         }
         if (!valid(state, player, orders, departures)) { return false; }
@@ -110,17 +114,14 @@ public final class OrderPlanning {
             boolean known = plannedEarlier.remove(departure);
             if (departure.ownerId() != player || (!known && (departure.departureTurn() <= state.turn()
                     || !ConquestOrders.allowed(state, player, departure.beneficiaryId())
-                    || !sendable(state, player, departure.fromSystemId(), departure.toSystemId(), departure.ships())))) {
+                    || !sendable(state, player, departure.fromSystemId(), departure.toSystemId(), departure.ships(),
+                    departure.viaDeepSpace())))) {
                 return false;
             }
             committed.merge(departure.fromSystemId(), (long) departure.ships(), Long::sum);
             if (!known) { checked.add(departure.fromSystemId()); }
         }
         return checked.stream().allMatch(system -> committed.getOrDefault(system, 0L) <= state.getSystem(system).garrison());
-    }
-
-    private static boolean sendable(GameState state, int player, int from, int to, int ships) {
-        return sendable(state, player, from, to, ships, false);
     }
 
     private static boolean sendable(GameState state, int player, int from, int to, int ships, boolean deepSpace) {

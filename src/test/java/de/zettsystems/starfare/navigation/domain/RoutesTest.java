@@ -52,7 +52,7 @@ class RoutesTest {
         assertThat(fleets.sendFleet(state, 1, 1, 5, 10)).isFalse();
         assertThat(fleets.queueSend(state, 1, 1, 5, 10)).isFalse();
         assertThat(fleets.addStandingOrder(state, 1, 1, 5, 2)).isNegative();
-        assertThat(OrderPlanning.jointAttack(state, 1, 5, List.of(new FleetDispatch(1, 10)))).isFalse();
+        assertThat(OrderPlanning.jointAttack(state, 1, 5, List.of(new FleetDispatch(4, 10)))).as("a foreign source").isFalse();
         assertThatThrownBy(() -> state.addFleet(1, 1, 5, 10)).isInstanceOf(java.util.NoSuchElementException.class);
         assertThat(GameState.toSnapshot(state)).isEqualTo(before);
         assertThat(fleets.queueSend(state, 1, 1, 4, 10)).isTrue();
@@ -64,6 +64,38 @@ class RoutesTest {
         state.updateSystem(2, system -> system.captureBy(2, 1));
         assertThat(state.undoOrders(1)).isFalse();
         assertThat(state.pendingOrders().get(1)).isEmpty();
+    }
+    @Test void aRelocationFliesThroughDeepSpaceOnlyWhenChosen() {
+        GameState state = NavigationStates.running(); var fleets = new DefaultFleetService();
+        assertThat(fleets.addStandingOrder(state, 1, 1, 5, 2)).as("no star road leads there").isNegative();
+        int id = fleets.addStandingOrder(state, 1, 1, 5, 2, true);
+        assertThat(id).isPositive();
+        assertThat(state.standingOrders().get(1)).singleElement().matches(StandingOrder::viaDeepSpace);
+        fleets.applyStandingOrdersForProduction(state);
+        var fleet = state.fleets().getFirst();
+        assertThat(fleet.viaDeepSpace()).isTrue();
+        assertThat(fleet.arrivalTurn()).isEqualTo(state.turn() + Routes.deepSpace(state, 1, 1, 5).orElseThrow().rounds());
+        assertThat(fleets.addStandingOrder(state, 1, 1, 5, 2, false)).as("replacing it keeps the roads rule").isNegative();
+        assertThat(fleets.addStandingOrder(state, 1, 1, 4, 1)).as("by road").isPositive();
+        assertThat(state.standingOrders().get(1)).filteredOn(order -> order.toSystemId() == 4)
+                .singleElement().matches(order -> !order.viaDeepSpace());
+    }
+    @Test void aJointAttackSendsSourcesWithoutAStarRoadThroughDeepSpace() {
+        GameState state = NavigationStates.running();
+        // No star road reaches the remote system; Gamma lies a little closer to it than Alpha.
+        int alpha = Routes.deepSpace(state, 1, 1, 5).orElseThrow().rounds();
+        int beta = Routes.deepSpace(state, 1, 3, 5).orElseThrow().rounds();
+        assertThat(alpha).isGreaterThan(beta);
+
+        assertThat(OrderPlanning.jointAttack(state, 1, 5, List.of(new FleetDispatch(1, 10), new FleetDispatch(3, 3)))).isTrue();
+
+        assertThat(state.pendingOrders().get(1)).singleElement()
+                .isEqualTo(new de.zettsystems.starfare.fleet.values.FleetOrder.Send(1, 1, 5, 10, null, true));
+        assertThat(state.scheduledDepartures()).singleElement().satisfies(departure -> {
+            assertThat(departure.viaDeepSpace()).isTrue();
+            assertThat(departure.departureTurn()).isEqualTo(state.turn() + alpha - beta);
+            assertThat(departure.arrivalTurn()).isEqualTo(state.turn() + alpha);
+        });
     }
     @Test void shorterAlternativeWinsAndTiesUseSystemIds() {
         GameState state = NavigationStates.running();

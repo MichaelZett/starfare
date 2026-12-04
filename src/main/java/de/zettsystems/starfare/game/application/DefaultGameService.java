@@ -200,7 +200,7 @@ public class DefaultGameService implements GameService {
                 && de.zettsystems.starfare.fleet.domain.OrderPlanning.cancelDeparture(state, player,
                 new de.zettsystems.starfare.fleet.values.ScheduledDeparture(player, expected.fromSystemId(),
                         expected.toSystemId(), expected.ships(), expected.departureTurn(), expected.arrivalTurn(),
-                        expected.beneficiaryId())));
+                        expected.beneficiaryId(), expected.deepSpace() ? Boolean.TRUE : null)));
     }
 
     private static final Logger LOG = LoggerFactory.getLogger(DefaultGameService.class);
@@ -671,12 +671,21 @@ public class DefaultGameService implements GameService {
             Map<Integer, Integer> arrivals = new java.util.HashMap<>();
             for (StarSystem system : state.systems()) {
                 if (Objects.equals(system.ownerId(), player) && system.id() != target) {
-                    Routes.plan(state, player, system.id(), target)
+                    // A source the star roads do not reach joins through Deep Space (User 04.12.2026).
+                    Routes.roadOrDeepSpace(state, player, system.id(), target)
                             .ifPresent(route -> arrivals.put(system.id(), state.turn() + route.rounds()));
                 }
             }
             return Map.copyOf(arrivals);
         });
+    }
+
+    @Override
+    public java.util.Set<Integer> deepSpaceSourcesTo(GameId id, int player, int target) {
+        return registry.readState(id, state -> state.systems().stream()
+                .filter(system -> Objects.equals(system.ownerId(), player) && system.id() != target
+                        && Routes.onlyDeepSpace(state, player, system.id(), target))
+                .map(StarSystem::id).collect(java.util.stream.Collectors.toUnmodifiableSet()));
     }
 
     @Override
@@ -728,12 +737,12 @@ public class DefaultGameService implements GameService {
     }
 
     @Override
-    public boolean addStandingOrder(GameId gameId, int playerId, int fromId, int toId, int ships) {
+    public boolean addStandingOrder(GameId gameId, int playerId, int fromId, int toId, int ships, boolean deepSpace) {
         if (!isRunningGame(gameId)) {
             return false;
         }
         return registry.writeState(gameId,
-                state -> !state.gameOver() && fleetService.addStandingOrder(state, playerId, fromId, toId, ships) > 0);
+                state -> !state.gameOver() && fleetService.addStandingOrder(state, playerId, fromId, toId, ships, deepSpace) > 0);
     }
 
     @Override

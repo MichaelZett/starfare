@@ -108,20 +108,22 @@ final class SendFleetDialog {
 
     static void open(GameService game, GameId gameId, int pid,
                      VisibleSystem from, VisibleSystem to, SendDialogOutcome outcome) {
-        open(new SendContext(game, gameId, pid, from, to, game.viewFor(gameId, pid).turn(), outcome), false, null);
+        open(new SendContext(game, gameId, pid, from, to, game.viewFor(gameId, pid).turn(), outcome), false, null, null);
     }
 
     static void openRelocation(GameService game, GameId gameId, int pid,
                                VisibleSystem from, VisibleSystem to, SendDialogOutcome outcome) {
-        open(new SendContext(game, gameId, pid, from, to, game.viewFor(gameId, pid).turn(), outcome), true, null);
+        open(new SendContext(game, gameId, pid, from, to, game.viewFor(gameId, pid).turn(), outcome), true, null, null);
     }
 
+    /** An existing relocation with its amount and its way of flying. */
     static void editRelocation(GameService game, GameId gameId, int pid, VisibleSystem from, VisibleSystem to,
-                               int ships, SendDialogOutcome outcome) {
-        open(new SendContext(game, gameId, pid, from, to, game.viewFor(gameId, pid).turn(), outcome), true, ships);
+                               int ships, boolean deepSpace, SendDialogOutcome outcome) {
+        open(new SendContext(game, gameId, pid, from, to, game.viewFor(gameId, pid).turn(), outcome), true, ships, deepSpace);
     }
 
-    private static void open(SendContext ctx, boolean relocation, @Nullable Integer initialShips) {
+    private static void open(SendContext ctx, boolean relocation, @Nullable Integer initialShips,
+                             @Nullable Boolean initialDeepSpace) {
         DialogParams params = DialogParams.from(ctx.from(),
                 ctx.game().relocationReserve(ctx.gameId(), ctx.pid(), ctx.from().id()), initialShips, ctx.openedTurn());
         Dialog dialog = buildDialog();
@@ -156,7 +158,7 @@ final class SendFleetDialog {
         standingCheckbox.addValueChangeListener(event -> conquest.setVisible(conquest.availableFor(ctx.to().ownerId()) && !event.getValue()));
         Checkbox releaseCheckbox = new Checkbox(I18n.t(UiTexts.MAP_SEND_RELEASE_RELOCATIONS, params.reserve()));
         releaseCheckbox.addClassName("send-fleet-release");
-        Checkbox deepSpaceCheckbox = deepSpaceChoice(ctx, relocation);
+        Checkbox deepSpaceCheckbox = deepSpaceChoice(ctx, initialDeepSpace);
         Button sendBtn = buildSendButton(ctx, shipsInput, standingCheckbox, releaseCheckbox, dialog, conquest);
         Button cancelBtn = new Button(I18n.t(UiTexts.MAP_DIALOG_CANCEL), _ -> dialog.close());
 
@@ -173,14 +175,15 @@ final class SendFleetDialog {
     }
 
     /**
-     * Deep Space for a single fleet of the extended rules, with its own arrival round beside the star-road
-     * arrival; chosen from the start when the star roads do not reach the target. Relocations keep the roads.
+     * Deep Space for a fleet or a relocation of the extended rules (relocations since User 04.12.2026), with its own
+     * arrival round beside the star-road arrival; chosen from the start when the star roads do not reach the target,
+     * and for an edited relocation as it was saved.
      */
-    private static Checkbox deepSpaceChoice(SendContext ctx, boolean relocation) {
+    private static Checkbox deepSpaceChoice(SendContext ctx, @Nullable Boolean initial) {
         Checkbox box = new Checkbox();
         box.addClassName("send-fleet-deep-space");
         var direct = ctx.game().deepSpaceFor(ctx.gameId(), ctx.pid(), ctx.from().id(), ctx.to().id());
-        if (relocation || direct.isEmpty()) {
+        if (direct.isEmpty()) {
             box.setVisible(false);
             return box;
         }
@@ -188,8 +191,9 @@ final class SendFleetDialog {
         box.setLabel(I18n.t(UiTexts.MAP_SEND_DEEP_SPACE, ctx.openedTurn() + rounds, rounds));
         box.setTooltipText(I18n.t(UiTexts.MAP_SEND_DEEP_SPACE_HINT));
         boolean roads = ctx.game().routeFor(ctx.gameId(), ctx.pid(), ctx.from().id(), ctx.to().id()).isPresent();
-        ctx.travel().deepSpace = !roads;
-        box.setValue(!roads);
+        boolean chosen = !roads || Boolean.TRUE.equals(initial);
+        ctx.travel().deepSpace = chosen;
+        box.setValue(chosen);
         return box;
     }
 
@@ -379,7 +383,8 @@ final class SendFleetDialog {
 
     private static boolean addStandingOrder(SendContext ctx, IntegerField shipsInput) {
         int routed = shipsInput.getValue() == null ? 0 : shipsInput.getValue();
-        boolean accepted = ctx.game().addStandingOrder(ctx.gameId(), ctx.pid(), ctx.from().id(), ctx.to().id(), routed);
+        boolean accepted = ctx.game().addStandingOrder(ctx.gameId(), ctx.pid(), ctx.from().id(), ctx.to().id(), routed,
+                ctx.travel().deepSpace);
         if (!accepted) {
             Notification.show(I18n.t(UiTexts.MAP_ADD_STANDING_ORDER_FAILED));
         }
@@ -449,10 +454,8 @@ final class SendFleetDialog {
         ConsequenceControls consequence = state.consequenceControls;
         int max = standing ? consequence.routingHeadroom() : params.maxShips(Boolean.TRUE.equals(c.releaseCheckbox().getValue()));
         c.releaseCheckbox().setVisible(!standing && params.reserve() > 0);
-        // Relocations always use the star roads.
-        Travel travel = consequence.context().travel();
-        travel.deepSpace = !standing && Boolean.TRUE.equals(c.deepSpaceCheckbox().getValue());
-        c.deepSpaceCheckbox().setEnabled(!standing);
+        // Relocations fly through Deep Space as well (User 04.12.2026).
+        consequence.context().travel().deepSpace = Boolean.TRUE.equals(c.deepSpaceCheckbox().getValue());
         state.maximum = max;
         state.sliderMax = Math.max(1, max);
         c.slider().getElement().setAttribute("max", String.valueOf(state.sliderMax));

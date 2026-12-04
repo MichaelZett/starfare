@@ -81,7 +81,7 @@ public class DefaultFleetService implements FleetService {
         if (system == null || !Objects.equals(system.ownerId(), playerId)) { return 0; }
         int routed = standingFor(state, playerId).stream()
                 .filter(order -> order.fromSystemId() == systemId
-                        && Routes.plan(state, playerId, order.fromSystemId(), order.toSystemId()).isPresent())
+                        && Routes.chosen(state, playerId, order.fromSystemId(), order.toSystemId(), order.viaDeepSpace()).isPresent())
                 .mapToInt(StandingOrder::ships).sum();
         int needed = Math.max(0, routed - state.expectedShipProduction(systemId));
         return Math.min(needed, freeShips(state, playerId, systemId));
@@ -225,7 +225,7 @@ public class DefaultFleetService implements FleetService {
     }
 
     @Override
-    public int addStandingOrder(GameState state, int playerId, int fromId, int toId, int ships) {
+    public int addStandingOrder(GameState state, int playerId, int fromId, int toId, int ships, boolean deepSpace) {
         if (fromId == toId || ships <= 0) {
             return -1;
         }
@@ -233,9 +233,10 @@ public class DefaultFleetService implements FleetService {
         if (from == null || !Objects.equals(from.ownerId(), playerId)) {
             return -1;
         }
-        if (state.findSystem(toId).isEmpty() || Routes.plan(state, playerId, fromId, toId).isEmpty()) {
+        if (state.findSystem(toId).isEmpty() || Routes.chosen(state, playerId, fromId, toId, deepSpace).isEmpty()) {
             return -1;
         }
+        Boolean direct = deepSpace ? Boolean.TRUE : null;
         StandingOrder replaced = standingFor(state, playerId).stream()
                 .filter(o -> o.fromSystemId() == fromId && o.toSystemId() == toId)
                 .findFirst().orElse(null);
@@ -244,11 +245,11 @@ public class DefaultFleetService implements FleetService {
         }
         List<StandingOrder> list = state.standingOrders().computeIfAbsent(playerId, _ -> new ArrayList<>());
         if (replaced != null) {
-            list.set(list.indexOf(replaced), new StandingOrder(replaced.id(), playerId, fromId, toId, ships));
+            list.set(list.indexOf(replaced), new StandingOrder(replaced.id(), playerId, fromId, toId, ships, direct));
             return replaced.id();
         }
         int id = state.nextStandingOrderIdFor(playerId);
-        list.add(new StandingOrder(id, playerId, fromId, toId, ships));
+        list.add(new StandingOrder(id, playerId, fromId, toId, ships, direct));
         return id;
     }
 
@@ -292,7 +293,8 @@ public class DefaultFleetService implements FleetService {
             adjustments.add(new RelocationAdjustment(order.id(), systemId, order.toSystemId(),
                     state.getSystem(order.toSystemId()).name(), order.ships(), size));
             if (size == 0) { list.remove(order); }
-            else { list.set(list.indexOf(order), new StandingOrder(order.id(), playerId, systemId, order.toSystemId(), size)); }
+            else { list.set(list.indexOf(order), new StandingOrder(order.id(), playerId, systemId, order.toSystemId(), size,
+                    order.deepSpace())); }
         }
         return List.copyOf(adjustments);
     }
@@ -349,7 +351,8 @@ public class DefaultFleetService implements FleetService {
         // Was das System diese Runde noch abgeben kann: Produktion plus Garnison ohne die Schiffe, die ein
         // späterer Start eines gemeinsamen Angriffs vorgemerkt hat, abzüglich dessen, was frühere Verlegungen
         // desselben Systems schon nehmen. Ohne Vormerkung ist das die ganze Garnison wie bisher.
-        if (Routes.plan(state, playerId, o.fromSystemId(), o.toSystemId()).isEmpty()) { return; }
+        // Through Deep Space when chosen (User 04.12.2026); without a usable way the deliveries pause.
+        if (Routes.chosen(state, playerId, o.fromSystemId(), o.toSystemId(), o.viaDeepSpace()).isEmpty()) { return; }
         int alreadyRouted = routed.getOrDefault(o.fromSystemId(), 0);
         int freeGarrison = Math.max(0, from.garrison() - state.reservedShips(playerId, o.fromSystemId()));
         int available = freeGarrison + from.productionPerTurn() - alreadyRouted;
@@ -358,7 +361,7 @@ public class DefaultFleetService implements FleetService {
             return;
         }
         routed.merge(o.fromSystemId(), ships, Integer::sum);
-        state.addFleet(playerId, o.fromSystemId(), o.toSystemId(), ships);
+        state.addFleet(playerId, o.fromSystemId(), o.toSystemId(), ships, o.viaDeepSpace());
     }
 
     private static boolean canDisband(GameState state, Fleet fleet) {

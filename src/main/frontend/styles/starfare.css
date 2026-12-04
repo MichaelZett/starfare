@@ -244,6 +244,11 @@ html[data-gp-game="starfare"] {
     pointer-events: none;
 }
 
+/* Verlegung durch Deep Space: gestrichelt wie jede Verlegung, in der Deep-Space-Farbe. */
+.fleet-lane-standing.fleet-lane-deep-space {
+    border-top-color: #ff5fcf;
+}
+
 .standing-order-badge {
     position: absolute;
     transform: translate(-50%, -50%);

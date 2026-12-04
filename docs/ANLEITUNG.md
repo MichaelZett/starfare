@@ -319,6 +319,10 @@ Runde. Geplante Starts stehen im Reiter **Flotten** mit Start- und Ankunftsrunde
 lassen sich stornieren, solange die Runde offen ist; **Letzten Befehlschritt
 zurücknehmen** nimmt auch einen ganzen gemeinsamen Angriff zurück.
 
+In erweiterten Partien macht auch ein System mit, zu dem keine Sternenstraße führt: Es fliegt durch Deep Space, mit
+doppelter Reisezeit. Sein Abzeichen hat einen pinken Ring, und der Plan nennt es „· über Deep Space“. Diese Wahl gilt
+bis zum Start; reißt dagegen die Straße eines Systems ab, das über sie geplant war, entfällt sein Start wie unten.
+
 Ändert sich bis zum Start etwas, steht es im Rundenbericht:
 
 - Geht das Startsystem verloren, entfällt der Start.
@@ -361,7 +365,9 @@ die eingehenden Verlegungsmengen. Eingehende Schiffe brauchen trotzdem ihre norm
 Reisezeit. Wenn nötig, nutzt die Verlegung vorhandene Garnison, aber nie Schiffe, die ein späterer
 Start eines gemeinsamen Angriffs vorgemerkt hat. Nicht versandte
 Produktion bleibt am System. Die Karte zeigt die Routen
-violett gestrichelt mit ihrer Menge; der Reiter **Verlegungen** listet alle Routen.
+violett gestrichelt mit ihrer Menge; der Reiter **Verlegungen** listet alle Routen. In erweiterten Partien hat der
+Dialog auch für Verlegungen den Haken **Deep Space** (vorgewählt, wenn keine Sternenstraße hinführt); solche Routen
+sind pink gestrichelt, und ihre Schiffe brauchen die doppelte Reisezeit.
 
 Verlegungen starten vor den Ankünften: Eingehende Schiffe gehen frühestens eine Runde nach
 ihrer Ankunft weiter. Reichen Schiffbau und freie Garnison in Erweitert nicht, steht unter den
@@ -664,7 +670,7 @@ Ankunft über die Sternenstraßen. Führt eine Sternenstraße zum Ziel, liegt de
 **Reisedetails**; erreicht keine Sternenstraße das Ziel, steht er oben und ist schon gewählt, und ohne den Haken bleibt der Versand gesperrt. Mit dem Haken wird die
 Vorschau auf der Karte zur geraden pinken Linie; auch die vorgemerkte Sendung und die Flotte
 unterwegs (Linie und Ring am Abzeichen) sind pink. Deep Space kostet sonst nichts. Wie jede Flotte im Flug sieht der Gegner sie unterwegs nicht; die Flottenkarte
-zeigt „Durch Deep Space nach …“. Verlegungen fliegen immer über die Sternenstraßen, und
+zeigt „Durch Deep Space nach …“. Auch Verlegungen und gemeinsame Angriffe können durch Deep Space fliegen;
 Computergegner nutzen Deep Space bisher nicht. Die Werte sind Startwerte zum Ausprobieren.
 
 An jeder Zwischenstation bleibt die Flotte eine volle Runde zum Auftanken. Sie bleibt ein

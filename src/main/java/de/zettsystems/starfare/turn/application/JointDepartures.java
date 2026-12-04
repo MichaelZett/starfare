@@ -57,7 +57,8 @@ final class JointDepartures {
         int owner = departure.ownerId();
         int from = departure.fromSystemId();
         int to = departure.toSystemId();
-        if (state.findSystem(to).isEmpty() || state.destroyed(to) || Routes.plan(state, owner, from, to).isEmpty()) {
+        if (state.findSystem(to).isEmpty() || state.destroyed(to)
+                || Routes.chosen(state, owner, from, to, departure.viaDeepSpace()).isEmpty()) {
             report(state, departure, 0, Outcome.NO_ROUTE);
             return;
         }
@@ -67,7 +68,7 @@ final class JointDepartures {
             return;
         }
         boolean launched = state.ruleset().isExtended()
-                ? fleets.sendFleet(state, owner, from, to, ships, departure.beneficiaryId())
+                ? fleets.sendFleet(state, owner, from, to, ships, departure.beneficiaryId(), departure.viaDeepSpace())
                 : fleets.sendFleet(state, owner, from, to, ships);
         if (!launched) {
             report(state, departure, 0, Outcome.NO_ROUTE);

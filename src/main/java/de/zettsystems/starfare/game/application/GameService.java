@@ -174,6 +174,8 @@ public interface GameService {
      * game uses for orders; systems that cannot reach it are left out.
      */
     java.util.Map<Integer, Integer> arrivalTurnsTo(GameId id, int player, int target);
+    /** The own systems of {@link #arrivalTurnsTo} that no star road connects: they join through Deep Space. */
+    java.util.Set<Integer> deepSpaceSourcesTo(GameId id, int player, int target);
 
     /** Direct range and target reachability around a source during target selection; empty without range rules. */
     java.util.Optional<de.zettsystems.starfare.navigation.values.RangeView> rangeFor(GameId id, int player, int from);
@@ -190,7 +192,11 @@ public interface GameService {
     /** Ships of a system's free garrison that its own relocations need next round; the send dialog holds them back. */
     int relocationReserve(GameId id, int playerId, int systemId);
 
-    boolean addStandingOrder(GameId gameId, int playerId, int fromId, int toId, int ships);
+    default boolean addStandingOrder(GameId gameId, int playerId, int fromId, int toId, int ships) {
+        return addStandingOrder(gameId, playerId, fromId, toId, ships, false);
+    }
+    /** A relocation, through Deep Space when {@code deepSpace}. */
+    boolean addStandingOrder(GameId gameId, int playerId, int fromId, int toId, int ships, boolean deepSpace);
 
     /** Groesse, die eine Verlegung von {@code fromId} nach {@code toId} hoechstens haben darf. */
     int routingHeadroom(GameId gameId, int playerId, int fromId, int toId);

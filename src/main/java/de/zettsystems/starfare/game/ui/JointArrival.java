@@ -24,9 +24,10 @@ import java.util.stream.Collectors;
  * @param mayDispatch whether the player may still queue orders this round
  * @param selected    the sources picked for a joint attack, a subset of {@code arrivals}
  * @param inSidebar   whether the sidebar shows the attack plan (K9), so the map offers no button of its own
+ * @param deepSpace   sources no star road connects to the target; they fly through Deep Space (User 04.12.2026)
  */
 record JointArrival(int targetId, Map<Integer, Integer> arrivals, @Nullable Integer reference, boolean mayDispatch,
-                    Set<Integer> selected, boolean inSidebar) {
+                    Set<Integer> selected, boolean inSidebar, Set<Integer> deepSpace) {
 
     /** How an arrival relates to the round to meet. */
     enum Fit { MATCH, EARLY, LATE, OPEN }
@@ -37,16 +38,22 @@ record JointArrival(int targetId, Map<Integer, Integer> arrivals, @Nullable Inte
     JointArrival {
         arrivals = Map.copyOf(arrivals);
         selected = Set.copyOf(selected);
+        deepSpace = Set.copyOf(deepSpace);
     }
 
     JointArrival(int targetId, Map<Integer, Integer> arrivals, @Nullable Integer reference, boolean mayDispatch,
                  Set<Integer> selected) {
-        this(targetId, arrivals, reference, mayDispatch, selected, false);
+        this(targetId, arrivals, reference, mayDispatch, selected, false, Set.of());
     }
 
     /** The same arrivals with the attack plan in the sidebar. */
     JointArrival planInSidebar() {
-        return new JointArrival(targetId, arrivals, reference, mayDispatch, selected, true);
+        return new JointArrival(targetId, arrivals, reference, mayDispatch, selected, true, deepSpace);
+    }
+
+    /** Whether the source reaches the target only through Deep Space. */
+    boolean viaDeepSpace(int systemId) {
+        return deepSpace.contains(systemId);
     }
 
     /** A selected own fleet: its final destination and arrival; none while it holds at a station. */
@@ -70,6 +77,12 @@ record JointArrival(int targetId, Map<Integer, Integer> arrivals, @Nullable Inte
     /** Badges only for systems that can send something; nothing to show without any. Picks outside them drop out. */
     static @Nullable JointArrival of(PlayerViewState view, Aim aim, Map<Integer, Integer> arrivals, boolean mayDispatch,
                                      Set<Integer> picked) {
+        return of(view, aim, arrivals, mayDispatch, picked, Set.of());
+    }
+
+    /** The same with the sources that fly through Deep Space. */
+    static @Nullable JointArrival of(PlayerViewState view, Aim aim, Map<Integer, Integer> arrivals, boolean mayDispatch,
+                                     Set<Integer> picked, Set<Integer> deepSpace) {
         Set<Integer> ready = view.systems().stream()
                 .filter(JointArrival::hasShipsToSend)
                 .map(VisibleSystem::id).collect(Collectors.toSet());
@@ -77,7 +90,9 @@ record JointArrival(int targetId, Map<Integer, Integer> arrivals, @Nullable Inte
                 .filter(entry -> ready.contains(entry.getKey()) && entry.getKey() != aim.targetId())
                 .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
         Set<Integer> selected = picked.stream().filter(shown::containsKey).collect(Collectors.toSet());
-        return shown.isEmpty() ? null : new JointArrival(aim.targetId(), shown, aim.reference(), mayDispatch, selected);
+        Set<Integer> direct = deepSpace.stream().filter(shown::containsKey).collect(Collectors.toSet());
+        return shown.isEmpty() ? null
+                : new JointArrival(aim.targetId(), shown, aim.reference(), mayDispatch, selected, false, direct);
     }
 
     private static boolean hasShipsToSend(VisibleSystem system) {

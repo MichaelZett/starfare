@@ -53,7 +53,12 @@ public interface FleetService {
 
     boolean disbandFleet(GameState state, int playerId, int fleetId);
 
-    int addStandingOrder(GameState state, int playerId, int fromId, int toId, int ships);
+    default int addStandingOrder(GameState state, int playerId, int fromId, int toId, int ships) {
+        return addStandingOrder(state, playerId, fromId, toId, ships, false);
+    }
+
+    /** A relocation; with {@code deepSpace} its ships fly through Deep Space (User 04.12.2026). */
+    int addStandingOrder(GameState state, int playerId, int fromId, int toId, int ships, boolean deepSpace);
 
     /** Obergrenze fuer alle ausgehenden Verlegungen: eigene Produktion plus eingehende. */
     int routingCapacity(GameState state, int playerId, int systemId);

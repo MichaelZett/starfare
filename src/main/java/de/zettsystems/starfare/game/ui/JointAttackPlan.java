@@ -32,7 +32,13 @@ import java.util.function.Predicate;
 final class JointAttackPlan extends Div {
 
     /** One own system that can reach the target this round. */
-    record Source(int systemId, String name, int arrival, int available) { }
+    /** {@code deepSpace}: no star road connects the source; it flies through Deep Space (User 04.12.2026). */
+    record Source(int systemId, String name, int arrival, int available, boolean deepSpace) {
+        Source(int systemId, String name, int arrival, int available) { this(systemId, name, arrival, available, false); }
+
+        /** The arrival text, naming Deep Space where the source flies through it. */
+        String via(String text) { return deepSpace ? text + " · " + I18n.t(UiTexts.JOINT_PLAN_DEEP_SPACE) : text; }
+    }
 
     private final Map<Integer, IntegerField> amounts = new LinkedHashMap<>();
     private final Map<Integer, Integer> remembered;
@@ -144,8 +150,8 @@ final class JointAttackPlan extends Div {
         Button all = new Button(I18n.t(UiTexts.JOINT_PLAN_ALL), _ -> ships.setValue(source.available()));
         all.addThemeVariants(ButtonVariant.TERTIARY, ButtonVariant.SMALL);
         int delay = commonArrival - source.arrival();
-        Span start = new Span(delay <= 0 ? I18n.t(UiTexts.JOINT_DIALOG_START_NOW, commonArrival)
-                : I18n.t(UiTexts.JOINT_DIALOG_START_LATER, turn + delay, delay, commonArrival));
+        Span start = new Span(source.via(delay <= 0 ? I18n.t(UiTexts.JOINT_DIALOG_START_NOW, commonArrival)
+                : I18n.t(UiTexts.JOINT_DIALOG_START_LATER, turn + delay, delay, commonArrival)));
         start.addClassName("joint-plan-start");
         Div amount = new Div(ships, all);
         amount.addClassName("joint-plan-amount");
@@ -162,8 +168,8 @@ final class JointAttackPlan extends Div {
     }
 
     private static Div possibleRow(Source source, IntConsumer onToggle) {
-        Checkbox tick = new Checkbox(I18n.t(UiTexts.JOINT_PLAN_SOURCE, source.name(), source.arrival(),
-                source.available()), false);
+        Checkbox tick = new Checkbox(source.via(I18n.t(UiTexts.JOINT_PLAN_SOURCE, source.name(), source.arrival(),
+                source.available())), false);
         tick.addValueChangeListener(_ -> onToggle.accept(source.systemId()));
         Div row = new Div(tick);
         row.addClassNames("joint-plan-row", "joint-plan-possible");

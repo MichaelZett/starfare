@@ -8,8 +8,14 @@ import de.zettsystems.starfare.navigation.values.RoutePreview;
  */
 public record StandingOrderView(int id, int fromSystemId, int toSystemId,
                                 String fromSystem, String toSystem, int productionPerTurn, int ships,
-                                @org.jspecify.annotations.Nullable RoutePreview route, boolean rangeLimited) {
+                                @org.jspecify.annotations.Nullable RoutePreview route, boolean rangeLimited,
+                                boolean deepSpace) {
     public StandingOrderView(int id, int fromSystemId, int toSystemId, String fromSystem, String toSystem, int productionPerTurn, int ships) {
-        this(id, fromSystemId, toSystemId, fromSystem, toSystem, productionPerTurn, ships, null, false);
+        this(id, fromSystemId, toSystemId, fromSystem, toSystem, productionPerTurn, ships, null, false, false);
+    }
+    public StandingOrderView(int id, int fromSystemId, int toSystemId, String fromSystem, String toSystem,
+                             int productionPerTurn, int ships, @org.jspecify.annotations.Nullable RoutePreview route,
+                             boolean rangeLimited) {
+        this(id, fromSystemId, toSystemId, fromSystem, toSystem, productionPerTurn, ships, route, rangeLimited, false);
     }
 }

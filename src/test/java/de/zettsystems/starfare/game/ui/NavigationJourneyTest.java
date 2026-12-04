@@ -109,6 +109,30 @@ class NavigationJourneyTest extends AbstractMapJourneyTest {
         assertThat(games.viewFor(id, 2).ownFleets()).as("the opponent does not see it").isEmpty();
     }
 
+    /** User 04.12.2026: a relocation may fly through Deep Space too; editing it keeps the choice. */
+    @Test
+    void aRelocationThroughDeepSpaceIsSavedEditedAndDrawnInItsColour() {
+        openGame(FleetUiStates.navigation(), "Deep Space Relocation Browserless");
+        openSend("Alpha", "Gamma", true);
+        Checkbox deepSpace = find(Checkbox.class, openedDialog()).withClassName("send-fleet-deep-space").single();
+        assertThat(deepSpace.getValue()).as("a star road leads there").isFalse();
+        test(deepSpace).click();
+        dialogClick("Verlegung speichern");
+
+        assertThat(registry.<java.util.List<de.zettsystems.starfare.game.values.StandingOrder>>readState(id,
+                state -> state.standingOrders().get(player))).filteredOn(order -> order.toSystemId() == 3).singleElement()
+                .matches(de.zettsystems.starfare.game.values.StandingOrder::viaDeepSpace);
+        assertThat(find(Div.class).withClassName("fleet-lane-standing").all())
+                .filteredOn(lane -> lane.getClassNames().contains(MapRenderer.DEEP_SPACE_CLASS))
+                .as("one straight leg, the road relocation of the fixture keeps its colour").hasSize(1);
+
+        selectTab("Verlegungen");
+        cardAction("fleet-travel-card-relocation", "Alpha → Gamma", "Bearbeiten");
+        assertThat(find(Checkbox.class, openedDialog()).withClassName("send-fleet-deep-space").single().getValue())
+                .as("the saved choice").isTrue();
+        dialogClick("Abbrechen");
+    }
+
     private void assertRefuellingAndBlock(int arrival) {
         advance();
         int stop = registry.readState(id, state -> state.fleets().getFirst().arrivalTurn());

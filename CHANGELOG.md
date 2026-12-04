@@ -17,6 +17,9 @@ verwendet diesen Abschnitt als Release-Notes und bricht ohne ihn ab.
 - **Supernova in Erweitert entschärft:** Die Warnung kommt drei Runden vor der Explosion, eine Sonne, deren Verlust die
   Sternenstraßen eines Reichs und seiner Verbündeten zerreißen würde, bleibt stabil, und das führende Reich wird
   häufiger getroffen als die anderen.
+- **Deep Space für Verlegung und gemeinsamen Angriff:** Verlegungen haben jetzt den Haken Deep Space (vorgewählt, wenn
+  keine Sternenstraße hinführt). Beim gemeinsamen Angriff fliegt ein System ohne Straße zum Ziel durch Deep Space mit;
+  Karte und Angriffsplan zeigen das an.
 - **Mehr Reichweite in Erweitert:** Neue Partien haben 15 % mehr Reichweite je Reiseabschnitt, also mehr
   Querverbindungen. Laufende Partien behalten ihre Reichweite.
 - **Weniger Schreiben:** Eine Aktion, die nichts ändert (etwa ein abgelehnter Befehl), speichert die Partie nicht mehr.

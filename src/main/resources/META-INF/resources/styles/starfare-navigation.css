@@ -104,6 +104,8 @@
 #map .sys-arrival-early { border-color: #ffc857; background: rgba(58, 48, 16, .94); color: #ffe7a8; }
 #map .sys-arrival-open { border-color: #4aa3ff; color: #dfe6f7; }
 #map .sys-joint-target { outline: 2px dashed #ff6b5e; outline-offset: 6px; }
+/* Source without a star road: it joins through Deep Space (MapRenderer.DEEP_SPACE_COLOR). */
+#map .sys-arrival-deep-space { box-shadow: 0 0 0 2px #ff5fcf; }
 #map .sys-arrival-selected { border-width: 3px; border-color: #f3f6ff; box-shadow: 0 0 0 3px rgba(91, 227, 138, .55); }
 #map .sys-joint-source { outline: 3px solid #5be38a; outline-offset: 4px; }
 

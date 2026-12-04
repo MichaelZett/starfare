@@ -131,6 +131,23 @@ class JointDeparturesTest {
     }
 
     @Test
+    void aStartPlannedThroughDeepSpaceLaunchesThroughDeepSpaceAndArrivesTogether() {
+        GameState extended = NavigationStates.running();
+        int remote = 5;
+        assertThat(OrderPlanning.jointAttack(extended, 1, remote, List.of(new FleetDispatch(1, 10), new FleetDispatch(3, 5))))
+                .isTrue();
+        var departure = extended.scheduledDepartures().getFirst();
+        while (extended.turn() < departure.departureTurn()) { extended.nextTurn(); }
+
+        new JointDepartures(fleets, reports).launchDue(extended);
+
+        assertThat(extended.fleets()).singleElement().satisfies(fleet -> {
+            assertThat(fleet.viaDeepSpace()).isTrue();
+            assertThat(fleet.arrivalTurn()).isEqualTo(departure.arrivalTurn());
+        });
+    }
+
+    @Test
     void anExtendedStartWithoutARouteIsCancelled() {
         GameState extended = NavigationStates.running();
         int beta = 2;

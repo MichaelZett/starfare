@@ -12,7 +12,15 @@ import org.jspecify.annotations.Nullable;
  * into it. Re-adding the same source/target pair replaces the previous size.
  * Auto-cancelled when the source changes owner.
  */
-public record StandingOrder(int id, int ownerId, int fromSystemId, int toSystemId, int ships) {
+public record StandingOrder(int id, int ownerId, int fromSystemId, int toSystemId, int ships,
+                            @Nullable Boolean deepSpace) {
+
+    public StandingOrder(int id, int ownerId, int fromSystemId, int toSystemId, int ships) {
+        this(id, ownerId, fromSystemId, toSystemId, ships, null);
+    }
+
+    /** Chosen to fly through Deep Space (User 04.12.2026); otherwise the ships take the star roads. */
+    public boolean viaDeepSpace() { return Boolean.TRUE.equals(deepSpace); }
 
     /**
      * Backwards-compatible factory: snapshots written before {@code ships} existed
@@ -26,7 +34,9 @@ public record StandingOrder(int id, int ownerId, int fromSystemId, int toSystemI
             @JsonProperty("ownerId") int ownerId,
             @JsonProperty("fromSystemId") int fromSystemId,
             @JsonProperty("toSystemId") int toSystemId,
-            @JsonProperty("ships") @Nullable Integer ships) {
-        return new StandingOrder(id, ownerId, fromSystemId, toSystemId, ships != null ? ships : 0);
+            @JsonProperty("ships") @Nullable Integer ships,
+            @JsonProperty("deepSpace") @Nullable Boolean deepSpace) {
+        return new StandingOrder(id, ownerId, fromSystemId, toSystemId, ships != null ? ships : 0,
+                Boolean.TRUE.equals(deepSpace) ? Boolean.TRUE : null);
     }
 }

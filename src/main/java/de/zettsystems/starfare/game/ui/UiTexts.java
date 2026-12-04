@@ -561,6 +561,7 @@ public final class UiTexts {
     public static final String JOINT_PLAN_CHOSEN = "joint.plan.chosen";
     public static final String JOINT_PLAN_POSSIBLE = "joint.plan.possible";
     public static final String JOINT_PLAN_SOURCE = "joint.plan.source";
+    public static final String JOINT_PLAN_DEEP_SPACE = "joint.plan.deepSpace";
     public static final String JOINT_PLAN_ALL = "joint.plan.all";
     public static final String JOINT_PLAN_EMPTY = "joint.plan.empty";
     public static final String JOINT_PLAN_SUMMARY = "joint.plan.summary";

@@ -95,6 +95,7 @@ public class MainView extends VerticalLayout implements BeforeEnterObserver, Mat
     /** Arrival rounds at the last badge target, asked again only for a new target or round. */
     private String arrivalKey = "";
     private java.util.Map<Integer, Integer> arrivalTurns = java.util.Map.of();
+    private java.util.Set<Integer> deepSpaceSources = java.util.Set.of();
     /** Sources picked on the map for a joint attack on the current target; view-local, reset with target or round. */
     private final Set<Integer> jointSources = new java.util.HashSet<>();
     /** Ships typed per source in the joint attack plan; view-local, reset with the sources. */
@@ -447,7 +448,7 @@ public class MainView extends VerticalLayout implements BeforeEnterObserver, Mat
         List<JointAttackPlan.Source> sources = joint.arrivals().entrySet().stream()
                 .flatMap(entry -> view.systems().stream().filter(system -> system.id() == entry.getKey())
                         .map(system -> new JointAttackPlan.Source(system.id(), system.name(), entry.getValue(),
-                                Objects.requireNonNullElse(system.availableShips(), 0))))
+                                Objects.requireNonNullElse(system.availableShips(), 0), joint.viaDeepSpace(system.id()))))
                 .filter(source -> source.available() > 0).toList();
         int turn = view.turn();
         return new JointAttackPlan(target, Objects.equals(target.ownerId(), playerId), sources, joint.selected(), turn,
@@ -537,7 +538,8 @@ public class MainView extends VerticalLayout implements BeforeEnterObserver, Mat
             Notification.show(I18n.t(UiTexts.MAP_REMOVE_STANDING_ORDER_FAILED));
             return;
         }
-        SendFleetDialog.editRelocation(game, gameId, pid, from, to, order.ships(), new SendDialogOutcome(this::refresh, this::refresh));
+        SendFleetDialog.editRelocation(game, gameId, pid, from, to, order.ships(), order.deepSpace(),
+                new SendDialogOutcome(this::refresh, this::refresh));
     }
 
     /** The game shown once {@link #beforeEnter} let the account see it; the platform puts its chat around it. */
@@ -1109,10 +1111,12 @@ public class MainView extends VerticalLayout implements BeforeEnterObserver, Mat
         String key = aim.targetId() + "/" + view.turn() + "/" + playerId;
         if (!key.equals(arrivalKey)) {
             arrivalTurns = game.arrivalTurnsTo(gameId, playerId, aim.targetId());
+            deepSpaceSources = game.deepSpaceSourcesTo(gameId, playerId, aim.targetId());
             arrivalKey = key;
             clearJointSources();
         }
-        JointArrival joint = JointArrival.of(view, aim, arrivalTurns, !view.roundStatus().hasSubmitted(playerId), jointSources);
+        JointArrival joint = JointArrival.of(view, aim, arrivalTurns, !view.roundStatus().hasSubmitted(playerId), jointSources,
+                deepSpaceSources);
         jointSources.retainAll(joint == null ? Set.of() : joint.selected());
         return joint;
     }

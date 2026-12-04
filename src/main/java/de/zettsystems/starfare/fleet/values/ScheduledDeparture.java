@@ -14,7 +14,14 @@ import org.jspecify.annotations.Nullable;
  * @param departureTurn the round in which the fleet is launched
  * @param arrivalTurn   the common arrival planned for the joint attack, for display only
  * @param beneficiaryId the ally who takes a conquest in extended games, or {@code null} for the owner
+ * @param deepSpace     {@code true} when the source flies through Deep Space; starts saved before have none
  */
 public record ScheduledDeparture(int ownerId, int fromSystemId, int toSystemId, int ships, int departureTurn,
-                                 int arrivalTurn, @Nullable Integer beneficiaryId) {
+                                 int arrivalTurn, @Nullable Integer beneficiaryId, @Nullable Boolean deepSpace) {
+    public ScheduledDeparture(int ownerId, int fromSystemId, int toSystemId, int ships, int departureTurn,
+                              int arrivalTurn, @Nullable Integer beneficiaryId) {
+        this(ownerId, fromSystemId, toSystemId, ships, departureTurn, arrivalTurn, beneficiaryId, null);
+    }
+
+    public boolean viaDeepSpace() { return Boolean.TRUE.equals(deepSpace); }
 }

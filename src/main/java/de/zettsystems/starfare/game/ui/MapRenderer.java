@@ -164,6 +164,7 @@ final class MapRenderer {
         Div lane = buildLaneDiv(geometry, "#bc8cff", tooltip, highlighted);
         routeData(lane, "standing-" + order.id() + "-" + from, source, target, geometry);
         lane.addClassName("fleet-lane-standing");
+        if (order.deepSpace()) { lane.addClassName(DEEP_SPACE_CLASS); }
         map.add(lane);
 
         Div badge = new Div();
@@ -337,6 +338,10 @@ final class MapRenderer {
             case LATE -> I18n.t(UiTexts.MAP_ARRIVAL_LATE, target, arrival, gap);
             default -> I18n.t(UiTexts.MAP_ARRIVAL_OPEN, target, arrival);
         };
+        if (joint.viaDeepSpace(sys.id())) {
+            badge.addClassName("sys-arrival-deep-space");
+            tooltip += " · " + I18n.t(UiTexts.JOINT_PLAN_DEEP_SPACE);
+        }
         if (joint.mayDispatch()) {
             if (selected) {
                 dot.addClassName("sys-joint-source");

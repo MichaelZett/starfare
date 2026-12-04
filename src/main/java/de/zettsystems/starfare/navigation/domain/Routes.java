@@ -49,6 +49,24 @@ public final class Routes {
                 rounds, range, List.of(rounds)));
     }
 
+    /** The chosen way of flying: through Deep Space, or along the star roads. */
+    public static Optional<RoutePreview> chosen(GameState state, int owner, int from, int to, boolean deepSpace) {
+        return deepSpace ? deepSpace(state, owner, from, to) : plan(state, owner, from, to);
+    }
+
+    /**
+     * The way a source of a joint attack takes (User 04.12.2026): the star roads, and Deep Space where no road leads
+     * there.
+     */
+    public static Optional<RoutePreview> roadOrDeepSpace(GameState state, int owner, int from, int to) {
+        return plan(state, owner, from, to).or(() -> deepSpace(state, owner, from, to));
+    }
+
+    /** Whether {@link #roadOrDeepSpace} goes through Deep Space. */
+    public static boolean onlyDeepSpace(GameState state, int owner, int from, int to) {
+        return plan(state, owner, from, to).isEmpty() && deepSpace(state, owner, from, to).isPresent();
+    }
+
     /** All legal travel durations from one station, without repeating a full search for every destination. */
     public static Map<Integer, Integer> reachableRounds(GameState state, int owner, int from) {
         if (!stationAllowed(state, owner, from)) { return Map.of(); }

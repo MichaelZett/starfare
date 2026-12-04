@@ -85,8 +85,11 @@ class NavigationIntegrationTest extends AbstractIntegrationTest {
         assertThat(arrivals).containsEntry(1, turn + 8).doesNotContainKey(4);
         arrivals.forEach((source, arrival) ->
                 assertThat(arrival).isEqualTo(turn + games.routeFor(id, 1, source, 4).orElseThrow().rounds()));
+        assertThat(games.deepSpaceSourcesTo(id, 1, 4)).as("star roads reach it").isEmpty();
         registry.writeState(id, current -> { current.updateSystem(2, system -> system.captureBy(2, 1)); return null; });
-        assertThat(games.arrivalTurnsTo(id, 1, 4)).as("no route across a lost station").doesNotContainKey(1);
+        assertThat(games.arrivalTurnsTo(id, 1, 4)).as("no road across a lost station: Deep Space")
+                .containsEntry(1, turn + games.deepSpaceFor(id, 1, 1, 4).orElseThrow().rounds());
+        assertThat(games.deepSpaceSourcesTo(id, 1, 4)).containsExactly(1);
     }
     @Test void aiCanUseOwnedStopsButCannotFlyAcrossALostStation() {
         GameState state = NavigationStates.running(); state.updatePlayer(1, Player::asAi);
