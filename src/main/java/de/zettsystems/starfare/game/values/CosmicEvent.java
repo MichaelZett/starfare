@@ -15,7 +15,10 @@ public enum CosmicEvent {
     DISAPPEARANCE(0.035, 0.025),
     /** One world loses part of its garrison. */
     SPACEPORT_QUAKE(0.03, 0.02),
-    /** A sun turns unstable and explodes one round later, destroying its world. */
+    /**
+     * A sun turns unstable and explodes one round later (three in Extended), destroying its world. In Extended it never
+     * splits an empire's star roads and prefers the leading empire's worlds.
+     */
     SUPERNOVA(0.025, 0.02),
     /** The neutral garrison of an exploding world flees as pirates. Needs {@link #SUPERNOVA}. */
     PIRATES(0.0, 0.0),

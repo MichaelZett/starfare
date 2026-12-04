@@ -7,7 +7,8 @@ import java.util.List;
 
 /**
  * Longest edge of a minimum spanning tree (the smallest uniform range connecting this galaxy) times
- * {@link FlightRules#RANGE_FACTOR}; at 1.0 this is the smallest range that still connects every system.
+ * {@link FlightRules#RANGE_FACTOR}; at 1.0 this would be the smallest range that still connects every system, the
+ * factor adds some cross links so a single lost station rarely cuts a network.
  */
 public final class RangeCalibration {
     private RangeCalibration() { }

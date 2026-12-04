@@ -563,7 +563,7 @@ class GameStateTest {
 
         state.start();
 
-        assertThat(state.navigationSettings()).as("distance 50 times 1.0").contains(new NavigationSettings(50));
+        assertThat(state.navigationSettings()).as("distance 50 times 1.15, rounded up").contains(new NavigationSettings(58));
     }
 
     @Test

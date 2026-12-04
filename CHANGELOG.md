@@ -14,6 +14,11 @@ verwendet diesen Abschnitt als Release-Notes und bricht ohne ihn ab.
 - **Ausgeschiedene raus aus den Bündnissen:** Ein untergegangenes Reich tritt sofort aus seinem Bündnis aus, ein Bündnis
   mit nur noch einem Mitglied löst sich auf, und die übrigen Mitglieder lesen es im Bericht. Der Bündnisdialog bietet
   ausgeschiedene Reiche nicht mehr als Partner an, offene Abstimmungen mit ihnen verfallen.
+- **Supernova in Erweitert entschärft:** Die Warnung kommt drei Runden vor der Explosion, eine Sonne, deren Verlust die
+  Sternenstraßen eines Reichs und seiner Verbündeten zerreißen würde, bleibt stabil, und das führende Reich wird
+  häufiger getroffen als die anderen.
+- **Mehr Reichweite in Erweitert:** Neue Partien haben 15 % mehr Reichweite je Reiseabschnitt, also mehr
+  Querverbindungen. Laufende Partien behalten ihre Reichweite.
 - **Weniger Schreiben:** Eine Aktion, die nichts ändert (etwa ein abgelehnter Befehl), speichert die Partie nicht mehr.
 
 ## 0.6.0 - 2026-12-04

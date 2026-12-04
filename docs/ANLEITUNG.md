@@ -531,6 +531,9 @@ Häufigkeit oben bleibt gleich, die Ereignisse teilen sie sich nur anders auf:
 - **Stationsausfall:** Ein System dient zwei bis drei Runden nicht als Zwischenstation. Flotten können dort noch
   landen und starten, fliegen aber erst weiter, wenn es wieder geht. Besitzer und Bündnispartner erfahren es.
 - **Wurmloch:** Eine Flotte im Flug überspringt alle restlichen Stationen und kommt in der nächsten Runde am Ziel an.
+- **Supernova:** Die Warnung kommt drei Runden vor der Explosion. Eine Sonne, deren Verlust die Sternenstraßen ihres
+  Besitzers und seiner Verbündeten in Teile zerreißen würde, bleibt stabil. Systeme des führenden Reichs (die meisten
+  Systeme) trifft es dreimal so oft wie die anderer Reiche, neutrale doppelt so oft.
 
 Erweiterte Partien, die vor diesen Ereignissen begonnen haben, laufen ohne sie zu Ende.
 
@@ -636,9 +639,9 @@ nichts automatisch.
 ### Reichweite und Zwischenstationen
 
 Jede erweiterte Partie hat eine feste Reichweite je Reiseabschnitt. Sie wird aus der
-Galaxie berechnet: die längste Kante des kürzesten Netzes, das alle Systeme verbindet. So
-bleiben alle Systeme schrittweise erreichbar, oft aber nur über wenige Wege; weite Sprünge
-gehen durch Deep Space. Die Reichweite wird beim Anlegen der Partie festgelegt; laufende
+Galaxie berechnet: die längste Kante des kürzesten Netzes, das alle Systeme verbindet, plus 15 %.
+So bleiben alle Systeme schrittweise erreichbar, und ein einzelner Ausfall trennt seltener einen
+Weg; weite Sprünge gehen durch Deep Space. Die Reichweite wird beim Anlegen der Partie festgelegt; laufende
 Partien behalten ihre bisherige. Reisezeit und Sensorreichweite sind davon unabhängig.
 
 Während der Zielwahl zeigt ein gestrichelter Kreis um die Quelle die direkte Reichweite.

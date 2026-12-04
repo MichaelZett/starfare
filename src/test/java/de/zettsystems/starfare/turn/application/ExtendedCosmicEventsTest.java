@@ -205,6 +205,27 @@ class ExtendedCosmicEventsTest {
         assertThat(GameState.fromSnapshot(GameState.toSnapshot(state)).destroyed(2)).as("the snapshot still loads").isTrue();
     }
 
+    @Test
+    void aSunTurnsUnstableThreeRoundsAheadInExtended() {
+        GameState state = galaxy(RulesetRef.EXTENDED, CosmicEvent.SUPERNOVA);
+        int explosion = state.turn() + CosmicEvents.EXTENDED_SUPERNOVA_WARNING;
+
+        events.resolve(state);
+
+        assertThat(state.cosmic().unstableSystems()).containsExactly(Map.entry(1, explosion));
+        assertThat(news(state, 1)).containsExactly(new TurnEvent.Cosmic(CosmicNews.SUN_UNSTABLE, 1, "Alpha", 0, 0, 0, explosion, ""));
+    }
+
+    @Test
+    void theLeadingEmpireIsHitThreeTimesAndNeutralWorldsTwiceAsOftenAsTheOthers() {
+        GameState state = galaxy(RulesetRef.EXTENDED, CosmicEvent.SUPERNOVA);
+        List<StarSystem> candidates = List.of(state.getSystem(2), state.getSystem(3), state.getSystem(4));
+
+        assertThat(CosmicEvents.leaderMoreOften(state, candidates, 0.49).name()).as("3 of 6").isEqualTo("Beta");
+        assertThat(CosmicEvents.leaderMoreOften(state, candidates, 0.51).name()).as("1 of 6").isEqualTo("Enemy");
+        assertThat(CosmicEvents.leaderMoreOften(state, candidates, 0.67).name()).as("2 of 6").isEqualTo("Neutral");
+    }
+
     /** The galaxy of {@code ExtendedStates} with one event at medium randomness, in rules of the given version. */
     private static GameState galaxy(RulesetRef rules, CosmicEvent event) {
         GameState state = new GameState();

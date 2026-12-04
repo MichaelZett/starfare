@@ -9,6 +9,7 @@ import de.zettsystems.starfare.game.values.PirateFleet;
 import de.zettsystems.starfare.game.values.Player;
 import de.zettsystems.starfare.game.values.SectorOptions;
 import de.zettsystems.starfare.game.values.StarSystem;
+import de.zettsystems.starfare.navigation.domain.RoadNetwork;
 import de.zettsystems.starfare.report.application.ReportService;
 import de.zettsystems.starfare.report.values.CosmicNews;
 import de.zettsystems.starfare.report.values.TurnEvent;
@@ -46,6 +47,8 @@ final class CosmicEvents {
     static final int DEFECTION_REACH = 4;
     /** Rounds a station outage lasts at least; one more at random. */
     static final int STATION_OUTAGE_ROUNDS = 2;
+    /** Rounds from the warning to the explosion of a sun in Extended (User 04.12.2026). */
+    static final int EXTENDED_SUPERNOVA_WARNING = 3;
 
     @org.springframework.beans.factory.annotation.Autowired
     CosmicEvents(ReportService reports) {
@@ -331,16 +334,43 @@ final class CosmicEvents {
         return Objects.requireNonNull(system.ownerId(), "the world of an empire has an owner");
     }
 
+    /**
+     * In Extended (User 04.12.2026) a sun that would tear its owner's star roads apart stays stable, the leading
+     * empire's worlds and neutral ones are hit more often, and the warning comes {@link #EXTENDED_SUPERNOVA_WARNING}
+     * rounds ahead; Classic keeps one uniform draw and one round.
+     */
     private void destabilizeSun(GameState state, Random rng) {
         var cosmic = state.cosmic();
+        boolean extended = state.ruleset().isExtended();
         List<StarSystem> candidates = state.systems().stream()
                 .filter(system -> !cosmic.home(system.id()) && !cosmic.destroyed(system.id()) && !cosmic.unstable(system.id()))
+                .filter(system -> !extended || !RoadNetwork.wouldSplit(state, system.id()))
                 .toList();
         if (candidates.isEmpty()) { return; }
-        StarSystem system = candidates.get(rng.nextInt(candidates.size()));
-        int explosion = state.turn() + 1;
+        StarSystem system = extended ? leaderMoreOften(state, candidates, rng.nextDouble())
+                : candidates.get(rng.nextInt(candidates.size()));
+        int explosion = state.turn() + (extended ? EXTENDED_SUPERNOVA_WARNING : 1);
         state.updateCosmic(current -> current.destabilize(system.id(), explosion));
         tellEveryone(state, new TurnEvent.Cosmic(CosmicNews.SUN_UNSTABLE, system.id(), system.name(), 0, 0, 0, explosion, ""));
+    }
+
+    /**
+     * Weighted draw: worlds of the leading empire (most worlds, ties all lead) count three times, neutral ones twice,
+     * those of every other empire once.
+     */
+    static StarSystem leaderMoreOften(GameState state, List<StarSystem> candidates, double roll) {
+        Map<Integer, Long> worlds = state.systems().stream()
+                .filter(system -> system.ownerId() != null && !state.destroyed(system.id()))
+                .collect(java.util.stream.Collectors.groupingBy(StarSystem::ownerId, java.util.stream.Collectors.counting()));
+        long most = worlds.values().stream().mapToLong(Long::longValue).max().orElse(0);
+        java.util.function.ToIntFunction<StarSystem> weight = system -> system.ownerId() == null ? 2
+                : worlds.getOrDefault(system.ownerId(), 0L) == most ? 3 : 1;
+        double left = roll * candidates.stream().mapToInt(weight).sum();
+        for (StarSystem candidate : candidates) {
+            left -= weight.applyAsInt(candidate);
+            if (left < 0) { return candidate; }
+        }
+        return candidates.getLast();
     }
 
     private void explodeDueSuns(GameState state, SectorOptions options, Random rng) {

@@ -38,12 +38,12 @@ class GalaxyPlacementTest {
     @Test void calibrationIsTheLongestSpanningTreeEdgeTimesTheRangeFactorAndHandlesSmallGalaxies() {
         var systems = List.of(new StarSystem(1, "A", 0, 0, null, 1, 1, true),
                 new StarSystem(2, "B", 3, 4, null, 1, 1, true), new StarSystem(3, "C", 9, 4, null, 1, 1, true));
-        // Longest edge 6 (B–C) times 1.0.
-        assertThat(RangeCalibration.forGalaxy(systems).range()).isEqualTo(6);
+        // Longest edge 6 (B–C) times 1.15, rounded up.
+        assertThat(RangeCalibration.forGalaxy(systems).range()).isEqualTo(7);
         assertThat(reachable(systems, 5)).hasSize(2);
         assertThat(RangeCalibration.forGalaxy(List.of()).range()).isEqualTo(1);
         assertThat(RangeCalibration.forGalaxy(systems.subList(0, 1)).range()).isEqualTo(1);
-        assertThat(RangeCalibration.forGalaxy(systems.subList(0, 2)).range()).as("5 × 1.0").isEqualTo(5);
+        assertThat(RangeCalibration.forGalaxy(systems.subList(0, 2)).range()).as("5 × 1.15").isEqualTo(6);
     }
     @Test void evenLayoutPlacesEverySystemInTheCentralHalfOfItsOwnCell() {
         for (int count : List.of(8, 24, 60, 120)) {
