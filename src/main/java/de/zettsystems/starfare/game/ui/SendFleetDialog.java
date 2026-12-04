@@ -538,8 +538,12 @@ final class SendFleetDialog {
         capacityTrack.getElement().setAttribute("aria-valuemax", "100");
         var body = new VerticalLayout(labels.route(), labels.duration(), labels.available(), labels.production(),
                 c.consequence(), capacityTrack,
-                sliderRow, c.shipsInput(), quickRow, c.deepSpaceCheckbox(), c.releaseCheckbox(), c.standingCheckbox(), conquest,
-                labels.details());
+                sliderRow, c.shipsInput(), quickRow);
+        // With a star-road route Deep Space is a detour: it waits in the collapsed details; without one it is the
+        // only way and stays in front, chosen (User 04.12.2026).
+        boolean detour = c.deepSpaceCheckbox().isVisible() && !Boolean.TRUE.equals(c.deepSpaceCheckbox().getValue());
+        if (detour) { labels.details().add(c.deepSpaceCheckbox()); } else { body.add(c.deepSpaceCheckbox()); }
+        body.add(c.releaseCheckbox(), c.standingCheckbox(), conquest, labels.details());
         body.setPadding(false);
         body.setSpacing(false);
         body.addClassName("send-fleet-body");

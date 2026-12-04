@@ -53,6 +53,12 @@ class NavigationJourneyTest extends AbstractMapJourneyTest {
         assertThat(view().plannedOrders()).isEmpty();
         assertThat(text("send-fleet-duration")).contains("2 Aufenthalten", "Ankunft Runde " + arrival);
         assertThat(text("send-fleet-range")).isEqualTo("Über 2 Stationen");
+        // User 04.12.2026: with a star-road route Deep Space waits, unchosen, in the collapsed details.
+        Checkbox detour = find(Checkbox.class, openedDialog()).withClassName("send-fleet-deep-space").single();
+        assertThat(detour.getValue()).isFalse();
+        var details = detour.findAncestor(com.vaadin.flow.component.details.Details.class);
+        assertThat(details).isNotNull();
+        assertThat(java.util.Objects.requireNonNull(details).isOpened()).isFalse();
         dialogClick("Abbrechen");
         openSend("Alpha", "Remote 5", false);
         assertThat(text("send-fleet-duration")).contains("Kein erreichbarer Weg");
@@ -61,6 +67,8 @@ class NavigationJourneyTest extends AbstractMapJourneyTest {
         Checkbox deepSpace = find(Checkbox.class, openedDialog()).withClassName("send-fleet-deep-space").single();
         int direct = games.deepSpaceFor(id, player, 1, 5).orElseThrow().rounds();
         assertThat(deepSpace.getValue()).isTrue();
+        assertThat(deepSpace.findAncestor(com.vaadin.flow.component.details.Details.class))
+                .as("the only way stays in front").isNull();
         assertThat(deepSpace.getLabel()).contains("Ankunft Runde " + (1 + direct));
         assertThat(find(Button.class, openedDialog()).withText("Flotte senden").single().isEnabled()).isTrue();
         test(deepSpace).click();
