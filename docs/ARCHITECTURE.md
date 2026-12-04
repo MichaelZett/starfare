@@ -308,7 +308,11 @@ other modules. New modules need the same declaration.
   exactly one `GameState` and its lock; access goes exclusively through
   `GameRegistry.readState(gameId, fn)` / `writeState(gameId, fn)`.
 - `JpaGameSessionStore` caches sessions in memory and persists a
-  `GameStateSnapshot` JSON document after every write. At application
+  `GameStateSnapshot` JSON document after every write that changed it: a save
+  compares the serialized snapshot and the host with what was last committed and
+  writes nothing if both are the same (a refused action, for instance). The new-game
+  wizard creates, seats its host, opens to all and starts a game against the computer
+  in one state (`GameService.newHostedGame`), saved once. At application
   startup it recreates all sessions from `game_sessions`. The replay frames are
   not part of that document: `ReplayFrameStore` keeps one row per round in
   `game_replay_frames` (V2_18), and a save writes only frames that are new or

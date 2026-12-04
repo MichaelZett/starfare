@@ -277,6 +277,19 @@ public class DefaultGameService implements GameService {
     }
 
     @Override
+    public HostedGame newHostedGame(GameSetup setup, String hostPlayerId, String name, String playerName,
+                                    String empireName, boolean openToAll) {
+        HostedGame created = registry.createHostedGame(setup, hostPlayerId, name, playerName, empireName, openToAll);
+        // The same events as creating, joining, opening and starting one by one, in that order.
+        broadcaster.publish(new GameEvent.GameCreated(created.id()));
+        Integer seat = created.seat();
+        if (seat != null) { broadcaster.publish(new GameEvent.PlayerJoined(created.id(), seat)); }
+        if (openToAll) { broadcaster.publish(new GameEvent.VisibilityChanged(created.id())); }
+        if (created.started()) { broadcaster.publish(new GameEvent.GameStarted(created.id())); }
+        return created;
+    }
+
+    @Override
     public GameId newGame(GameSetup setup) {
         GameId id = registry.createGame(setup);
         broadcaster.publish(new GameEvent.GameCreated(id));

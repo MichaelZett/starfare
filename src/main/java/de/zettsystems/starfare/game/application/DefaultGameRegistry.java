@@ -43,21 +43,52 @@ public class DefaultGameRegistry implements GameRegistry {
 
     @Override
     public GameId createGame(GameSetup requestedSetup, @Nullable String hostPlayerId, String name) {
+        GameSetup setup = creatable(requestedSetup, hostPlayerId);
+        GameId id = GameId.newId();
+        GameSession session = new GameSession(id, name, hostPlayerId, Instant.now());
+        session.writeState(state -> {
+            prepare(state, setup);
+            return null;
+        });
+        store.save(session);
+        return id;
+    }
+
+    @Override
+    public HostedGame createHostedGame(GameSetup requestedSetup, String hostPlayerId, String name, String playerName,
+                                       String empireName, boolean openToAll) {
+        GameSetup setup = creatable(requestedSetup, hostPlayerId);
+        GameId id = GameId.newId();
+        GameSession session = new GameSession(id, name, hostPlayerId, Instant.now());
+        HostedGame created = session.writeState(state -> {
+            prepare(state, setup);
+            Integer seat = tryClaimSeat(state, hostPlayerId);
+            if (seat != null) {
+                state.updatePlayer(seat, player -> player.identifiedAs(playerName, empireName));
+            }
+            if (openToAll) {
+                state.publishInLobby();
+            }
+            boolean againstComputer = setup.humanPlayers() == 1 && setup.aiPlayers() > 0;
+            return new HostedGame(id, seat, seat != null && againstComputer && start(state));
+        });
+        store.save(session);
+        return created;
+    }
+
+    private GameSetup creatable(GameSetup requestedSetup, @Nullable String hostPlayerId) {
         GameSetup setup = requestedSetup.normalized();
         catalog.requireCreatable(setup.ruleset());
         if (!rulesetAccess.mayUse(setup.ruleset(), hostPlayerId)) {
             throw new IllegalArgumentException("Ruleset is reserved for testers: " + setup.ruleset().variant());
         }
-        GameId id = GameId.newId();
-        GameSession session = new GameSession(id, name, hostPlayerId, Instant.now());
-        session.writeState(state -> {
-            initializeState(state, setup);
-            state.initializeIndustry();
-            state.initializeNavigation();
-            return null;
-        });
-        store.save(session);
-        return id;
+        return setup;
+    }
+
+    private static void prepare(GameState state, GameSetup setup) {
+        initializeState(state, setup);
+        state.initializeIndustry();
+        state.initializeNavigation();
     }
 
     @Override
@@ -248,17 +279,20 @@ public class DefaultGameRegistry implements GameRegistry {
 
     @Override
     public boolean startGame(GameId id) {
-        return writeState(id, state -> {
-            if (state.started() || state.gameOver()) {
-                return false;
-            }
-            var humans = state.players().stream().filter(p -> !p.ai()).map(Player::id).toList();
-            if (humans.isEmpty() || !state.joinedHumanPlayerIds().containsAll(humans)) {
-                return false;
-            }
-            state.start();
-            return true;
-        });
+        return writeState(id, DefaultGameRegistry::start);
+    }
+
+    /** Starts a game whose human seats are all taken; a started, finished or still open game stays as it is. */
+    private static boolean start(GameState state) {
+        if (state.started() || state.gameOver()) {
+            return false;
+        }
+        var humans = state.players().stream().filter(p -> !p.ai()).map(Player::id).toList();
+        if (humans.isEmpty() || !state.joinedHumanPlayerIds().containsAll(humans)) {
+            return false;
+        }
+        state.start();
+        return true;
     }
 
     @Override

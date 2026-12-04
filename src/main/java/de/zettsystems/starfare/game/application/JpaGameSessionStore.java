@@ -10,6 +10,7 @@ import de.zettsystems.starfare.game.values.ReplayFrame;
 import de.zettsystems.starfare.game.values.RulesetCatalog;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import jakarta.annotation.PostConstruct;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -38,6 +39,11 @@ public class JpaGameSessionStore implements GameSessionStore {
     private final ReplayFrameStore frames;
     /** Per loaded game the frames as they are stored, by identity: a save writes only frames not among them. */
     private final ConcurrentHashMap<GameId, Map<Integer, ReplayFrame>> storedFrames = new ConcurrentHashMap<>();
+    /**
+     * Per loaded game the snapshot and host as last committed: a save that would write the same writes nothing, such
+     * as a refused action (measurement 04.12.2026: every call of writeState wrote, changed or not).
+     */
+    private final ConcurrentHashMap<GameId, Written> lastWritten = new ConcurrentHashMap<>();
     private final RulesetCatalog catalog;
     private final ConcurrentHashMap<GameId, GameSession> cache = new ConcurrentHashMap<>();
     private final ConcurrentHashMap<GameId, Instant> lastAccess = new ConcurrentHashMap<>();
@@ -61,6 +67,9 @@ public class JpaGameSessionStore implements GameSessionStore {
         this.objectMapper = objectMapper;
         this.sessionWriter = objectMapper.rebuild().addMixIn(GameStateSnapshot.class, WithoutReplayFrames.class).build();
         this.frames = frames;
+    }
+
+    private record Written(@Nullable String host, String json) {
     }
 
     /** Leaves the replay frames out of the written snapshot; reading still accepts them (snapshots before V2_18). */
@@ -137,24 +146,40 @@ public class JpaGameSessionStore implements GameSessionStore {
             catalog.requireSupported(state.ruleset());
             return GameState.toSnapshot(state);
         });
+        Written current;
+        try {
+            current = new Written(session.hostPlayerId(), sessionWriter.writeValueAsString(snapshot));
+        } catch (JacksonException e) {
+            throw new IllegalStateException("Failed to persist game session " + session.id(), e);
+        }
+        boolean unchanged = current.equals(lastWritten.get(session.id()));
         synchronized (cacheMonitor) {
             cache.put(session.id(), session);
             readableIds.add(session.id());
             parked.remove(session.id());
             lastAccess.put(session.id(), Instant.now());
-            version.incrementAndGet();
+            if (!unchanged) { version.incrementAndGet(); }
         }
-        try {
-            String json = sessionWriter.writeValueAsString(snapshot);
-            if (repository.replaceSnapshot(session.id().value(), json, session.hostPlayerId()) == 0) {
+        if (!unchanged) {
+            if (repository.replaceSnapshot(session.id().value(), current.json(), session.hostPlayerId()) == 0) {
                 // Flushed at once: the frames below refer to the row.
                 repository.saveAndFlush(new GameSessionEntity(session.id().value(), session.name(),
-                        session.hostPlayerId(), session.createdAt(), json));
+                        session.hostPlayerId(), session.createdAt(), current.json()));
             }
-            saveFrames(session.id(), Objects.requireNonNullElse(snapshot.replayFrames(), Map.of()));
             archives.save(session, snapshot);
-        } catch (JacksonException e) {
-            throw new IllegalStateException("Failed to persist game session " + session.id(), e);
+            // Only once committed: after a rollback the next save writes the snapshot again.
+            afterCommit(() -> lastWritten.put(session.id(), current));
+        }
+        saveFrames(session.id(), Objects.requireNonNullElse(snapshot.replayFrames(), Map.of()));
+    }
+
+    private static void afterCommit(Runnable action) {
+        if (TransactionSynchronizationManager.isSynchronizationActive()) {
+            TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+                @Override public void afterCommit() { action.run(); }
+            });
+        } else {
+            action.run();
         }
     }
 
@@ -209,6 +234,7 @@ public class JpaGameSessionStore implements GameSessionStore {
         synchronized (cacheMonitor) {
             cache.remove(id);
             storedFrames.remove(id);
+            lastWritten.remove(id);
             lastAccess.remove(id);
             readableIds.remove(id);
             parked.remove(id);
@@ -221,6 +247,7 @@ public class JpaGameSessionStore implements GameSessionStore {
         synchronized (cacheMonitor) {
             cache.remove(id);
             storedFrames.remove(id);
+            lastWritten.remove(id);
             lastAccess.remove(id);
             parked.remove(id);
             version.incrementAndGet();
@@ -254,6 +281,7 @@ public class JpaGameSessionStore implements GameSessionStore {
                 if (isIdle(id, cutoff) && cache.remove(id, candidate.session())) {
                     lastAccess.remove(id);
                     storedFrames.remove(id);
+                    lastWritten.remove(id);
                     parked.put(id, candidate.summary());
                     version.incrementAndGet();
                     unloaded++;

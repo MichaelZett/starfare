@@ -6,6 +6,13 @@ Alle nennenswerten Änderungen an Starfare. Format nach
 `## Unreleased` in `## <appVersion> - <Datum>` umbenannt; der Release-Job
 verwendet diesen Abschnitt als Release-Notes und bricht ohne ihn ab.
 
+## Unreleased
+
+- **Neue Partie schneller:** Der Assistent legt die Partie an, setzt den Gastgeber auf seinen Platz, öffnet sie bei
+  Bedarf für alle und startet eine Partie gegen den Computer in einem Schritt. Der Spielstand wird dabei einmal statt
+  dreimal gespeichert.
+- **Weniger Schreiben:** Eine Aktion, die nichts ändert (etwa ein abgelehnter Befehl), speichert die Partie nicht mehr.
+
 ## 0.6.0 - 2026-12-04
 
 Rückmeldungen aus der Testpartie mit 0.5.3 und Ereignisse für die erweiterten Regeln.

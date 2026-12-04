@@ -13,7 +13,7 @@ import de.zettsystems.starfare.auth.ui.UserContext;
 import de.zettsystems.starfare.game.application.GameService;
 import de.zettsystems.starfare.game.values.GameId;
 import de.zettsystems.starfare.game.values.GameSetup;
-import de.zettsystems.starfare.game.values.GameVisibility;
+import de.zettsystems.starfare.game.values.HostedGame;
 import de.zettsystems.starfare.game.values.RulesetCatalog;
 import de.zettsystems.starfare.i18n.I18n;
 import de.zettsystems.gamesplatformapi.PlatformSettings;
@@ -98,19 +98,21 @@ public final class NewGameDialog {
                                    Runnable onCreated) {
         GameSetup setup = panel.setup();
         String accountId = UserContext.currentPlayerId().orElse(null);
-        GameId gameId = game.newGame(setup, accountId, panel.gameName().getValue().trim());
-        boolean joined = false;
-        if (accountId != null) {
-            joined = game.joinGame(gameId, accountId, hostName, panel.empireName().getValue()).isPresent();
-            if (!joined) {
+        String name = panel.gameName().getValue().trim();
+        GameId gameId;
+        boolean started = false;
+        if (accountId == null) {
+            gameId = game.newGame(setup, null, name);
+        } else {
+            // One step and one save: create, take the host's seat, open to all, start against the computer.
+            HostedGame created = game.newHostedGame(setup, accountId, name, hostName, panel.empireName().getValue(),
+                    panel.openToAll());
+            gameId = created.id();
+            started = created.started();
+            if (created.seat() == null) {
                 Notification.show(I18n.t(UiTexts.LOBBY_JOIN_FAILED));
             }
-            if (panel.openToAll()) {
-                game.changeVisibility(gameId, accountId, GameVisibility.PUBLIC);
-            }
         }
-        boolean started = joined && setup.humanPlayers() == 1 && setup.aiPlayers() > 0
-                && game.startGame(gameId, accountId);
         var currentUi = dialog.getUI();
         onCreated.run();
         dialog.close();

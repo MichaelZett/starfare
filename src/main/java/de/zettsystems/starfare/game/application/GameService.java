@@ -80,6 +80,10 @@ public interface GameService {
 
     GameId newGame(GameSetup setup);
 
+    /** The new-game wizard: creates, seats the host, opens to all and starts against the computer in one save. */
+    de.zettsystems.starfare.game.values.HostedGame newHostedGame(GameSetup setup, String hostPlayerId, String name,
+            String playerName, String empireName, boolean openToAll);
+
     List<GameId> listGames();
 
     List<GameId> loadedGames();

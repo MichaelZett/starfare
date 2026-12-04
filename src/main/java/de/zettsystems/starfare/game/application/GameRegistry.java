@@ -21,6 +21,13 @@ public interface GameRegistry {
 
     GameId createGame(GameSetup setup);
 
+    /**
+     * Creates a game, seats its host, opens it to all if asked and starts a game against the computer, all in one
+     * state that is saved once (measurement 04.12.2026: creating and joining one by one wrote it three times).
+     */
+    de.zettsystems.starfare.game.values.HostedGame createHostedGame(GameSetup requestedSetup, String hostPlayerId,
+            String name, String playerName, String empireName, boolean openToAll);
+
     List<GameId> listIds();
 
     /** See {@link GameSessionStore#version()}: unchanged while no game was saved, deleted or unloaded. */
