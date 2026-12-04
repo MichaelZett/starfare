@@ -143,7 +143,6 @@
 .joint-plan-amount { display: flex; align-items: center; gap: .25rem; }
 .joint-plan-amount vaadin-integer-field { width: 8.5rem; }
 .joint-plan-start { flex-basis: 100%; color: var(--sf-text-muted); font-size: .9rem; }
-.joint-plan-empty, .joint-plan-note { margin: 0; color: var(--sf-text-muted); font-size: .9rem; }
 .joint-plan-summary { font-weight: 700; }
 .joint-plan-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
 .joint-plan-confirm { flex: 1 1 auto; }

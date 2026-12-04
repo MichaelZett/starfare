@@ -149,7 +149,7 @@ class PrivateGameLifecycleTest extends AbstractBrowserlessTest {
 
     private void chooseSidebarSections() {
         selectTab("Details");
-        assertThat(viewText()).contains("System oder Flotte auf der Karte auswählen.");
+        assertThat(viewText()).contains("Keine Auswahl.");
         selectTab("Flotten");
         assertThat(viewText()).contains("Eigene Flotten");
         selectTab("Verlegungen");

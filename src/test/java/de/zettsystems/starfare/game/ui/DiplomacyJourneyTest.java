@@ -96,7 +96,7 @@ class DiplomacyJourneyTest extends AbstractMapJourneyTest {
         select("Alpha");
         assertThat(openedDialog().hasClassName("move-fleet-dialog")).isTrue();
         assertThat(elementText(openedDialog().getElement()))
-                .contains("Flotte 1 mit 10 Schiffen fliegt von Beta nach Alpha, immer als Ganzes.", "Ankunft Runde");
+                .contains("Flotte 1 mit 10 Schiffen fliegt von Beta nach Alpha.", "Ankunft Runde");
         dialogClick("Flotte senden");
         var orders = registry.readState(id, current -> List.copyOf(current.pendingOrders().get(1)));
         assertThat(orders).singleElement().isInstanceOf(de.zettsystems.starfare.fleet.values.FleetOrder.Move.class);

@@ -5,7 +5,6 @@ import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.checkbox.Checkbox;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.H3;
-import com.vaadin.flow.component.html.Paragraph;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.icon.VaadinIcon;
 import com.vaadin.flow.component.notification.Notification;
@@ -52,11 +51,12 @@ final class JointAttackPlan extends Div {
      * @param onToggle   picks or drops a source, like its map badge
      * @param onConfirm  plans the attack; false when the game refused it
      * @param onCancel   closes the plan
+     * @param hints      tutorial hints of the seated player; outside a tutorial the plan explains nothing
      */
     @SuppressWarnings("java:S107") // rationale: one call site builds the plan from the view's state.
     JointAttackPlan(VisibleSystem target, boolean ownTarget, List<Source> sources, java.util.Set<Integer> chosen,
                     int turn, Map<Integer, Integer> remembered, IntConsumer onToggle,
-                    Predicate<List<FleetDispatch>> onConfirm, Runnable onCancel) {
+                    Predicate<List<FleetDispatch>> onConfirm, Runnable onCancel, TutorialHints hints) {
         this.remembered = remembered;
         this.ownTarget = ownTarget;
         addClassName("joint-plan");
@@ -88,13 +88,9 @@ final class JointAttackPlan extends Div {
             open.forEach(source -> add(possibleRow(source, onToggle)));
         }
         if (picked.isEmpty()) {
-            Paragraph empty = new Paragraph(I18n.t(UiTexts.JOINT_PLAN_EMPTY));
-            empty.addClassName("joint-plan-empty");
-            add(empty);
+            hints.hint(TutorialHints.JOINT_SOURCES, I18n.t(UiTexts.JOINT_PLAN_EMPTY)).ifPresent(this::add);
         } else if (picked.stream().anyMatch(source -> source.arrival() < commonArrival)) {
-            Paragraph garrison = new Paragraph(I18n.t(UiTexts.JOINT_DIALOG_GARRISON));
-            garrison.addClassName("joint-plan-note");
-            add(garrison);
+            hints.hint(TutorialHints.JOINT_GARRISON, I18n.t(UiTexts.JOINT_DIALOG_GARRISON)).ifPresent(this::add);
         }
 
         summary.addClassName("joint-plan-summary");

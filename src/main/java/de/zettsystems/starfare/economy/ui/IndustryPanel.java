@@ -9,6 +9,7 @@ import de.zettsystems.starfare.economy.values.IndustryView;
 import de.zettsystems.starfare.economy.values.ProductionCommit;
 import de.zettsystems.starfare.economy.values.ProductionInputs;
 import de.zettsystems.starfare.economy.values.ProductionPlanPreview;
+import de.zettsystems.starfare.game.ui.TutorialHints;
 import de.zettsystems.starfare.game.ui.UiTexts;
 import de.zettsystems.starfare.i18n.I18n;
 import java.util.Optional;
@@ -31,15 +32,16 @@ public final class IndustryPanel extends Div {
     public record Actions(Function<ExpansionPolicy, Optional<ProductionPlanPreview>> preview,
                           Function<ExpansionPolicy, ProductionCommit> commit, IntConsumer empire) { }
     public IndustryPanel(IndustryView industry, boolean editable, Actions actions) {
-        this(industry, editable, actions, new ProductionInputs().forSystem(0, 0, industry));
+        this(industry, editable, actions, new ProductionInputs().forSystem(0, 0, industry), TutorialHints.NONE);
     }
 
-    public IndustryPanel(IndustryView industry, boolean editable, Actions actions, ProductionInputs.Input input) {
+    public IndustryPanel(IndustryView industry, boolean editable, Actions actions, ProductionInputs.Input input,
+                         TutorialHints hints) {
         addClassName("industry-panel");
         add(new H3(I18n.t(UiTexts.ECONOMY_TITLE)),
                 new Span(I18n.t(UiTexts.ECONOMY_CAPACITY, industry.capacity(), EconomyRules.MAX_CAPACITY)));
         if (editable) {
-            add(new ProductionEditor(input, actions));
+            add(new ProductionEditor(input, actions, hints));
         } else {
             Span result = new Span(result(industry));
             result.addClassName(RESULT_CLASS);

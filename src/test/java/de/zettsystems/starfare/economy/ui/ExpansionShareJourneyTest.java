@@ -18,8 +18,9 @@ class ExpansionShareJourneyTest extends AbstractEconomyUiTest {
     void theEmpireShareReachesEverySystemThatFollowsIt() {
         openGame(ExtendedStates.running(), "Empire share Browserless");
         assertThat(follow().getValue()).isTrue();
-        assertThat(text("production-empire")).as("the empire's share is set apart with its scope")
-                .contains("Ausbau im Reich", "Gilt für alle Systeme mit „Wie Reich“");
+        assertThat(text("production-empire")).as("the empire's share is set apart, its scope only as a tooltip")
+                .contains("Ausbau im Reich").doesNotContain("Gilt für alle Systeme");
+        assertThat(field(IndustryPanel.EMPIRE_SHARE_ID).getTooltip().getText()).startsWith("Gilt für alle Systeme mit „Wie Reich“");
 
         enter(IndustryPanel.EMPIRE_SHARE_ID, 50);
         assertThat(points(1)).isEqualTo(5);
@@ -57,11 +58,13 @@ class ExpansionShareJourneyTest extends AbstractEconomyUiTest {
     @Test
     void theTargetHintNamesTheCapacityBehindTheMapLabel() {
         openGame(ExtendedStates.running(), "Target hint Browserless");
-        assertThat(text(ProductionEditor.TARGET_HINT_CLASS).strip()).isEqualTo("Ziel ab 11, denn die Kapazität ist 10.");
+        assertThat(find(com.vaadin.flow.component.html.Span.class).withClassName(ProductionEditor.TARGET_HINT_CLASS).all())
+                .as("outside a tutorial the hint is only a tooltip").isEmpty();
+        assertThat(field(IndustryPanel.TARGET_ID).getTooltip().getText()).isEqualTo("Ziel ab 11, denn die Kapazität ist 10.");
         assertThat(field(IndustryPanel.TARGET_ID).getMin()).isEqualTo(11);
 
         enter(IndustryPanel.EMPIRE_SHARE_ID, 40);
-        assertThat(text(ProductionEditor.TARGET_HINT_CLASS).strip()).isEqualTo(
+        assertThat(field(IndustryPanel.TARGET_ID).getTooltip().getText()).isEqualTo(
                 "Ziel ab 11, denn die Kapazität ist 10. Auf der Karte steht sie als 6 ↑4: 6 Schiffe und 4 Ausbau je Runde.");
     }
 

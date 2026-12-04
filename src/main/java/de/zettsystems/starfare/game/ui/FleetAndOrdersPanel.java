@@ -510,7 +510,7 @@ final class FleetAndOrdersPanel extends VerticalLayout {
                 policy -> onPreview.apply(new de.zettsystems.starfare.economy.values.ProductionAllocation(system.id(), view.turn(), policy)),
                 policy -> onProductionAllocation.apply(new de.zettsystems.starfare.economy.values.ProductionAllocation(system.id(), view.turn(), policy,
                         input.saved())),
-                share -> onEmpireShare.accept(view.turn(), share)), input);
+                share -> onEmpireShare.accept(view.turn(), share)), input, hints);
         detailsPage.add(panel);
         if (editable) {
             hints.hint(TutorialHints.EXTENDED_PRODUCTION, I18n.t(UiTexts.TUTORIAL_HINT_PRODUCTION)).ifPresent(detailsPage::add);

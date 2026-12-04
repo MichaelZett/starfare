@@ -53,6 +53,26 @@ class TutorialWizardTest extends AbstractBrowserlessTest {
         assertThat(marks()).as("the waiting room shows no mark").isEmpty();
     }
 
+    /** User 04.12.2026: explanations are tooltips; only a new tutorial shows them as text in the form. */
+    @Test
+    @SuppressWarnings("unchecked") // rationale: the strength box holds ComputerStrength values.
+    void explanationsShowAsTextOnlyForATutorial() {
+        loginAsNewPlayer("Tutorial Host");
+        openWizard();
+        var strength = (com.vaadin.flow.component.combobox.ComboBox<Object>) find(
+                com.vaadin.flow.component.combobox.ComboBox.class).withId("wizard-strength").single();
+        var form = find(com.vaadin.flow.component.html.Div.class).withClassName("setup-form").single();
+        assertThat(strength.getHelperText()).isNull();
+        assertThat(com.vaadin.flow.component.shared.Tooltip.forComponent(strength).getText())
+                .isEqualTo("Wie geschickt der Computer plant und wie stark er startet.");
+        assertThat(form.hasClassName(SetupLayout.TUTORIAL_CLASS)).isFalse();
+
+        test(checkbox("wizard-tutorial")).click();
+
+        assertThat(strength.getHelperText()).isEqualTo("Wie geschickt der Computer plant und wie stark er startet.");
+        assertThat(form.hasClassName(SetupLayout.TUTORIAL_CLASS)).as("section and card explanations show").isTrue();
+    }
+
     /** A second person keeps the new game in its waiting room. */
     @SuppressWarnings("unchecked") // rationale: the computer count holds Integer values.
     private void waitForAPerson() {

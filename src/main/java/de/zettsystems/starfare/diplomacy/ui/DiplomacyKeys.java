@@ -8,7 +8,7 @@ public final class DiplomacyKeys {
     public static final String OWN = "diplomacy.own";
     public static final String GROUP = "diplomacy.groupHeader";
     public static final String OTHERS = "diplomacy.others";
-    public static final String BACKGROUND = "diplomacy.background";
+    public static final String MEETING_HINT = "diplomacy.meetingHint";
     public static final String APPROVED = "diplomacy.approved";
     public static final String WAITING = "diplomacy.waiting";
     public static final String REMAINING = "diplomacy.remaining";

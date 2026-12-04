@@ -6,6 +6,7 @@ import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.H3;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.radiobutton.RadioButtonGroup;
+import com.vaadin.flow.component.shared.Tooltip;
 import com.vaadin.flow.data.renderer.ComponentRenderer;
 import org.jspecify.annotations.Nullable;
 
@@ -18,6 +19,13 @@ import java.util.function.Function;
  * The drawings live in images/wizard; styles/starfare-wizard.css maps each class to its file.
  */
 final class SetupLayout {
+
+    /**
+     * Explanations of the form: hidden unless the form carries {@link #TUTORIAL_CLASS} (User 04.12.2026: explanations
+     * only in tutorials, otherwise at most a tooltip).
+     */
+    static final String EXPLAIN_CLASS = "setup-explain";
+    static final String TUTORIAL_CLASS = "setup-tutorial";
 
     /** Round section badges. */
     enum Emblem { GAME, PLAYERS, MAP, CHANCE }
@@ -34,8 +42,10 @@ final class SetupLayout {
         Div titles = new Div(heading);
         titles.addClassName("setup-titles");
         if (hint != null) {
+            // An explanation: a tooltip on the heading, as text only when the new game is a tutorial.
+            Tooltip.forComponent(heading).setText(hint);
             Span sub = new Span(hint);
-            sub.addClassName("setup-hint");
+            sub.addClassNames("setup-hint", EXPLAIN_CLASS);
             titles.add(sub);
         }
         Div head = new Div(badge, titles);
@@ -63,11 +73,24 @@ final class SetupLayout {
         return group;
     }
 
-    /** Text and picture of one card; {@code status} adds a small badge when it is not empty. */
+    /**
+     * Text and picture of one card; {@code status} adds a small badge when it is not empty. An {@code explanatory}
+     * description explains the choice instead of naming its values: it becomes the card's tooltip and shows as text
+     * only in a tutorial.
+     */
     record Card<T>(Function<T, String> title, Function<T, String> description, Function<T, String> picture,
-                   Function<T, String> status) {
+                   Function<T, String> status, boolean explanatory) {
         Card(Function<T, String> title, Function<T, String> description, Function<T, String> picture) {
-            this(title, description, picture, _ -> "");
+            this(title, description, picture, _ -> "", false);
+        }
+
+        Card(Function<T, String> title, Function<T, String> description, Function<T, String> picture,
+             Function<T, String> status) {
+            this(title, description, picture, status, false);
+        }
+
+        Card<T> explaining() {
+            return new Card<>(title, description, picture, status, true);
         }
     }
 
@@ -85,7 +108,8 @@ final class SetupLayout {
         picture.getElement().setAttribute("aria-hidden", "true");
         Span heading = new Span(card.title().apply(value));
         heading.addClassName("setup-card-title");
-        Span text = new Span(card.description().apply(value));
+        String description = card.description().apply(value);
+        Span text = new Span(description);
         text.addClassName("setup-card-text");
         Div result = new Div(picture, heading);
         String status = card.status().apply(value);
@@ -96,6 +120,10 @@ final class SetupLayout {
         }
         result.add(text);
         result.addClassName("setup-card");
+        if (card.explanatory()) {
+            text.addClassName(EXPLAIN_CLASS);
+            Tooltip.forComponent(result).setText(description);
+        }
         return result;
     }
 }

@@ -2179,7 +2179,6 @@ html[data-gp-game="starfare"] {
 .coalition-side.coalition-defeated { color: #ff7373; }
 .event-coalition-battle { border-left-color: #d7b75e; }
 
-.conquest-hint { font-size: .85rem; line-height: 1.4; margin-block: .5rem; }
 .production-allocation-row { display: grid; grid-template-columns: minmax(0, 1fr) 110px; gap: .3rem .7rem; align-items: center; }
 .production-allocation-row vaadin-integer-field { width: 100%; min-width: 0; }
 .production-allocation-row.production-target-row { grid-template-columns: minmax(0, 1fr) 140px; }

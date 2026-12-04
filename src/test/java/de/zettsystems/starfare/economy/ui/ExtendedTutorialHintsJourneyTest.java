@@ -27,6 +27,16 @@ class ExtendedTutorialHintsJourneyTest extends AbstractEconomyUiTest {
         assertThat(games.dismissedHints(id, 2)).as("the other seat still sees it").isEmpty();
     }
 
+    /** User 04.12.2026: explanations of the production card are tutorial hints, the normal game keeps tooltips. */
+    @Test
+    void productionExplanationsAreHintsInATutorial() {
+        openGame(ExtendedStates.runningTutorial(), "Production hints Browserless");
+
+        assertThat(hintKeys()).contains("production.empire", "production.target");
+        assertThat(hint("production.empire").getElement().getTextRecursively()).contains("Gilt für alle Systeme mit „Wie Reich“");
+        assertThat(hint("production.target").getElement().getTextRecursively()).contains("Ziel ab 11, denn die Kapazität ist 10.");
+    }
+
     @Test
     void aNormalGameShowsNoHints() {
         openGame(ExtendedStates.running(), "No Hints Browserless");

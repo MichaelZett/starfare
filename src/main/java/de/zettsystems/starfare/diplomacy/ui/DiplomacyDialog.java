@@ -2,7 +2,6 @@ package de.zettsystems.starfare.diplomacy.ui;
 
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.confirmdialog.ConfirmDialog;
-import com.vaadin.flow.component.details.Details;
 import com.vaadin.flow.component.dialog.Dialog;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.H3;
@@ -10,6 +9,7 @@ import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.notification.Notification;
 import de.zettsystems.starfare.diplomacy.values.*;
 import de.zettsystems.starfare.game.application.GameService;
+import de.zettsystems.starfare.game.ui.TutorialHints;
 import de.zettsystems.starfare.game.ui.UiTexts;
 import de.zettsystems.starfare.game.values.GameId;
 import de.zettsystems.starfare.i18n.I18n;
@@ -23,14 +23,19 @@ public class DiplomacyDialog extends Dialog {
     private final Div content = new Div();
     private final DiplomacyCards cards;
     private final Consumer<String> notify;
+    private final TutorialHints hints;
     private @org.jspecify.annotations.Nullable ConfirmDialog leaveConfirmation;
 
-    public DiplomacyDialog(GameService game, GameId id, String account) {
-        this(game, id, account, Notification::show);
+    /** {@code hints} explain the alliance rules in a tutorial; the normal game shows only the state. */
+    public DiplomacyDialog(GameService game, GameId id, String account, TutorialHints hints) {
+        this(game, id, account, Notification::show, hints);
     }
     /** {@code notify} shows a short message; tests capture it instead of opening a notification. */
     DiplomacyDialog(GameService game, GameId id, String account, Consumer<String> notify) {
-        this.game = game; this.id = id; this.account = account; this.notify = notify;
+        this(game, id, account, notify, TutorialHints.NONE);
+    }
+    DiplomacyDialog(GameService game, GameId id, String account, Consumer<String> notify, TutorialHints hints) {
+        this.game = game; this.id = id; this.account = account; this.notify = notify; this.hints = hints;
         cards = new DiplomacyCards(this::send, this::leave);
         setHeaderTitle(I18n.t(UiTexts.DIP_TITLE)); setWidth("640px");
         getElement().getStyle().set(de.zettsystems.starfare.style.CssProperties.MAX_WIDTH, "calc(100vw - 32px)");
@@ -73,9 +78,10 @@ public class DiplomacyDialog extends Dialog {
         else if (view.met().isEmpty()) {
             Span nobody = new Span(I18n.t(DiplomacyKeys.NOBODY_MET)); nobody.addClassName("diplomacy-nobody-met");
             content.add(nobody);
+            hints.hint(TutorialHints.DIPLOMACY_MEETING, I18n.t(DiplomacyKeys.MEETING_HINT)).ifPresent(content::add);
         }
-        content.add(new Details(I18n.t(DiplomacyKeys.BACKGROUND),
-                new Span(I18n.t(UiTexts.DIP_RULES, AllianceGroup.NOTICE_ROUNDS))));
+        hints.hint(TutorialHints.DIPLOMACY_RULES, I18n.t(UiTexts.DIP_RULES, AllianceGroup.NOTICE_ROUNDS))
+                .ifPresent(content::add);
     }
     private void send(DiplomacyView view, DiplomacyOrder order) {
         if (!isOpened()) { return; }

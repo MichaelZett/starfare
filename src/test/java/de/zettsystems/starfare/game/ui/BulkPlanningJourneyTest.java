@@ -28,7 +28,7 @@ class BulkPlanningJourneyTest extends AbstractMapJourneyTest {
                 .anySatisfy(badge -> assertThat(badge.getText()).isEqualTo("R" + (turn + 15) + " · 5"));
         Div plan = find(Div.class).withClassName("joint-plan").single();
         assertThat(elementText(plan.getElement())).as("the plan opens with the click on the target")
-                .contains("Angriff auf Gamma", "Mögliche Quellen", "Quellen wählen");
+                .contains("Angriff auf Gamma", "Mögliche Quellen").doesNotContain("Quellen wählen");
         assertThat(button("Angriff planen").isEnabled()).as("nothing to plan without a source").isFalse();
 
         pickSource("Alpha");

@@ -28,7 +28,7 @@ final class SetupCards {
                 offered, offered.stream().filter(RulesetDefinition::creationEnabled).findFirst().orElseThrow(),
                 new SetupLayout.Card<>(entry -> I18n.t(entry.nameKey()), entry -> I18n.t(entry.descriptionKey()),
                         entry -> "variant-" + entry.defaultRef().variant(),
-                        entry -> stage(entry, offer)));
+                        entry -> stage(entry, offer), true));
         group.setItemEnabledProvider(RulesetDefinition::creationEnabled);
         return group;
     }
@@ -36,11 +36,11 @@ final class SetupCards {
     static RadioButtonGroup<GalaxyLayout> layout() {
         return SetupLayout.cards("galaxy-layout", I18n.t(UiTexts.LOBBY_FIELD_GALAXY_LAYOUT),
                 List.of(GalaxyLayout.values()), GameConfig.DEFAULT_GALAXY_LAYOUT,
-                new SetupLayout.Card<>(layout -> I18n.t(layout == GalaxyLayout.EVEN
+                new SetupLayout.Card<GalaxyLayout>(layout -> I18n.t(layout == GalaxyLayout.EVEN
                         ? UiTexts.LOBBY_GALAXY_LAYOUT_EVEN : UiTexts.LOBBY_GALAXY_LAYOUT_RANDOM),
                         layout -> I18n.t(layout == GalaxyLayout.EVEN
                                 ? UiTexts.SETUP_LAYOUT_EVEN_TEXT : UiTexts.SETUP_LAYOUT_RANDOM_TEXT),
-                        layout -> "map-" + layout.name().toLowerCase(Locale.ROOT)));
+                        layout -> "map-" + layout.name().toLowerCase(Locale.ROOT)).explaining());
     }
 
     /** Sizes with fewer than two systems per empire stay visible but cannot be chosen. */

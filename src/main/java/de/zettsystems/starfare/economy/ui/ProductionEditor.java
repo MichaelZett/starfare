@@ -11,6 +11,7 @@ import de.zettsystems.starfare.economy.values.IndustryView;
 import de.zettsystems.starfare.economy.values.ProductionCommit;
 import de.zettsystems.starfare.economy.values.ProductionInputs;
 import de.zettsystems.starfare.economy.values.ProductionPlanPreview;
+import de.zettsystems.starfare.game.ui.TutorialHints;
 import de.zettsystems.starfare.game.ui.UiTexts;
 import de.zettsystems.starfare.game.values.RelocationAdjustment;
 import de.zettsystems.starfare.i18n.I18n;
@@ -47,7 +48,7 @@ public final class ProductionEditor extends Div {
     private final Span status = new Span();
     private boolean updating;
 
-    public ProductionEditor(ProductionInputs.Input input, IndustryPanel.Actions actions) {
+    public ProductionEditor(ProductionInputs.Input input, IndustryPanel.Actions actions, TutorialHints hints) {
         this.input = input; this.actions = actions;
         addClassName("production-editor");
         empire.setId(IndustryPanel.EMPIRE_SHARE_ID);
@@ -67,9 +68,13 @@ public final class ProductionEditor extends Div {
         target.setAriaLabel(I18n.t(ProductionKeys.TARGET));
         listen();
         // The empire's share applies to every following system; set apart so it does not read as this system's.
-        Span empireHint = new Span(I18n.t(ProductionKeys.EMPIRE_SHARE_HINT));
-        empireHint.addClassName("production-empire-hint");
-        Div empireRow = new Div(row(new Span(I18n.t(ProductionKeys.EMPIRE_SHARE)), empire), empireHint);
+        // Its explanation is a tooltip, and a hint only in a tutorial (User 04.12.2026).
+        empire.setTooltipText(I18n.t(ProductionKeys.EMPIRE_SHARE_HINT));
+        Div empireRow = new Div(row(new Span(I18n.t(ProductionKeys.EMPIRE_SHARE)), empire));
+        hints.hint(TutorialHints.PRODUCTION_EMPIRE, I18n.t(ProductionKeys.EMPIRE_SHARE_HINT)).ifPresent(hint -> {
+            hint.addClassName("production-empire-hint");
+            empireRow.add(hint);
+        });
         empireRow.addClassName("production-empire");
         Div row = row(new Span(label), amount, slider);
         Div targetRow = row(new Span(I18n.t(ProductionKeys.TARGET)), target);
@@ -80,7 +85,9 @@ public final class ProductionEditor extends Div {
         notes.addClassName("production-notes");
         status.addClassName("production-save-status");
         status.getElement().setAttribute(HtmlAttributes.ARIA_LIVE, "polite");
-        add(empireRow, followEmpire, row, targetRow, targetHint, result, notes, status);
+        add(empireRow, followEmpire, row, targetRow);
+        hints.hint(TutorialHints.PRODUCTION_TARGET, targetHint).ifPresent(this::add);
+        add(result, notes, status);
         sync();
         restoreFocus();
     }
@@ -180,9 +187,11 @@ public final class ProductionEditor extends Div {
         target.setEnabled(open);
         // The map shows ships and expansion points, not the capacity the target refers to (feedback 02.12.2026).
         AllocationSplit split = input.allocation();
-        targetHint.setText(I18n.t(ProductionKeys.TARGET_HINT, industry.capacity() + 1, industry.capacity(),
-                split.ships(), split.expansion()));
-        targetHint.setVisible(open);
+        String explanation = I18n.t(ProductionKeys.TARGET_HINT, industry.capacity() + 1, industry.capacity(),
+                split.ships(), split.expansion());
+        targetHint.setText(explanation);
+        target.setTooltipText(open ? explanation : null);
+        targetHint.getParent().ifPresent(hint -> hint.setVisible(open));
         updating = false;
         renderResult(); renderStatus();
     }

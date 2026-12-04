@@ -21,12 +21,15 @@ final class PlanningDialogs {
     private final int player;
     private final PlayerViewState view;
     private final Runnable changed;
+    private final TutorialHints hints;
 
-    PlanningDialogs(GameService games, GameId id, int player, PlayerViewState view, Runnable changed) {
+    PlanningDialogs(GameService games, GameId id, int player, PlayerViewState view, TutorialHints hints,
+                    Runnable changed) {
         this.games = games;
         this.id = id;
         this.player = player;
         this.view = view;
+        this.hints = hints;
         this.changed = changed;
     }
 
@@ -100,9 +103,10 @@ final class PlanningDialogs {
             row.addClassName("joint-attack-row");
             dialog.add(row);
         }
-        dialog.add(summary, new Paragraph(I18n.t(UiTexts.JOINT_DIALOG_GARRISON)));
+        dialog.add(summary);
+        hints.hint(TutorialHints.JOINT_GARRISON, I18n.t(UiTexts.JOINT_DIALOG_GARRISON)).ifPresent(dialog::add);
         if (view.systems().stream().anyMatch(system -> system.industry() != null)) {
-            dialog.add(new Paragraph(I18n.t(UiTexts.CONQUEST_SELF)));
+            hints.hint(TutorialHints.JOINT_CONQUEST, I18n.t(UiTexts.CONQUEST_SELF)).ifPresent(dialog::add);
         }
         update.run();
         confirm.addClickListener(_ -> {

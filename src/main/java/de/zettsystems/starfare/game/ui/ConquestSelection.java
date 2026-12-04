@@ -1,7 +1,6 @@
 package de.zettsystems.starfare.game.ui;
 
 import com.vaadin.flow.component.combobox.ComboBox;
-import com.vaadin.flow.component.html.Paragraph;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import de.zettsystems.starfare.game.application.GameService;
 import de.zettsystems.starfare.game.values.GameId;
@@ -24,8 +23,9 @@ final class ConquestSelection extends VerticalLayout {
         beneficiary.setItemLabelGenerator(Player::empireNameOrName);
         beneficiary.setValue(candidates.stream().filter(candidate -> candidate.id() == player).findFirst().orElse(null));
         beneficiary.setWidthFull();
-        Paragraph hint = new Paragraph(I18n.t(UiTexts.UX_CONQUEST_HINT)); hint.addClassName("conquest-hint");
-        var options = new VerticalLayout(beneficiary, hint);
+        // The consequence of the choice is a tooltip, not a paragraph (User 04.12.2026: explanations only in tutorials).
+        beneficiary.setTooltipText(I18n.t(UiTexts.UX_CONQUEST_HINT));
+        var options = new VerticalLayout(beneficiary);
         options.setPadding(false);
         var details = new com.vaadin.flow.component.details.Details(I18n.t(UiTexts.UX_CONQUEST_PARTNER), options);
         var choice = new com.vaadin.flow.component.html.Span();

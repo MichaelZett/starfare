@@ -51,6 +51,8 @@ final class NewGamePanel extends Div {
     private final ComboBox<Integer> maxProduction = new ComboBox<>(I18n.t(UiTexts.SETUP_FIELD_MAX_PRODUCTION));
     private final RadioButtonGroup<RandomnessLevel> randomness = SetupCards.randomness();
     private final SetupDetails details = new SetupDetails();
+    /** Field explanations: always a tooltip, as helper text only while the new game is a tutorial. */
+    private final Map<com.vaadin.flow.component.Component, String> explanations = new LinkedHashMap<>();
 
     NewGamePanel(RulesetCatalog catalog, RulesetOffer offer, String hostName) {
         addClassName("setup-form");
@@ -60,7 +62,7 @@ final class NewGamePanel extends Div {
         maxProduction.setId("max-production");
         maxProduction.setItems(GameConfig.MAX_PRODUCTION_CHOICES);
         maxProduction.setValue(GameConfig.DEFAULT_MAX_PRODUCTION);
-        maxProduction.setHelperText(I18n.t(UiTexts.SETUP_FIELD_MAX_PRODUCTION_HINT));
+        explanations.put(maxProduction, I18n.t(UiTexts.SETUP_FIELD_MAX_PRODUCTION_HINT));
         rules.addValueChangeListener(_ -> refreshDetails());
         randomness.addValueChangeListener(_ -> refreshDetails());
         refreshDetails();
@@ -75,6 +77,20 @@ final class NewGamePanel extends Div {
                 SetupLayout.section(SetupLayout.Emblem.CHANCE, I18n.t(UiTexts.SETUP_SECTION_CHANCE),
                         I18n.t(UiTexts.SETUP_SECTION_CHANCE_HINT), randomness),
                 details);
+        explain(tutorial.getValue());
+    }
+
+    /**
+     * Shows the explanations of the form as text in a tutorial and only as tooltips otherwise (User 04.12.2026:
+     * explanations belong to the tutorial and must not bloat the normal interface).
+     */
+    private void explain(boolean shown) {
+        explanations.forEach((field, text) -> {
+            com.vaadin.flow.component.shared.Tooltip.forComponent(field).setText(text);
+            if (field instanceof com.vaadin.flow.component.HasHelper helper) { helper.setHelperText(shown ? text : null); }
+        });
+        getElement().getClassList().set(SetupLayout.TUTORIAL_CLASS, shown);
+        details.explain(shown);
     }
 
     private Div nameRow() {
@@ -108,16 +124,17 @@ final class NewGamePanel extends Div {
         strength.setItems(ComputerStrength.values());
         strength.setItemLabelGenerator(NewGamePanel::strengthName);
         strength.setValue(ComputerStrength.DEFAULT);
-        strength.setHelperText(I18n.t(UiTexts.SETUP_FIELD_STRENGTH_HINT));
+        explanations.put(strength, I18n.t(UiTexts.SETUP_FIELD_STRENGTH_HINT));
         tempo.setId("wizard-tempo");
         tempo.setItems(GameTempo.values());
         tempo.setItemLabelGenerator(TempoLabels::label);
         tempo.setValue(GameTempo.DEFAULT);
-        tempo.setHelperText(I18n.t(UiTexts.LOBBY_WIZARD_SECTION_ROUNDS_HINT, GameConfig.MAX_MISSED_ROUNDS));
+        explanations.put(tempo, I18n.t(UiTexts.LOBBY_WIZARD_SECTION_ROUNDS_HINT, GameConfig.MAX_MISSED_ROUNDS));
         inviteOnly.setId("wizard-invite-only");
-        inviteOnly.setHelperText(I18n.t(UiTexts.SETUP_FIELD_INVITE_ONLY_HINT));
+        explanations.put(inviteOnly, I18n.t(UiTexts.SETUP_FIELD_INVITE_ONLY_HINT));
         tutorial.setId("wizard-tutorial");
-        tutorial.setHelperText(I18n.t(UiTexts.LOBBY_FIELD_TUTORIAL_HINT));
+        explanations.put(tutorial, I18n.t(UiTexts.LOBBY_FIELD_TUTORIAL_HINT));
+        tutorial.addValueChangeListener(event -> explain(Boolean.TRUE.equals(event.getValue())));
         players.addValueChangeListener(event -> {
             int count = playerCount();
             int previousCount = event.getOldValue() == null ? DEFAULT_PLAYERS : event.getOldValue();

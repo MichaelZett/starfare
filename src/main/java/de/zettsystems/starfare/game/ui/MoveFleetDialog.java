@@ -49,6 +49,7 @@ final class MoveFleetDialog {
         deepSpace.addClassName("send-fleet-deep-space");
         direct.ifPresentOrElse(route -> {
             deepSpace.setLabel(I18n.t(UiTexts.MAP_SEND_DEEP_SPACE, turn + route.rounds(), route.rounds()));
+            deepSpace.setTooltipText(I18n.t(UiTexts.MAP_SEND_DEEP_SPACE_HINT));
             deepSpace.setValue(roads.isEmpty());
         }, () -> deepSpace.setVisible(false));
         Runnable showArrival = () -> {

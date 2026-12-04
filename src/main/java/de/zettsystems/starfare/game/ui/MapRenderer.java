@@ -366,6 +366,8 @@ final class MapRenderer {
         com.vaadin.flow.component.Component control;
         String label;
         if (common == null) {
+            // How to pick sources is an explanation, so only a tutorial shows it (User 04.12.2026).
+            if (!in.tutorial()) { return; }
             label = I18n.t(UiTexts.MAP_JOINT_HINT);
             var hint = new com.vaadin.flow.component.html.Span(label);
             hint.addClassName("sys-joint-hint");

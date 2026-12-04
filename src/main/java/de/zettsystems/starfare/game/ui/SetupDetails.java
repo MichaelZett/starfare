@@ -45,11 +45,11 @@ final class SetupDetails extends Details {
         events.setValue(EnumSet.allOf(CosmicEvent.class));
         events.setItemEnabledProvider(event -> event != CosmicEvent.PIRATES
                 || events.getValue().contains(CosmicEvent.SUPERNOVA));
-        events.setHelperText(I18n.t(UiTexts.SECTOR_EVENTS_HINT));
+        com.vaadin.flow.component.shared.Tooltip.forComponent(events).setText(I18n.t(UiTexts.SECTOR_EVENTS_HINT));
         // refreshAll() would rebuild the boxes and drop the selection; only the pirates depend on another box.
         events.addValueChangeListener(_ -> events.getDataProvider().refreshItem(CosmicEvent.PIRATES));
         roundLimitEnabled.setId("sector-round-limit-enabled");
-        roundLimitEnabled.setHelperText(I18n.t(UiTexts.SECTOR_ROUND_LIMIT_HINT));
+        com.vaadin.flow.component.shared.Tooltip.forComponent(roundLimitEnabled).setText(I18n.t(UiTexts.SECTOR_ROUND_LIMIT_HINT));
         roundLimit.setId("sector-round-limit");
         roundLimit.setMin(SectorOptions.MIN_ROUND_LIMIT);
         roundLimit.setMax(SectorOptions.MAX_ROUND_LIMIT);
@@ -60,6 +60,12 @@ final class SetupDetails extends Details {
         Div content = new Div(events, roundLimitEnabled, roundLimit);
         content.addClassName("setup-details-content");
         add(content);
+    }
+
+    /** The explanations as helper texts in a tutorial; otherwise only their tooltips remain. */
+    void explain(boolean shown) {
+        events.setHelperText(shown ? I18n.t(UiTexts.SECTOR_EVENTS_HINT) : null);
+        roundLimitEnabled.setHelperText(shown ? I18n.t(UiTexts.SECTOR_ROUND_LIMIT_HINT) : null);
     }
 
     /** Single events only matter when the randomness lets events strike at all. */

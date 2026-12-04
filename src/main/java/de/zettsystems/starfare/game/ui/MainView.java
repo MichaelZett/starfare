@@ -257,12 +257,12 @@ public class MainView extends VerticalLayout implements BeforeEnterObserver, Mat
 
     private void openDiplomacy() {
         if (game.diplomacyFor(gameId, UserContext.currentPlayerId().orElse("")).isEmpty()) { return; }
-        var dialog = new DiplomacyDialog(game, gameId, UserContext.currentPlayerId().orElse(""));
+        var dialog = new DiplomacyDialog(game, gameId, UserContext.currentPlayerId().orElse(""), hints);
         diplomacyDialog = dialog; dialog.refresh(); dialog.open();
     }
 
     private PlanningDialogs planningDialogs() {
-        return new PlanningDialogs(game, gameId, currentSeat(), concealedPlanningView(), () -> {
+        return new PlanningDialogs(game, gameId, currentSeat(), concealedPlanningView(), hints, () -> {
             refresh();
             fleetsPanel.showFleets();
         });
@@ -462,7 +462,7 @@ public class MainView extends VerticalLayout implements BeforeEnterObserver, Mat
                     }
                     return accepted;
                 },
-                this::closeJointPlan);
+                this::closeJointPlan, hints);
     }
 
     private void closeJointPlan() {

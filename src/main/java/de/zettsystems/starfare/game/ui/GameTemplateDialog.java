@@ -3,7 +3,6 @@ package de.zettsystems.starfare.game.ui;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.checkbox.Checkbox;
 import com.vaadin.flow.component.dialog.Dialog;
-import com.vaadin.flow.component.html.Paragraph;
 import com.vaadin.flow.component.notification.Notification;
 import com.vaadin.flow.component.textfield.TextField;
 import de.zettsystems.starfare.auth.ui.UserContext;
@@ -28,7 +27,7 @@ public final class GameTemplateDialog {
         name.setMaxLength(100);
         name.setValue(sourceName);
         Checkbox rematch = new Checkbox(I18n.t(UiTexts.PLAN_REMATCH));
-        dialog.add(name, rematch, new Paragraph(I18n.t(UiTexts.PLAN_TEMPLATE_HINT)));
+        dialog.add(name, rematch);
         Button create = new Button(I18n.t(UiTexts.LOBBY_NEW_GAME), _ -> {
             var result = templates.create(source, UserContext.currentPlayerId().orElse(""), name.getValue(), rematch.getValue());
             if (result.isEmpty()) { Notification.show(I18n.t(UiTexts.PLAN_REJECTED)); return; }
@@ -37,6 +36,8 @@ public final class GameTemplateDialog {
             dialog.close();
             attachedUi.ifPresent(ui -> ui.navigate(LobbyView.class));
         });
+        // What the copy takes over is a tooltip, not a paragraph (User 04.12.2026).
+        create.setTooltipText(I18n.t(UiTexts.PLAN_TEMPLATE_HINT));
         dialog.getFooter().add(new Button(I18n.t(UiTexts.ACCOUNT_DELETE_CANCEL), _ -> dialog.close()), create);
         dialog.open();
     }

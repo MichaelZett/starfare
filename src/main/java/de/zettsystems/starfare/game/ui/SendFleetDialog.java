@@ -186,6 +186,7 @@ final class SendFleetDialog {
         }
         int rounds = direct.orElseThrow().rounds();
         box.setLabel(I18n.t(UiTexts.MAP_SEND_DEEP_SPACE, ctx.openedTurn() + rounds, rounds));
+        box.setTooltipText(I18n.t(UiTexts.MAP_SEND_DEEP_SPACE_HINT));
         boolean roads = ctx.game().routeFor(ctx.gameId(), ctx.pid(), ctx.from().id(), ctx.to().id()).isPresent();
         ctx.travel().deepSpace = !roads;
         box.setValue(!roads);

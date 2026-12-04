@@ -97,10 +97,8 @@ class DiplomacyDialogTest {
                 .containsExactly("Bündnis 7 · Kündigungsfrist: 2 Runden", "Bündnis 9 · Kündigungsfrist: 4 Runden", "Dee");
         assertThat(partners()).containsExactly("4");
         assertThat(spanTexts(others)).contains("KI-Imperien gehen in dieser Partie keine Bündnisse ein.");
-        assertThat(lastChild()).isInstanceOf(Details.class);
-        assertThat(((Details) lastChild()).getSummaryText()).isEqualTo("Bündnisregeln");
-        assertThat(((Details) lastChild()).getContent().filter(Span.class::isInstance).map(Span.class::cast).map(Span::getText).toList())
-                .singleElement().asString().contains("Die Kündigungsfrist beträgt fest 3 Runden");
+        assertThat(descendants(content()).filter(Details.class::isInstance))
+                .as("the alliance rules are an explanation, shown only in a tutorial").isEmpty();
     }
 
     @Test
@@ -123,7 +121,20 @@ class DiplomacyDialogTest {
 
         show(new DiplomacyView(4, 1, true, PLAYERS, new DiplomacyState(8, List.of(known), List.of()), true, 80, Set.of()));
         assertThat(headings()).isEmpty();
-        assertThat(spanTexts(content())).anyMatch(text -> text.startsWith("Du hast noch kein anderes Reich getroffen."));
+        assertThat(spanTexts(content())).contains("Du hast noch kein anderes Reich getroffen.")
+                .noneMatch(text -> text.contains("Bündnisse sind erst möglich"));
+    }
+
+    /** User 04.12.2026: when alliances become possible and the alliance rules are tutorial hints. */
+    @Test
+    void aTutorialExplainsMeetingAndTheAllianceRules() {
+        dialog = new DiplomacyDialog(game, GAME, ACCOUNT, notifications::add,
+                new de.zettsystems.starfare.game.ui.TutorialHints(true, Set.of(), _ -> { }));
+        var known = new AllianceGroup(7, Set.of(3, 5), 3, Map.of());
+        show(new DiplomacyView(4, 1, true, PLAYERS, new DiplomacyState(8, List.of(known), List.of()), true, 80, Set.of()));
+
+        assertThat(spanTexts(content())).anyMatch(text -> text.startsWith("Bündnisse sind erst möglich"))
+                .anyMatch(text -> text.contains("Die Kündigungsfrist beträgt fest 3 Runden"));
     }
 
     @Test
@@ -147,7 +158,7 @@ class DiplomacyDialogTest {
 
         assertThat(headings()).containsExactly("Dein Bündnis");
         assertThat(descendants(content()).filter(component -> component.hasClassName("diplomacy-others"))).isEmpty();
-        assertThat(content().getChildren()).hasSize(3);
+        assertThat(content().getChildren()).hasSize(2);
     }
 
     @Test

@@ -75,7 +75,7 @@ class CoalitionJourneyTest extends AbstractMapJourneyTest {
         find(Details.class, openedDialog()).all().forEach(details -> details.setOpened(true));
         ComboBox<Player> beneficiary = find(ComboBox.class, openedDialog()).single();
         test(beneficiary).selectItem("Partner");
-        assertThat(elementText(openedDialog().getElement())).contains("deine Schiffe bleiben deine");
+        assertThat(beneficiary.getTooltip().getText()).contains("deine Schiffe bleiben deine");
         dialogClick("Flotte senden");
         assertTab("Details");
         selectTab("Flotten");
