@@ -44,8 +44,14 @@ class BulkPlanningJourneyTest extends AbstractMapJourneyTest {
         IntegerField beta = find(IntegerField.class, plan)
                 .withCondition(field -> field.getAriaLabel().filter("Schiffe Beta"::equals).isPresent()).single();
         assertThat(beta.getValue()).as("all available ships by default").isEqualTo(3);
+        com.vaadin.flow.component.html.Input betaSlider = find(com.vaadin.flow.component.html.Input.class, plan)
+                .withClassName(AmountSlider.CLASS_NAME)
+                .withCondition(slider -> "Schiffe Beta".equals(slider.getElement().getAttribute("aria-label"))).single();
+        DomEvents.previewRange(betaSlider, 1);
+        assertThat(beta.getValue()).as("the slider sets the amount while dragged").isEqualTo(1);
         test(beta).setValue(2);
         roundTrip();
+        assertThat(betaSlider.getValue()).as("the field fine-tunes and the slider follows").isEqualTo("2");
         click("Angriff planen – 7 Schiffe, Ankunft R" + (turn + 15));
 
         assertThat(view().plannedOrders()).singleElement()

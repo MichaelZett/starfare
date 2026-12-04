@@ -41,6 +41,23 @@ class ExpansionShareJourneyTest extends AbstractEconomyUiTest {
         assertThat(points(2)).as("20 % of 4, rounded half up").isOne();
     }
 
+    /** User 04.12.2026: the empire's share has a slider; dragging previews the number, letting go saves it. */
+    @Test
+    void theEmpireSliderSavesTheShareWhenLetGo() {
+        openGame(ExtendedStates.running(), "Empire slider Browserless");
+        com.vaadin.flow.component.html.Input slider = find(com.vaadin.flow.component.html.Input.class)
+                .withId(IndustryPanel.EMPIRE_SLIDER_ID).single();
+
+        de.zettsystems.starfare.testsupport.DomEvents.previewRange(slider, 60);
+        assertThat(field(IndustryPanel.EMPIRE_SHARE_ID).getValue()).isEqualTo(60);
+        assertThat(points(1)).as("nothing saved while dragging").isNotEqualTo(6);
+
+        de.zettsystems.starfare.testsupport.DomEvents.changeRange(slider, 60);
+        runPendingUiAccess();
+        assertThat(points(1)).as("60 % of Alpha's 10").isEqualTo(6);
+        assertThat(follow().getLabel()).isEqualTo("Wie Reich (60 %)");
+    }
+
     @Test
     void aTargetIsSavedWithThePlan() {
         openGame(ExtendedStates.running(), "Target Browserless");

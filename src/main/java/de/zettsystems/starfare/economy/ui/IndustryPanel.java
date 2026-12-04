@@ -25,6 +25,7 @@ public final class IndustryPanel extends Div {
     /** The system's share in percent. */
     public static final String ALLOCATION_ID = "industry-expansion";
     public static final String EMPIRE_SHARE_ID = "industry-empire-share";
+    public static final String EMPIRE_SLIDER_ID = "industry-empire-slider";
     public static final String FOLLOW_EMPIRE_ID = "industry-follow-empire";
     public static final String TARGET_ID = "industry-target";
     static final String RESULT_CLASS = "production-result";

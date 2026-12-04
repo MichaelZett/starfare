@@ -35,9 +35,11 @@ public final class ProductionEditor extends Div {
     private static final int SLIDER_CONTROL = 1;
     private static final int EMPIRE_CONTROL = 2;
     private static final int TARGET_CONTROL = 3;
+    private static final int EMPIRE_SLIDER_CONTROL = 4;
     private final ProductionInputs.Input input;
     private final IndustryPanel.Actions actions;
     private final IntegerField empire = new IntegerField();
+    private final Input empireSlider = new Input();
     private final Checkbox followEmpire = new Checkbox();
     private final IntegerField amount = new IntegerField();
     private final Input slider = new Input();
@@ -54,14 +56,13 @@ public final class ProductionEditor extends Div {
         empire.setId(IndustryPanel.EMPIRE_SHARE_ID);
         percentField(empire, I18n.t(ProductionKeys.EMPIRE_SHARE));
         followEmpire.setId(IndustryPanel.FOLLOW_EMPIRE_ID);
+        // The empire's share gets a slider like the system's own share: quick by dragging, +/- to fine-tune.
+        shareSlider(empireSlider, I18n.t(ProductionKeys.EMPIRE_SHARE));
+        empireSlider.setId(IndustryPanel.EMPIRE_SLIDER_ID);
         String label = I18n.t(ProductionKeys.EXPANSION);
         amount.setId(IndustryPanel.ALLOCATION_ID);
         percentField(amount, label);
-        slider.setType("range");
-        slider.getElement().setAttribute(HtmlAttributes.MIN, "0");
-        slider.getElement().setAttribute(HtmlAttributes.MAX, String.valueOf(ExpansionPolicy.MAX_SHARE));
-        slider.getElement().setAttribute(HtmlAttributes.STEP, "5");
-        slider.getElement().setAttribute(HtmlAttributes.ARIA_LABEL, label);
+        shareSlider(slider, label);
         target.setId(IndustryPanel.TARGET_ID);
         target.setMax(EconomyRules.MAX_CAPACITY); target.setStepButtonsVisible(true); target.setClearButtonVisible(true);
         target.setPlaceholder(I18n.t(ProductionKeys.TARGET_NONE));
@@ -70,7 +71,7 @@ public final class ProductionEditor extends Div {
         // The empire's share applies to every following system; set apart so it does not read as this system's.
         // Its explanation is a tooltip, and a hint only in a tutorial (User 04.12.2026).
         empire.setTooltipText(I18n.t(ProductionKeys.EMPIRE_SHARE_HINT));
-        Div empireRow = new Div(row(new Span(I18n.t(ProductionKeys.EMPIRE_SHARE)), empire));
+        Div empireRow = new Div(row(new Span(I18n.t(ProductionKeys.EMPIRE_SHARE)), empire, empireSlider));
         hints.hint(TutorialHints.PRODUCTION_EMPIRE, I18n.t(ProductionKeys.EMPIRE_SHARE_HINT)).ifPresent(hint -> {
             hint.addClassName("production-empire-hint");
             empireRow.add(hint);
@@ -98,6 +99,14 @@ public final class ProductionEditor extends Div {
         return row;
     }
 
+    private static void shareSlider(Input range, String label) {
+        range.setType("range");
+        range.getElement().setAttribute(HtmlAttributes.MIN, "0");
+        range.getElement().setAttribute(HtmlAttributes.MAX, String.valueOf(ExpansionPolicy.MAX_SHARE));
+        range.getElement().setAttribute(HtmlAttributes.STEP, "5");
+        range.getElement().setAttribute(HtmlAttributes.ARIA_LABEL, label);
+    }
+
     private static void percentField(IntegerField field, String label) {
         field.setMin(0); field.setMax(ExpansionPolicy.MAX_SHARE); field.setStepButtonsVisible(true);
         field.setSuffixComponent(new Span(PERCENT));
@@ -110,6 +119,8 @@ public final class ProductionEditor extends Div {
         track(amount, FIELD_CONTROL); track(empire, EMPIRE_CONTROL); track(target, TARGET_CONTROL);
         slider.getElement().addEventListener("focus", _ -> input.focus(SLIDER_CONTROL));
         slider.getElement().addEventListener("blur", _ -> input.focus(null));
+        empireSlider.getElement().addEventListener("focus", _ -> input.focus(EMPIRE_SLIDER_CONTROL));
+        empireSlider.getElement().addEventListener("blur", _ -> input.focus(null));
     }
 
     /** The empire's share, the box "like the empire" and the target. */
@@ -117,6 +128,13 @@ public final class ProductionEditor extends Div {
         empire.addValueChangeListener(event -> {
             if (!updating && event.isFromClient() && event.getValue() != null) { saveEmpire(event.getValue()); }
         });
+        // Dragging only moves the number; letting go saves the share for the whole empire once.
+        empireSlider.getElement().addEventListener("input", event -> {
+            if (!updating) { empire.setValue(event.getEventData().path(VALUE).asInt()); }
+        }).addEventData(VALUE);
+        empireSlider.getElement().addEventListener("change", event -> {
+            if (!updating) { saveEmpire(event.getEventData().path(VALUE).asInt()); }
+        }).addEventData(VALUE);
         followEmpire.addValueChangeListener(event -> {
             if (!updating && event.isFromClient()) { input.followEmpire(event.getValue()); save(); }
         });
@@ -150,6 +168,7 @@ public final class ProductionEditor extends Div {
             case FIELD_CONTROL -> amount.focus();
             case EMPIRE_CONTROL -> empire.focus();
             case TARGET_CONTROL -> target.focus();
+            case EMPIRE_SLIDER_CONTROL -> empireSlider.getElement().callJsFunction("focus");
             default -> slider.getElement().callJsFunction("focus");
         }
     }
@@ -176,6 +195,7 @@ public final class ProductionEditor extends Div {
         boolean open = !industry.atMaximum();
         int share = policy.effectiveShare(industry.empireShare());
         empire.setValue(industry.empireShare());
+        empireSlider.setValue(String.valueOf(industry.empireShare()));
         followEmpire.setLabel(I18n.t(ProductionKeys.FOLLOW_EMPIRE, industry.empireShare()));
         followEmpire.setValue(policy.followsEmpire());
         amount.setValue(share);

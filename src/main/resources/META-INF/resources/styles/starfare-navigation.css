@@ -186,3 +186,6 @@
     --vaadin-button-background: #1d6b3c;
     --vaadin-button-text-color: #eafff1;
 }
+
+/* Ship amount slider beside a number field (joint attack plan and dialog); the field fine-tunes. */
+.joint-plan-row .amount-slider, .joint-attack-row .amount-slider { flex: 1 0 100%; width: 100%; margin: 0; }

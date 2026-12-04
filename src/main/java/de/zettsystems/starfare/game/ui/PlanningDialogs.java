@@ -100,6 +100,9 @@ final class PlanningDialogs {
             var start = new com.vaadin.flow.component.html.Span(startText(common - entry.getValue(), common));
             start.addClassName("joint-attack-start");
             var row = new com.vaadin.flow.component.html.Div(ships, start);
+            if (available > 1) {
+                row.add(AmountSlider.bind(ships, 1, available, I18n.t(UiTexts.MAP_COLUMN_SHIPS) + " " + source.name()));
+            }
             row.addClassName("joint-attack-row");
             dialog.add(row);
         }

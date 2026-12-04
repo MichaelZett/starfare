@@ -144,7 +144,13 @@ final class JointAttackPlan extends Div {
         start.addClassName("joint-plan-start");
         Div amount = new Div(ships, all);
         amount.addClassName("joint-plan-amount");
-        Div row = new Div(tick, amount, start);
+        Div row = new Div(tick, amount);
+        // Large amounts by slider, the field's step buttons for the last few ships (User 04.12.2026).
+        if (source.available() > 1) {
+            row.add(AmountSlider.bind(ships, 1, source.available(),
+                    I18n.t(UiTexts.MAP_COLUMN_SHIPS) + " " + source.name()));
+        }
+        row.add(start);
         row.addClassNames("joint-plan-row", "joint-plan-chosen");
         row.getElement().setAttribute(HtmlAttributes.DATA_SYSTEM_ID, String.valueOf(source.systemId()));
         return row;
