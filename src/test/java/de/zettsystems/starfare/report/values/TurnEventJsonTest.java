@@ -69,6 +69,20 @@ class TurnEventJsonTest {
     }
 
     @Test
+    void empireFatesRoundTripWithoutAnySystemOrBattle() {
+        for (TurnEvent.EmpireFate.Fate fate : TurnEvent.EmpireFate.Fate.values()) {
+            TurnEvent event = new TurnEvent.EmpireFate(1, fate, 2, "Vesper");
+            String json = mapper.writeValueAsString(event);
+            assertThat(json).contains("\"type\":\"empireFate\"", fate.name());
+            TurnEvent restored = mapper.readValue(json, TurnEvent.class);
+            assertThat(restored).isEqualTo(event);
+            assertThat(restored.affectedSystemId()).isEmpty();
+            assertThat(restored.battleSystemId()).isEmpty();
+            assertThat(BattleReplay.from(restored)).isEmpty();
+        }
+    }
+
+    @Test
     void economySummariesRoundTripWithoutAnySystemOrBattle() {
         TurnEvent summary = new TurnEvent.EconomySummary(2, 1);
         String json = mapper.writeValueAsString(summary);

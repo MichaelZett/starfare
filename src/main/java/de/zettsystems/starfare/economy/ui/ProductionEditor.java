@@ -168,8 +168,8 @@ public final class ProductionEditor extends Div {
             case FIELD_CONTROL -> amount.focus();
             case EMPIRE_CONTROL -> empire.focus();
             case TARGET_CONTROL -> target.focus();
-            case EMPIRE_SLIDER_CONTROL -> empireSlider.getElement().callJsFunction("focus");
-            default -> slider.getElement().callJsFunction("focus");
+            case EMPIRE_SLIDER_CONTROL -> empireSlider.focus();
+            default -> slider.focus();
         }
     }
 
