@@ -47,7 +47,9 @@ final class MatchRunner {
         var digest = sha256();
         recordState(state, metrics, produced, losses, invested, digest);
         var activity = new ArrayList<MatchResult.SeatActivity>();
-        state.players().forEach(p -> activity.add(new MatchResult.SeatActivity(p.id(), 0, 0, 0, 0, 0, 0)));
+        state.players().forEach(p -> activity.add(new MatchResult.SeatActivity(p.id())));
+        var raids = new ArrayList<List<StrategyOrders.Raid>>();
+        state.players().forEach(_ -> raids.add(new ArrayList<>()));
         boolean first = true;
         while (!state.gameOver() && state.turn() <= scenario.roundLimit()) {
             long[] before = state.players().stream().mapToLong(p -> ships(state, p.id())).toArray();
@@ -59,6 +61,8 @@ final class MatchRunner {
             for (int seat = 0; seat < strategies.size(); seat++) {
                 int player = seat + 1;
                 recordActivity(activity, seat, round, owners, plans.get(seat));
+                raids.get(seat).addAll(plans.get(seat).raids());
+                recordRaidHits(state, activity, seat, raids.get(seat));
                 var report = state.reports().get(player);
                 long built = report == null || report.turn() != round ? 0 : report.events().stream()
                         .filter(TurnEvent.Production.class::isInstance).map(TurnEvent.Production.class::cast)
@@ -85,9 +89,23 @@ final class MatchRunner {
         for (var send : plan.sends()) {
             Integer owner = owners.get(send.toSystemId());
             boolean attack = owner != null && owner != player;
-            seatActivity = seatActivity.withSend(round, attack, attack && owner == 1, send.ships());
+            seatActivity = seatActivity.withSend(round, attack, attack && owner == 1, send.ships(),
+                    Boolean.TRUE.equals(send.deepSpace()));
         }
-        activity.set(seat, seatActivity);
+        activity.set(seat, seatActivity.withRaids(plan.raids().size()));
+    }
+
+    /** Raids whose fleet has arrived: a hit when the seat now holds the target. */
+    private static void recordRaidHits(GameState state, List<MatchResult.SeatActivity> activity, int seat,
+                                       List<StrategyOrders.Raid> pending) {
+        int player = seat + 1;
+        pending.removeIf(raid -> {
+            if (raid.arrival() >= state.turn()) { return false; }
+            if (java.util.Objects.equals(state.getSystem(raid.target()).ownerId(), player)) {
+                activity.set(seat, activity.get(seat).withRaidHit());
+            }
+            return true;
+        });
     }
 
     static GameState checkpoint(Scenario scenario, List<Strategy> strategies, int round) {

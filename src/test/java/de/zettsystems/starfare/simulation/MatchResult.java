@@ -19,17 +19,36 @@ record MatchResult(Scenario scenario, List<Strategy> strategies, String experime
      *
      * @param activeRounds        rounds in which the seat held a system and could plan
      * @param firstReferenceAttack round of the first attack on seat 1, 0 without one
+     * @param deepSpaceSends      sends through Deep Space
+     * @param raids               attacks on the hinterland of another empire (behind the front it shows the seat)
+     * @param raidHits            raids after whose arrival the seat held the target
      */
     record SeatActivity(int player, int activeRounds, int sends, int attacks, long attackShips, int referenceAttacks,
-                        int firstReferenceAttack) {
-        SeatActivity withSend(int round, boolean attack, boolean onReference, int ships) {
+                        int firstReferenceAttack, int deepSpaceSends, int raids, int raidHits) {
+        SeatActivity(int player) {
+            this(player, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+        }
+
+        SeatActivity withSend(int round, boolean attack, boolean onReference, int ships, boolean deepSpace) {
             return new SeatActivity(player, activeRounds, sends + 1, attacks + (attack ? 1 : 0),
                     attackShips + (attack ? ships : 0), referenceAttacks + (onReference ? 1 : 0),
-                    firstReferenceAttack == 0 && onReference ? round : firstReferenceAttack);
+                    firstReferenceAttack == 0 && onReference ? round : firstReferenceAttack,
+                    deepSpaceSends + (deepSpace ? 1 : 0), raids, raidHits);
+        }
+
+        SeatActivity withRaids(int started) {
+            return new SeatActivity(player, activeRounds, sends, attacks, attackShips, referenceAttacks, firstReferenceAttack,
+                    deepSpaceSends, raids + started, raidHits);
+        }
+
+        SeatActivity withRaidHit() {
+            return new SeatActivity(player, activeRounds, sends, attacks, attackShips, referenceAttacks, firstReferenceAttack,
+                    deepSpaceSends, raids, raidHits + 1);
         }
 
         SeatActivity active() {
-            return new SeatActivity(player, activeRounds + 1, sends, attacks, attackShips, referenceAttacks, firstReferenceAttack);
+            return new SeatActivity(player, activeRounds + 1, sends, attacks, attackShips, referenceAttacks, firstReferenceAttack,
+                    deepSpaceSends, raids, raidHits);
         }
     }
 

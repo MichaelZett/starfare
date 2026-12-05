@@ -56,7 +56,7 @@ final class CautiousPolicy {
         Map<Integer, Integer> expansion = new HashMap<>();
         owned.stream().filter(system -> system.industry() != null).forEach(system -> expansion.put(system.id(), 0));
         List<FleetOrder.Send> sends = operation == null ? List.of()
-                : List.of(new FleetOrder.Send(observation.player(), operation.source(), operation.target(), operation.ships()));
+                : List.of(observation.send(operation.source(), operation.target(), operation.ships()));
         return new AiOrders(sends, expansion);
     }
 

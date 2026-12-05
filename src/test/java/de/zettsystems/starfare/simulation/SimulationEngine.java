@@ -57,10 +57,37 @@ final class SimulationEngine {
         var plans = new ArrayList<StrategyOrders>();
         for (int seat = 0; seat < strategies.size(); seat++) {
             var strategy = strategies.get(seat);
-            plans.add(strategy == Strategy.BASELINE ? BaselinePolicy.plan(state, seat + 1, views)
-                    : HeuristicPolicy.plan(strategy, observe(state, seat + 1)));
+            var orders = strategy == Strategy.BASELINE ? BaselinePolicy.plan(state, seat + 1, views)
+                    : HeuristicPolicy.plan(strategy, observe(state, seat + 1), state, raidPace(state, seat + 1));
+            plans.add(withRaids(state, seat + 1, orders));
         }
         return List.copyOf(plans);
+    }
+
+    /** Marks the attacks on another empire's hinterland, as the seat sees it before the round, with their arrival. */
+    private StrategyOrders withRaids(GameState state, int player, StrategyOrders orders) {
+        if (!state.ruleset().isExtended()) { return orders; }
+        var attacks = orders.sends().stream().filter(send -> {
+            Integer owner = state.getSystem(send.toSystemId()).ownerId();
+            return owner != null && owner != player;
+        }).toList();
+        if (attacks.isEmpty()) { return orders; }
+        var observation = de.zettsystems.starfare.ai.domain.AiRoutes.observe(state, player, views.forPlayer(state, player));
+        var raids = new ArrayList<StrategyOrders.Raid>();
+        for (var send : attacks) {
+            observation.view().systems().stream().filter(system -> system.id() == send.toSystemId())
+                    .filter(system -> de.zettsystems.starfare.ai.domain.RaidPolicy.target(observation, system))
+                    .forEach(system -> raids.add(new StrategyOrders.Raid(system.id(),
+                            state.turn() + observation.rounds(send.fromSystemId(), send.toSystemId()))));
+        }
+        return new StrategyOrders(orders.sends(), orders.expansion(), raids);
+    }
+
+    /** Computers of a lobby game raid at the pace of their strength; the reference and bench scenarios never. */
+    static de.zettsystems.starfare.ai.values.RaidPace raidPace(GameState state, int player) {
+        return state.originalSetup().isEmpty() ? de.zettsystems.starfare.ai.values.RaidPace.NONE
+                : de.zettsystems.starfare.ai.domain.AiRoutes.raidPace(state, state.players().stream()
+                        .filter(seat -> seat.id() == player).findFirst().orElseThrow());
     }
 
     private Observation observe(GameState state, int player) {
@@ -102,8 +129,7 @@ final class SimulationEngine {
             if (send.ownerId() != player) {
                 throw new IllegalStateException("Policy submitted a fleet order for another player: " + send);
             }
-            if (!fleets.queueSend(state, player, send.fromSystemId(), send.toSystemId(), send.ships(), send.beneficiaryId())
-                    && !dropRejectedSends) {
+            if (!de.zettsystems.starfare.ai.application.DefaultProfilePlanning.queue(fleets, state, send) && !dropRejectedSends) {
                 throw new IllegalStateException("Policy submitted invalid fleet order: " + send);
             }
         }

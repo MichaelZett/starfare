@@ -104,6 +104,53 @@ class AlliedNavigationTest {
                 new de.zettsystems.starfare.game.application.DefaultPlayerViewBuilder()).plan(state, fleets);
         assertThat(state.pendingOrders().get(1)).contains(new de.zettsystems.starfare.fleet.values.FleetOrder.Move(1, fleetId, 1, null));
     }
+    @Test void computersBringADockedFleetHomeThroughDeepSpaceWhereNoRoadLeadsHome() {
+        var state = allied();
+        assertThat(fleets.sendFleet(state, 1, 1, 2, 10)).isTrue();
+        while (!state.fleets().getFirst().docked()) { advance(state); }
+        int fleetId = state.fleets().getFirst().globalId();
+        // The computer lost its systems along the road and kept only the remote one.
+        state.updateSystem(1, system -> system.captureBy(2, 5));
+        state.updateSystem(3, system -> system.captureBy(2, 5));
+        state.updateSystem(5, system -> system.captureBy(1, 10));
+        state.players().set(0, state.players().getFirst().asAi());
+        new de.zettsystems.starfare.ai.application.DefaultExtendedPlanning(new DefaultEconomyService(),
+                new de.zettsystems.starfare.game.application.DefaultPlayerViewBuilder()).plan(state, fleets);
+        assertThat(state.pendingOrders().get(1)).contains(new de.zettsystems.starfare.fleet.values.FleetOrder.Move(1, fleetId, 5, true));
+    }
+    @Test void aComputerWithoutARoadToAForeignSystemAttacksThroughDeepSpace() {
+        var state = NavigationStates.running();
+        state.updateSystem(5, system -> system.captureBy(2, 50));
+        state.players().set(1, state.players().get(1).asAi());
+        new de.zettsystems.starfare.ai.application.DefaultExtendedPlanning(new DefaultEconomyService(),
+                new de.zettsystems.starfare.game.application.DefaultPlayerViewBuilder()).plan(state, fleets);
+        // From its strongest system Remote, half of 50 - 4: no road leads anywhere, Far is nearest through Deep Space.
+        assertThat(state.pendingOrders().get(2)).containsExactly(
+                new de.zettsystems.starfare.fleet.values.FleetOrder.Send(2, 5, 6, 23, null, true));
+    }
+    @Test void normalComputersRaidAnEmptiedHinterlandThroughDeepSpaceEasyOnesNever() {
+        for (var strength : List.of(de.zettsystems.starfare.game.values.ComputerStrength.NORMAL,
+                de.zettsystems.starfare.game.values.ComputerStrength.EASY)) {
+            var state = NavigationStates.running(strength);
+            // The person moved everything to the front at Gamma; Alpha and Beta behind it hold a few ships each.
+            state.updateSystem(1, system -> system.captureBy(1, 2));
+            state.updateSystem(4, system -> system.captureBy(2, 600));
+            state.players().set(1, state.players().get(1).asAi());
+            // Round 14 is a raid round of computer 2 at the rare pace (every sixth round).
+            while (state.turn() < 14) { state.nextTurn(); }
+            new de.zettsystems.starfare.ai.application.DefaultExtendedPlanning(new DefaultEconomyService(),
+                    new de.zettsystems.starfare.game.application.DefaultPlayerViewBuilder()).plan(state, fleets);
+            var raids = state.pendingOrders().getOrDefault(2, List.of()).stream()
+                    .filter(de.zettsystems.starfare.fleet.values.FleetOrder.Send.class::isInstance)
+                    .map(de.zettsystems.starfare.fleet.values.FleetOrder.Send.class::cast)
+                    .filter(send -> send.toSystemId() == 1 || send.toSystemId() == 2).toList();
+            if (strength == de.zettsystems.starfare.game.values.ComputerStrength.EASY) {
+                assertThat(raids).as("easy computers never raid").isEmpty();
+            } else {
+                assertThat(raids).singleElement().satisfies(send -> assertThat(send.deepSpace()).isTrue());
+            }
+        }
+    }
     @Test void anOnwardFlightNeedsTheStationToStayAllied() {
         var state = allied();
         assertThat(fleets.sendFleet(state, 1, 1, 2, 10)).isTrue();

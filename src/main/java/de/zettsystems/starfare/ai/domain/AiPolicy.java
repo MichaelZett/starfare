@@ -4,6 +4,7 @@ import de.zettsystems.starfare.game.values.Fleet;
 import de.zettsystems.starfare.ai.values.AiObservation;
 import de.zettsystems.starfare.ai.values.AiOrders;
 import de.zettsystems.starfare.ai.values.AiStrategy;
+import de.zettsystems.starfare.ai.values.RaidPace;
 import de.zettsystems.starfare.fleet.values.FleetOrder;
 import de.zettsystems.starfare.game.values.VisibleSystem;
 import java.util.ArrayList;
@@ -17,7 +18,25 @@ import org.jspecify.annotations.Nullable;
 public final class AiPolicy {
     private AiPolicy() { }
 
-    public static AiOrders plan(AiStrategy strategy, AiObservation observation) {
+    /** The profile's orders and, at the given pace, a raid on the hinterland with the ships they leave. */
+    public static AiOrders plan(AiStrategy strategy, AiObservation observation, RaidPace pace) {
+        var orders = plan(strategy, observation);
+        if (pace == RaidPace.NONE) { return orders; }
+        Map<Integer, Integer> committed = new HashMap<>();
+        orders.sends().forEach(send -> committed.merge(send.fromSystemId(), send.ships(), Integer::sum));
+        var raids = RaidPolicy.plan(observation, pace, committed);
+        if (raids.isEmpty()) { return orders; }
+        var sends = new ArrayList<>(orders.sends());
+        sends.addAll(raids);
+        return new AiOrders(sends, orders.expansion());
+    }
+
+    /**
+     * The profile's orders along the star roads. Only an empire no road connects with any rival plans through Deep
+     * Space as well; otherwise its ships would fly far away instead of strengthening the front (bench 05.12.2026).
+     */
+    public static AiOrders plan(AiStrategy strategy, AiObservation roads) {
+        var observation = roads.cutOff() ? roads.withDeepSpace() : roads;
         if (strategy == AiStrategy.BASELINE) { throw new IllegalArgumentException("Use the production baseline adapter"); }
         if (strategy == AiStrategy.CAUTIOUS) { return CautiousPolicy.plan(observation); }
         var owned = observation.view().systems().stream().filter(observation::owned)
@@ -33,7 +52,7 @@ public final class AiPolicy {
             if (target != null) {
                 int ships = strategy == AiStrategy.RUSH ? available
                         : Math.min(available, required(observation, source, target, committed));
-                sends.add(new FleetOrder.Send(observation.player(), source.id(), target.id(), ships));
+                sends.add(observation.send(source.id(), target.id(), ships));
                 committed.merge(target.id(), ships, Integer::sum);
             } else {
                 reinforce(strategy, observation, source, owned, available, sends);
@@ -111,7 +130,7 @@ public final class AiPolicy {
                 .filter(system -> frontDistance(view, system) < frontDistance(view, source))
                 .min(Comparator.comparingInt((VisibleSystem system) -> frontDistance(view, system))
                         .thenComparingInt(VisibleSystem::id)).orElse(null);
-        if (front != null) { sends.add(new FleetOrder.Send(view.player(), source.id(), front.id(), available)); }
+        if (front != null) { sends.add(view.send(source.id(), front.id(), available)); }
     }
 
     private static int frontDistance(AiObservation view, VisibleSystem source) {

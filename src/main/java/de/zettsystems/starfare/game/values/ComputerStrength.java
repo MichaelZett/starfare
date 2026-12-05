@@ -1,6 +1,7 @@
 package de.zettsystems.starfare.game.values;
 
 import de.zettsystems.starfare.ai.values.AiStrategy;
+import de.zettsystems.starfare.ai.values.RaidPace;
 
 import java.util.List;
 import java.util.random.RandomGenerator;
@@ -79,6 +80,19 @@ public enum ComputerStrength {
             // The baseline was fair but restless; the calm profile attacks about half as often with the same start.
             case NORMAL -> AiStrategy.CAUTIOUS;
             case HARD -> duel ? pick(HARD_CLASSIC_DUEL_PROFILES, random) : AiStrategy.BASELINE;
+        };
+    }
+
+    /**
+     * How often computers of this strength raid the hinterland of another empire under the extended rules (User
+     * 05.12.2026): easy never, normal rarely, hard regularly. Classic computers never raid.
+     */
+    public RaidPace raidPace(RulesetRef rules) {
+        if (!rules.isExtended()) { return RaidPace.NONE; }
+        return switch (this) {
+            case EASY -> RaidPace.NONE;
+            case NORMAL -> RaidPace.RARE;
+            case HARD -> RaidPace.REGULAR;
         };
     }
 

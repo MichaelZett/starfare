@@ -17,6 +17,8 @@ final class BaselinePolicy {
     private BaselinePolicy() { }
 
     static StrategyOrders plan(GameState original, int player, PlayerViewBuilder views) {
+        // Raids follow the seat as the game stored it: a computer raids at its strength's pace, the reference never.
+        var pace = SimulationEngine.raidPace(original, player);
         var state = GameState.copyOf(original);
         state.pendingOrders().clear();
         // The seat plays the baseline even if the game stored another profile for it.
@@ -24,7 +26,7 @@ final class BaselinePolicy {
                 ? new Player(p.id(), p.name(), true, p.colorHex(), p.empireName(), AiStrategy.BASELINE) : p.asHuman());
         var fleets = new DefaultFleetService();
         if (state.ruleset().isExtended()) {
-            new DefaultExtendedPlanning(new DefaultEconomyService(), views).plan(state, fleets);
+            new DefaultExtendedPlanning(new DefaultEconomyService(), views, (_, _) -> pace).plan(state, fleets);
         } else {
             new DefaultAiService().planAiTurns(state, fleets);
         }

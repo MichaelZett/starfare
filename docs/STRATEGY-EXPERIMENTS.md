@@ -308,6 +308,54 @@ Java 25.0.3, Quellfingerabdruck der Abschlussläufe
 `85acb4aa82db794f894bc6908ef367911abe8909d22f89a8f612fca3cb51f16d`. Insgesamt rund 39.000
 Partien.
 
+## Computer mit Deep Space und Überfällen (Release 0.7.0) — 05.12.2026
+
+Rückmeldung nach der Testpartie mit 0.6.0 (Erweitert): Erweitert war leichter als Klassisch, weil die Computer nur
+über Sternenstraßen planten; wer wenige Frontsysteme hielt, musste nichts fürchten. Seit 0.6.1 hat Erweitert außerdem
+15 % mehr Reichweite (`FlightRules.RANGE_FACTOR` 1,15), E5 lief noch mit dem Faktor 1,5 von 0.5.1. Neu in der KI:
+
+- **Deep Space** (`AiRoutes`, `AiObservation.withDeepSpace`): Ein Computer, zu dessen Rivalen keine Straße führt,
+  plant auch durch Deep Space (doppelte Reisezeit); die Basisstrategie fliegt ohne Straßenziel zum nächsten Ziel durch
+  Deep Space. Angedockte Flotten kehren ohne Straße durch Deep Space heim.
+- **Überfälle** (`RaidPolicy`, `RaidPace`): Ab Runde 10 sucht der Computer ein System eines anderen Reichs hinter der
+  Front, die es ihm zeigt (`CautiousPolicy.hinterland`), über Straße oder Deep Space. Er schätzt die Garnison bei
+  Ankunft aus seiner eigenen Sicht (Produktion mal Reisezeit, Unbekanntes wie bei K7d: 6 Schiffe, Produktion 5),
+  schickt das 1,5-Fache plus eins und nimmt dafür höchstens einen Teil seiner freien Schiffe über der Heimatwache.
+  Einfach nie; Normal höchstens jede sechste Runde, einer zugleich, 30 %; Anspruchsvoll jede dritte Runde, zwei
+  zugleich, 40 %.
+
+Erster Versuch: Die Profil-KI (Anspruchsvoll) plante Deep Space für alle Ziele. Sie schickte dann 0,7–1,9 Flotten je
+Runde durch Deep Space in die Ferne, statt die Front zu verstärken, und wurde mit drei und vier Reichen deutlich
+schwächer (Referenz Mittel 4: 23 → 39 %, Groß 4: 39 → 60 %). Seither nutzt das Profil Deep Space nur, wenn keine
+Straße zu einem Rivalen führt; gezielte Sprünge macht nur der Überfall.
+
+Prüfstand `--mode=strength --rules=extended`, Karten 1001–1100, Zufall Wenig, je Zelle 100 Partien, Referenz
+Basisstrategie. Quote = Siege der Referenz, vorher (main `3d3d76f`, Reichweite 1,15) → nachher:
+
+| Stärke | Mittel 2 / 3 / 4 | Groß 2 / 3 / 4 |
+|---|---|---|
+| Einfach | 82 / 50 / 65 → 82 / 50 / 64 % | 81 / 56 / 57 → 81 / 56 / 58 % |
+| Normal | 50 / 26 / 15 → 51 / 26 / 15 % | 49 / 33 / 24 → 49 / 33 / 24 % |
+| Anspruchsvoll | 19 / 26 / 23 → 15 / 24 / 17 % | 13 / 31 / 39 → 13 / 30 / 35 % |
+
+Offen nach 300 Runden blieben bei Anspruchsvoll nachher 0–6 statt 3–9 Partien je Zelle. Mit der kürzeren Reichweite
+liegen die Stufen gegenüber E5 kaum anders: Normal im Zweikampf fair, mit mehreren Reichen etwas darunter, Einfach
+darüber, Anspruchsvoll deutlich darunter. Die Stufen bleiben daher, wie sie sind.
+
+Angriffe ins Hinterland je Computer und Runde (Angriff auf ein System hinter der Front, die das Reich dem Computer
+zeigt; gezählt sind auch Angriffe, die das Profil von sich aus dorthin schickt) und Anteil, nach dem der Computer
+das Ziel hielt: Einfach 0,016–0,021 (24–40 %), Normal 0,017–0,030 (34–42 %), Anspruchsvoll 0,09–0,15 (25–33 %).
+Deep Space nutzen Einfach und Normal kaum (höchstens 0,007 Flotten je Runde): Mit der Reichweite 1,15 erreicht fast
+jedes Reich seine Rivalen über Straßen. **Normal überfällt im Prüfstand fast nie**, weil die Referenz wie jede
+Basisstrategie überall große Garnisonen stehen lässt (Ziele im Hinterland im Mittel 89 Schiffe, nötig wären rund 270).
+Die Überfälle wirken erst gegen Menschen, die ihr Hinterland für die Front leeren
+(`AlliedNavigationTest.normalComputersRaidAnEmptiedHinterlandThroughDeepSpaceEasyOnesNever`). Ob sich Erweitert damit
+wie Klassisch anfühlt, zeigt erst die Testpartie.
+
+Rohdaten lokal unter `build/strategy-harness/`: `b70-before` (Quellfingerabdruck
+`f759f9ecc57b22e646c246f3b49e17f5d5fed24ae6986af29a8e4fdf2421f524`), `b70-after` (erster Versuch) und
+`b70-after2` (gewählt, `a740cb94a2ba7f2518476818f686180f3f5db1d7691d55de9dff49f0c08ea374`). Java 25.0.3.
+
 ## Normal ohne Hinterland, mit größerer Wache (K10c) — 30.11.2026
 
 Rückmeldung nach der Testpartie mit 0.4.0 (Klassisch): Computer Normal war zu stark; er griff ins Hinterland an

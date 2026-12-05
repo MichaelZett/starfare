@@ -124,7 +124,7 @@ class StrengthBenchmarkTest {
         assertThat(summary).contains("| NORMAL | LOW | an | 16 | 2 | 4 |", "## Nach Computerprofil", "## Angriffe der Computer",
                 "## Kampfstartwert", "## Ereignisse", "## Karten");
         assertThat(Files.readAllLines(output.resolve("matches.csv")).getFirst()).endsWith(
-                ",computer_rounds,sends,attacks,attack_ships,reference_attacks,first_reference_attack");
+                ",computer_rounds,sends,attacks,attack_ships,reference_attacks,first_reference_attack,deep_space_sends,raids,raid_hits");
         assertThat(Files.readAllLines(output.resolve("matches.csv"))).hasSize(9);
         assertThat(output.resolve("invocation.txt")).exists();
     }

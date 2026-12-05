@@ -18,7 +18,7 @@ final class StrengthReport {
     static void write(Path output, List<StrengthBenchmark.Match> matches, List<StrengthBenchmark.MapFacts> maps) throws IOException {
         Files.createDirectories(output);
         var csv = new StringBuilder("strength,randomness,events,systems,players,map_seed,combat_seed,computers,outcome,winner,rounds,sha256,"
-                + "computer_rounds,sends,attacks,attack_ships,reference_attacks,first_reference_attack\n");
+                + "computer_rounds,sends,attacks,attack_ships,reference_attacks,first_reference_attack,deep_space_sends,raids,raid_hits\n");
         matches.forEach(match -> csv.append(match.strength()).append(',').append(match.level()).append(',').append(match.events())
                 .append(',').append(match.systems()).append(',').append(match.players()).append(',').append(match.mapSeed())
                 .append(',').append(match.combatSeed()).append(',').append(profiles(match)).append(',').append(match.outcome())
@@ -26,6 +26,8 @@ final class StrengthReport {
                 .append(',').append(sum(match, MatchResult.SeatActivity::activeRounds)).append(',').append(sum(match, MatchResult.SeatActivity::sends))
                 .append(',').append(sum(match, MatchResult.SeatActivity::attacks)).append(',').append(sum(match, MatchResult.SeatActivity::attackShips))
                 .append(',').append(sum(match, MatchResult.SeatActivity::referenceAttacks)).append(',').append(firstReferenceAttack(match))
+                .append(',').append(sum(match, MatchResult.SeatActivity::deepSpaceSends)).append(',').append(sum(match, MatchResult.SeatActivity::raids))
+                .append(',').append(sum(match, MatchResult.SeatActivity::raidHits))
                 .append('\n'));
         Files.writeString(output.resolve("matches.csv"), csv);
         Files.writeString(output.resolve("strength.md"), summary(matches, maps));
@@ -73,14 +75,18 @@ final class StrengthReport {
      */
     private static void appendActivity(StringBuilder out, List<StrengthBenchmark.Match> matches) {
         out.append("\n## Angriffe der Computer\n\nJe Computer und Runde mit eigenem System. Angriff = Sendung an ein System eines")
-                .append(" anderen Reichs (beim Planen). Erster Angriff auf die Referenz: Median der Computer, die sie angriffen.\n\n")
+                .append(" anderen Reichs (beim Planen). Erster Angriff auf die Referenz: Median der Computer, die sie angriffen.")
+                .append(" Deep Space = Sendungen durch Deep Space. Ueberfall = Angriff auf ein System hinter der Front, die das Reich")
+                .append(" dem Computer zeigt; erfolgreich, wenn der Computer das Ziel nach der Ankunft haelt.\n\n")
                 .append("| Staerke | Zufall | Ereignisse | Systeme | Spieler | Sendungen | Angriffe | Schiffe je Angriff | Angriffe auf Referenz ")
-                .append("| erster Angriff auf Referenz | ohne Angriff auf Referenz |\n|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|\n");
+                .append("| erster Angriff auf Referenz | ohne Angriff auf Referenz | Deep Space | Ueberfaelle | Ueberfaelle erfolgreich |\n")
+                .append("|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|\n");
         group(matches, match -> match.strength() + " | " + match.level() + " | " + (match.events() ? "an" : "aus") + " | "
                 + match.systems() + " | " + match.players()).forEach((key, rows) -> {
             var seats = rows.stream().flatMap(match -> match.activity().stream()).toList();
             long rounds = seats.stream().mapToLong(MatchResult.SeatActivity::activeRounds).sum();
             long attacks = seats.stream().mapToLong(MatchResult.SeatActivity::attacks).sum();
+            long raids = seats.stream().mapToLong(MatchResult.SeatActivity::raids).sum();
             var first = seats.stream().mapToInt(MatchResult.SeatActivity::firstReferenceAttack).filter(round -> round > 0).sorted().toArray();
             out.append("| ").append(key).append(" | ").append(rate(seats.stream().mapToLong(MatchResult.SeatActivity::sends).sum(), rounds))
                     .append(" | ").append(rate(attacks, rounds)).append(" | ")
@@ -88,7 +94,11 @@ final class StrengthReport {
                             seats.stream().mapToLong(MatchResult.SeatActivity::attackShips).sum() / (double) attacks))
                     .append(" | ").append(rate(seats.stream().mapToLong(MatchResult.SeatActivity::referenceAttacks).sum(), rounds))
                     .append(" | ").append(quantile(first, 0.5)).append(" | ")
-                    .append(percent(seats.isEmpty() ? 0 : (seats.size() - first.length) / (double) seats.size())).append(" |\n");
+                    .append(percent(seats.isEmpty() ? 0 : (seats.size() - first.length) / (double) seats.size())).append(" | ")
+                    .append(rate(seats.stream().mapToLong(MatchResult.SeatActivity::deepSpaceSends).sum(), rounds)).append(" | ")
+                    .append(rate(raids, rounds)).append(" | ")
+                    .append(raids == 0 ? "-" : percent(seats.stream().mapToLong(MatchResult.SeatActivity::raidHits).sum() / (double) raids))
+                    .append(" |\n");
         });
     }
 

@@ -8,10 +8,16 @@ import java.util.List;
 public final class NavigationStates {
     private NavigationStates() { }
     public static GameState running() { return running(RulesetRef.EXTENDED, null); }
+    public static GameState running(ComputerStrength strength) { return running(RulesetRef.EXTENDED, null, strength); }
     public static GameState running(RulesetRef rules, @org.jspecify.annotations.Nullable VictoryRules victory) {
+        return running(rules, victory, ComputerStrength.DEFAULT);
+    }
+    private static GameState running(RulesetRef rules, @org.jspecify.annotations.Nullable VictoryRules victory,
+                                     ComputerStrength strength) {
         GameState state = new GameState(); state.resetForNewGame();
         // Random events stay off, so the rounds of a test resolve the same every time.
-        state.rememberSetup(GameSetup.defaults().selectRuleset(rules).chooseEvents(java.util.Set.of()));
+        state.rememberSetup(GameSetup.defaults().selectRuleset(rules).chooseEvents(java.util.Set.of())
+                .chooseComputerStrength(strength));
         if (victory != null) { state.configureVictoryRules(victory); }
         state.players().addAll(List.of(new Player(1, "Navigator", false, "#56b4e9"), new Player(2, "Opponent", false, "#d55e00")));
         state.systems().addAll(List.of(
