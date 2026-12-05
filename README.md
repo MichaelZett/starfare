@@ -110,7 +110,8 @@ limit stay Classic-only.
   twice the straight-line travel time and at no other cost. The send dialog shows both
   arrival rounds and preselects Deep Space when no star road reaches the target. The map draws
   Deep Space straight and in pink, from the send preview to the queued order and the fleet in flight.
-  Relocations always use the star roads; computers do not use Deep Space yet. Like every
+  Relocations (checkbox) and joint attacks (sources without a road) fly through Deep Space as well; computers use it
+  where no star road leads to a rival, to bring docked fleets home and for raids on the hinterland. Like every
   fleet in flight it is invisible to other players. The values are starting values to be
   tried out and live in `FlightRules` (`RANGE_FACTOR`, `DEEP_SPACE_SLOWDOWN`); the order
   carries `deepSpace`, the journey a single Deep Space leg.

@@ -17,6 +17,8 @@ final class MapCanvas extends Div {
     private String viewportKey = "";
     private GalaxyExtent extent = GalaxyExtent.LEGACY;
     private Object lastRender = "";
+    private @org.jspecify.annotations.Nullable JointArrival lastJoint;
+    private java.util.Map<Integer, Div> dots = java.util.Map.of();
     private java.util.List<de.zettsystems.starfare.game.values.VisibleSystem> ownSystems = java.util.List.of();
 
     MapCanvas(Runnable onBackgroundClick) {
@@ -55,10 +57,18 @@ final class MapCanvas extends Div {
                 inputs.view().turn(), inputs.playerId(), inputs.observer(), inputs.selectedFrom(),
                 inputs.relocationTargetSelection(), inputs.highlightedFleetId(), inputs.highlightedStandingOrderId(),
                 inputs.reportedSystemIds(), inputs.highlightedReportSystemId(), inputs.pendingBattleSystemIds(),
-                java.util.Set.copyOf(inputs.badgesShowingFleetNo()), inputs.joint());
-        if (rendering.equals(lastRender)) { return; }
+                java.util.Set.copyOf(inputs.badgesShowingFleetNo()));
+        if (rendering.equals(lastRender)) {
+            // Only the joint attack changed, for example another target: its marks alone (0.7.0).
+            if (!java.util.Objects.equals(inputs.joint(), lastJoint)) {
+                lastJoint = inputs.joint();
+                MapRenderer.renderJoint(map, dots, inputs);
+            }
+            return;
+        }
         lastRender = rendering;
-        MapRenderer.render(map, inputs);
+        lastJoint = inputs.joint();
+        dots = MapRenderer.render(map, inputs);
         map.getElement().executeJs("window.starfareMapGeometry(this)");
     }
 

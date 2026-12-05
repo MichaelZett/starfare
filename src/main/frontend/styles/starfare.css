@@ -379,6 +379,10 @@ html[data-gp-game="starfare"] {
     font-style: italic;
 }
 
+.fleet-badge-docked {
+    border-style: dashed;
+}
+
 .fleet-badge-deep-space {
     box-shadow: 0 0 0 2px #ff5fcf, 0 0 10px rgba(255, 95, 207, 0.7);
 }

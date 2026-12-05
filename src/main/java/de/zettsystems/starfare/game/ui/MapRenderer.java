@@ -12,6 +12,7 @@ import de.zettsystems.starfare.i18n.I18n;
 import de.zettsystems.starfare.style.CssProperties;
 import de.zettsystems.starfare.style.HtmlAttributes;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
@@ -33,6 +34,12 @@ final class MapRenderer {
     private static final String PLAIN_LANE_COLOR = "#a9b6c7";
     private static final String STOP_PROPAGATION = "event.stopPropagation()";
     private static final String CLICK = "click";
+    private static final String ARRIVAL_CLASS = "sys-arrival";
+    private static final String DOCKED_ANCHOR = "⚓ ";
+    private static final String JOINT_TARGET_CLASS = "sys-joint-target";
+    private static final String JOINT_SOURCE_CLASS = "sys-joint-source";
+    private static final String JOINT_SEND_CLASS = "sys-joint-send";
+    private static final String JOINT_HINT_CLASS = "sys-joint-hint";
 
     private MapRenderer() {
     }
@@ -65,16 +72,20 @@ final class MapRenderer {
                   Consumer<JointArrival> onJointSend) {
     }
 
-    static void render(Div map, Inputs in) {
+    /** Draws the whole map anew; returns the system dots by system id for {@link #renderJoint}. */
+    static Map<Integer, Div> render(Div map, Inputs in) {
         map.removeAll();
         var range = in.range();
         VisibleSystem source = in.selectedFrom();
         if (range != null && source != null) { map.add(RangeOverlay.circle(source, range, in.systems())); }
+        Map<Integer, Div> dots = new java.util.LinkedHashMap<>();
         for (VisibleSystem sys : in.systems()) {
-            map.add(buildSystemDot(sys, in));
+            Div dot = buildSystemDot(sys, in);
+            dots.put(sys.id(), dot);
+            map.add(dot);
         }
-        JointArrival joint = in.joint();
-        if (joint != null && joint.mayDispatch() && !joint.inSidebar()) { addJointAttack(map, joint, in); }
+        var attack = jointAttack(in);
+        if (attack != null) { map.add(attack); }
         for (PlannedOrder order : in.view().plannedOrders()) {
             renderPlannedOrder(map, order, in);
         }
@@ -84,6 +95,37 @@ final class MapRenderer {
         for (Fleet f : in.view().ownFleets()) {
             renderFleet(map, f, in);
         }
+        return dots;
+    }
+
+    /**
+     * Only the marks of a joint attack anew: arrival badges, source and target marks and the attack above the target.
+     * Choosing another target or source changes nothing else, so the rest of the map with its tooltips stays and the
+     * answer to the click stays small (0.7.0: a click on a foreign system in the extended rules sent 82 instead of
+     * 11 KB, because every system offered itself as a source).
+     *
+     * @param dots the dots of the last {@link #render} by system id
+     */
+    static void renderJoint(Div map, Map<Integer, Div> dots, Inputs in) {
+        map.getChildren().filter(child -> child.hasClassName(JOINT_SEND_CLASS) || child.hasClassName(JOINT_HINT_CLASS))
+                .toList().forEach(map::remove);
+        for (VisibleSystem sys : in.systems()) {
+            Div dot = dots.get(sys.id());
+            if (dot == null) { continue; }
+            dot.removeClassNames(JOINT_TARGET_CLASS, JOINT_SOURCE_CLASS);
+            dot.getChildren().filter(child -> child.hasClassName(ARRIVAL_CLASS)).toList().forEach(dot::remove);
+            markJointArrival(dot, sys, in);
+        }
+        var attack = jointAttack(in);
+        if (attack == null) { return; }
+        Div last = dots.isEmpty() ? null : dots.values().stream().reduce((first, second) -> second).orElseThrow();
+        int index = last == null ? 0 : map.indexOf(last) + 1;
+        map.addComponentAtIndex(Math.max(0, index), attack);
+    }
+
+    private static com.vaadin.flow.component.@Nullable Component jointAttack(Inputs in) {
+        JointArrival joint = in.joint();
+        return joint != null && joint.mayDispatch() && !joint.inSidebar() ? jointAttack(joint, in) : null;
     }
 
     /**
@@ -315,14 +357,14 @@ final class MapRenderer {
     private static void markJointArrival(Div dot, VisibleSystem sys, Inputs in) {
         JointArrival joint = in.joint();
         if (joint == null) { return; }
-        if (sys.id() == joint.targetId()) { dot.addClassName("sys-joint-target"); return; }
+        if (sys.id() == joint.targetId()) { dot.addClassName(JOINT_TARGET_CLASS); return; }
         Integer arrival = joint.arrivalFrom(sys.id());
         if (arrival == null) { return; }
         JointArrival.Fit fit = joint.fit(arrival);
         int gap = joint.gap(arrival);
         boolean selected = joint.isSelected(sys.id());
         Div badge = new Div();
-        badge.addClassNames("sys-arrival", "sys-arrival-" + fit.name().toLowerCase(java.util.Locale.ROOT));
+        badge.addClassNames(ARRIVAL_CLASS, "sys-arrival-" + fit.name().toLowerCase(java.util.Locale.ROOT));
         // "R39 · 12": arrival round and the ships the system can send (K9).
         String round = I18n.t(UiTexts.MAP_ARRIVAL_ROUND, arrival) + " · " + Objects.requireNonNullElse(sys.availableShips(), 0);
         badge.setText((selected ? "✔ " : "") + switch (fit) {
@@ -344,7 +386,7 @@ final class MapRenderer {
         }
         if (joint.mayDispatch()) {
             if (selected) {
-                dot.addClassName("sys-joint-source");
+                dot.addClassName(JOINT_SOURCE_CLASS);
                 badge.addClassName("sys-arrival-selected");
             }
             tooltip += " — " + I18n.t(selected ? UiTexts.MAP_JOINT_DROP : UiTexts.MAP_JOINT_PICK);
@@ -364,18 +406,18 @@ final class MapRenderer {
      * Above the target: before any pick a hint how to pick sources; afterwards the joint attack with its common
      * arrival, which opens the confirmation.
      */
-    private static void addJointAttack(Div map, JointArrival joint, Inputs in) {
+    private static com.vaadin.flow.component.@Nullable Component jointAttack(JointArrival joint, Inputs in) {
         VisibleSystem target = in.systems().stream().filter(system -> system.id() == joint.targetId()).findFirst().orElse(null);
-        if (target == null) { return; }
+        if (target == null) { return null; }
         Integer common = joint.commonArrival();
         com.vaadin.flow.component.Component control;
         String label;
         if (common == null) {
             // How to pick sources is an explanation, so only a tutorial shows it (User 04.12.2026).
-            if (!in.tutorial()) { return; }
+            if (!in.tutorial()) { return null; }
             label = I18n.t(UiTexts.MAP_JOINT_HINT);
             var hint = new com.vaadin.flow.component.html.Span(label);
-            hint.addClassName("sys-joint-hint");
+            hint.addClassName(JOINT_HINT_CLASS);
             control = hint;
         } else {
             label = I18n.t(Objects.equals(target.ownerId(), in.playerId()) ? UiTexts.MAP_JOINT_SEND : UiTexts.MAP_JOINT_ATTACK,
@@ -383,7 +425,7 @@ final class MapRenderer {
             List<String> sources = joint.selectedArrivals().stream().map(entry -> in.systems().stream()
                     .filter(system -> system.id() == entry.getKey()).map(VisibleSystem::name).findFirst().orElse("?")).toList();
             var attack = new com.vaadin.flow.component.button.Button(label, _ -> in.onJointSend().accept(joint));
-            attack.addClassName("sys-joint-send");
+            attack.addClassName(JOINT_SEND_CLASS);
             attack.setAriaLabel(I18n.t(UiTexts.MAP_JOINT_ATTACK_TO, target.name(), String.join(", ", sources), common));
             control = attack;
         }
@@ -391,7 +433,7 @@ final class MapRenderer {
         double left = Math.clamp(target.x(), half, Math.max(half, in.view().extent().width() - half));
         control.getElement().getStyle().set(CssProperties.LEFT, left + "px")
                 .set(CssProperties.TOP, (target.y() - SystemDisplaySize.pixelsFor(target) / 2.0 - 8) + "px");
-        map.add(control);
+        return control;
     }
 
     /** The effect of the open walkthrough event at a system or fleet, such as "−3" or "+1" (K8e). */
@@ -564,6 +606,11 @@ final class MapRenderer {
         map.add(lane);
         if (!f.inFlight()) { lane.addClassName("fleet-lane-orbiting"); }
         Div badge = buildFleetBadge(f, a, b, color, tooltip, in, highlighted);
+        if (!f.inFlight()) {
+            // Docked or at a station, the lane is hidden: the anchor ties the badge to the system it waits at.
+            badge.addClassName("fleet-badge-docked");
+            badge.setText(DOCKED_ANCHOR + badge.getText());
+        }
         if (f.viaDeepSpace()) { lane.addClassName(DEEP_SPACE_CLASS); badge.addClassName("fleet-badge-deep-space"); }
         routeData(badge, FLEET_ROUTE + f.globalId(), a, b, geom);
         badge.getElement().setAttribute(HtmlAttributes.MAP_PROGRESS, Double.toString(etaProgress(f, in.view().turn())));

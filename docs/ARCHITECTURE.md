@@ -372,7 +372,10 @@ selected target system in `FleetAndOrdersPanel` (`jointPlan`); `MainView` builds
 `JointArrival` and keeps picked sources and typed amounts view-local, so map badges and
 ticks pick the same sources and typing only updates the plan. While it is shown the map
 offers no button of its own (`JointArrival.inSidebar`); a selected fleet keeps the button
-and the confirmation dialog in `PlanningDialogs`. On phones `MobileMapLayout.halfSheet`
+and the confirmation dialog in `PlanningDialogs`. `MapCanvas` keeps `JointArrival` out of
+its render key: when only the joint attack changes, `MapRenderer.renderJoint` swaps the
+arrival badges, source and target classes and the attack control on the dots of the last
+full render, so choosing a target does not resend the whole map (`MapClickAnswerSizeTest`). On phones `MobileMapLayout.halfSheet`
 leaves the upper half of the map visible; the single undo step (`GameState.previousOrders` and
 `previousDepartures`) covers them too.
 
@@ -961,7 +964,14 @@ alternative profiles use the shared pure `ai.domain.AiPolicy`, also called by
 the benchmark adapter. `DefaultProfilePlanning` captures `AiObservation` from a
 filtered player view, allies and legal route durations, then applies `AiOrders`
 through the economy and fleet services under the caller's write lock. The policy
-receives no mutable GameState. Classic and Extended engines dispatch each
+receives no mutable GameState. Under the extended rules `ai.domain.AiRoutes` adds
+Deep Space travel times for every pair without a star road; a profile plans with
+them only when no road leads to any rival (`AiObservation.cutOff`), the extended
+baseline only when no road target exists, and `DefaultProfilePlanning.queue` sends
+such orders with the Deep Space flag. `ai.domain.RaidPolicy` adds at most one raid
+per round on another empire's hinterland (`CautiousPolicy.hinterland`) at the
+`RaidPace` of the game's `ComputerStrength` (Easy none, Normal rare, Hard regular),
+with the ships the profile's own orders leave. Classic and Extended engines dispatch each
 AI seat independently; Extended still answers diplomacy proposals before planning.
 
 `GameSetup.computerStrength` selects the profiles: `DefaultGameRegistry` draws each

@@ -159,6 +159,12 @@ ausgelost. In den erweiterten Regeln spielen einfache und normale Computer die
 Basisstrategie, anspruchsvolle den adaptiven Industrieausbau; einfache starten mit halber
 Produktion und halben Schiffen, normale und anspruchsvolle wie Menschen.
 
+In den erweiterten Regeln **überfallen** Computer ab Runde 10 das Hinterland: ein schwach besetztes System hinter der
+Front, die du ihnen zeigst, über Sternenstraßen oder durch Deep Space. Sie schätzen die Garnison bei Ankunft aus ihrer
+eigenen Sicht und schicken anderthalbmal so viele Schiffe, aber nur einen Teil ihrer freien Schiffe. Einfache Computer
+überfallen nie, normale selten (höchstens jede sechste Runde und nie zwei zugleich), anspruchsvolle regelmäßig (jede
+dritte Runde, bis zu zwei zugleich). Wer nur die Front besetzt, muss also mit Überfällen rechnen.
+
 Die Computer nutzen nur sichtbare Informationen; verborgene Garnisonen und
 gegnerische Befehle erhalten sie nicht. Die Stärke wird mit der Partie gespeichert
 und von Vorlagen und Revanchen übernommen.
@@ -670,8 +676,9 @@ Ankunft über die Sternenstraßen. Führt eine Sternenstraße zum Ziel, liegt de
 **Reisedetails**; erreicht keine Sternenstraße das Ziel, steht er oben und ist schon gewählt, und ohne den Haken bleibt der Versand gesperrt. Mit dem Haken wird die
 Vorschau auf der Karte zur geraden pinken Linie; auch die vorgemerkte Sendung und die Flotte
 unterwegs (Linie und Ring am Abzeichen) sind pink. Deep Space kostet sonst nichts. Wie jede Flotte im Flug sieht der Gegner sie unterwegs nicht; die Flottenkarte
-zeigt „Durch Deep Space nach …“. Auch Verlegungen und gemeinsame Angriffe können durch Deep Space fliegen;
-Computergegner nutzen Deep Space bisher nicht. Die Werte sind Startwerte zum Ausprobieren.
+zeigt „Durch Deep Space nach …“. Auch Verlegungen und gemeinsame Angriffe können durch Deep Space fliegen.
+Computergegner nutzen Deep Space, wenn keine Sternenstraße zu ihren Gegnern führt, und für Überfälle (siehe
+Computerstärke). Die Werte sind Startwerte zum Ausprobieren.
 
 An jeder Zwischenstation bleibt die Flotte eine volle Runde zum Auftanken. Sie bleibt ein
 eigener Verband und wird nicht zur Garnison. Die Flottendetails zeigen den Reiseplan; mit
@@ -733,7 +740,9 @@ Flotte wählst du auf der Karte ein beliebiges Ziel wie bei einem eigenen System
 fliegt immer als Ganzes, auf Wunsch durch Deep Space. **Heimkehren** plant den Flug zum nächsten
 erreichbaren eigenen System. Beides geschieht zu Beginn der Auswertung; ein späterer Befehl für
 dieselbe Flotte ersetzt den früheren, und im Reiter **Flotten** lässt er sich als „Weiterflug“
-zurücknehmen. Computer schicken ihre angedockten Flotten von selbst heim.
+zurücknehmen. Auf der Karte trägt das Abzeichen einer angedockten oder an einer Station auftankenden Flotte einen Anker
+(„⚓ 12“) und einen gestrichelten Rand; es liegt am System, bei dem sie wartet. Computer schicken ihre angedockten Flotten von selbst heim, notfalls durch
+Deep Space, wenn keine Sternenstraße nach Hause führt.
 
 Nach wirksamem Austritt treten fremd stationierte Schiffe automatisch die kürzeste erlaubte
 Heimreise zu einem eigenen System an, auch bereits anfliegende Unterstützung; die Kündigung

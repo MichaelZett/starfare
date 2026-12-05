@@ -90,6 +90,9 @@ class DiplomacyJourneyTest extends AbstractMapJourneyTest {
 
     private void aDockedFleetCanBeSentOnAsAWhole() {
         reloadMap();
+        var docked = find(Div.class).withClassName("fleet-badge").single();
+        assertThat(docked.hasClassName("fleet-badge-docked")).as("anchored at the station").isTrue();
+        assertThat(docked.getText()).isEqualTo("⚓ 10");
         selectTab("Flotten");
         assertThat(card("fleet-travel-card", "Angedockt bei Partner in Beta")).isNotNull();
         cardAction("fleet-travel-card", "Angedockt bei", "Senden");

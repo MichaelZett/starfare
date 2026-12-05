@@ -8,6 +8,21 @@ verwendet diesen Abschnitt als Release-Notes und bricht ohne ihn ab.
 
 ## Unreleased
 
+Deep Space für alle: Auch die Computer fliegen durch Deep Space und überfallen das Hinterland.
+
+- **Überfälle im Hinterland (Erweitert):** Computer suchen ab Runde 10 ein schwach besetztes System hinter der Front,
+  über Sternenstraßen oder durch Deep Space, und schicken genug Schiffe für die Garnison bei Ankunft. Sie planen dabei
+  nur mit dem, was sie sehen, und nehmen nur einen Teil ihrer freien Schiffe. Einfache Computer überfallen nie,
+  normale selten (höchstens jede sechste Runde, einer zugleich), anspruchsvolle regelmäßig (jede dritte Runde, zwei
+  zugleich). Wer sein Hinterland für die Front leert, muss damit rechnen.
+- **Computer nutzen Deep Space (Erweitert):** Ein Computer, zu dessen Gegnern keine Sternenstraße führt, greift durch
+  Deep Space an, und angedockte Flotten kehren ohne Straße durch Deep Space heim. Beides gilt auch in laufenden
+  Partien. Die Computerstärken sind mit der neuen Reichweite nachgemessen und bleiben, wie sie sind.
+- **Karte antwortet schneller:** Ein Klick auf ein fremdes System zeichnet nur noch die Ankunftsabzeichen des
+  gemeinsamen Angriffs neu, nicht mehr die ganze Karte. Auf einer großen Karte in Erweitert schickt der Server je Klick
+  18 statt 82 KB, in Klassisch 20 statt 45 KB.
+- **Angedockte Flotten mit Anker:** Eine Flotte, die bei einem Partner angedockt ist oder an einer Station auftankt,
+  zeigt auf der Karte einen Anker und einen gestrichelten Rand, statt scheinbar ohne Linie neben dem System zu schweben.
 - **Neue Partie schneller:** Der Assistent legt die Partie an, setzt den Gastgeber auf seinen Platz, öffnet sie bei
   Bedarf für alle und startet eine Partie gegen den Computer in einem Schritt. Der Spielstand wird dabei einmal statt
   dreimal gespeichert.
