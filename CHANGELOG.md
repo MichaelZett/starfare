@@ -6,7 +6,7 @@ Alle nennenswerten Änderungen an Starfare. Format nach
 `## Unreleased` in `## <appVersion> - <Datum>` umbenannt; der Release-Job
 verwendet diesen Abschnitt als Release-Notes und bricht ohne ihn ab.
 
-## Unreleased
+## 0.7.0 - 2026-12-05
 
 Deep Space für alle: Auch die Computer fliegen durch Deep Space und überfallen das Hinterland.
 
