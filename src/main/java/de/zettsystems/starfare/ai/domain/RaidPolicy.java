@@ -42,16 +42,24 @@ public final class RaidPolicy {
         long underWay = observation.view().systems().stream()
                 .filter(system -> inFlight.contains(system.id()) && target(observation, owned, system, fronts)).count();
         if (underWay >= pace.maxRaids()) { return List.of(); }
+        var best = best(observation, pace, owned, observation.view().systems().stream()
+                .filter(target -> !inFlight.contains(target.id()) && target(observation, owned, target, fronts)).toList(),
+                committed);
+        return best == null ? List.of() : List.of(observation.send(best.source(), best.target(), best.ships()));
+    }
+
+    /** The cheapest raid from any own system on any of the targets. */
+    private static @Nullable Raid best(AiObservation observation, RaidPace pace, List<VisibleSystem> owned,
+                                       List<VisibleSystem> targets, Map<Integer, Integer> committed) {
         double guardRounds = CautiousPolicy.guardRounds(observation);
         Raid best = null;
-        for (var target : observation.view().systems()) {
-            if (inFlight.contains(target.id()) || !target(observation, owned, target, fronts)) { continue; }
+        for (var target : targets) {
             for (var source : owned) {
                 var raid = raid(observation, pace, source, target, guardRounds, committed.getOrDefault(source.id(), 0));
                 if (raid != null && (best == null || raid.betterThan(best))) { best = raid; }
             }
         }
-        return best == null ? List.of() : List.of(observation.send(best.source(), best.target(), best.ships()));
+        return best;
     }
 
     /** Whether the system is one this computer would raid: another empire's, behind the front it shows. */

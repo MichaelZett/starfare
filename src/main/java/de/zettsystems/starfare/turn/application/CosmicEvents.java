@@ -354,6 +354,12 @@ final class CosmicEvents {
         tellEveryone(state, new TurnEvent.Cosmic(CosmicNews.SUN_UNSTABLE, system.id(), system.name(), 0, 0, 0, explosion, ""));
     }
 
+    /** Neutral suns weigh 2, those of the empire with the most systems 3, all others 1. */
+    private static int leaderWeight(StarSystem system, Map<Integer, Long> worlds, long most) {
+        if (system.ownerId() == null) { return 2; }
+        return worlds.getOrDefault(system.ownerId(), 0L) == most ? 3 : 1;
+    }
+
     /**
      * Weighted draw: worlds of the leading empire (most worlds, ties all lead) count three times, neutral ones twice,
      * those of every other empire once.
@@ -363,8 +369,7 @@ final class CosmicEvents {
                 .filter(system -> system.ownerId() != null && !state.destroyed(system.id()))
                 .collect(java.util.stream.Collectors.groupingBy(StarSystem::ownerId, java.util.stream.Collectors.counting()));
         long most = worlds.values().stream().mapToLong(Long::longValue).max().orElse(0);
-        java.util.function.ToIntFunction<StarSystem> weight = system -> system.ownerId() == null ? 2
-                : worlds.getOrDefault(system.ownerId(), 0L) == most ? 3 : 1;
+        java.util.function.ToIntFunction<StarSystem> weight = system -> leaderWeight(system, worlds, most);
         double left = roll * candidates.stream().mapToInt(weight).sum();
         for (StarSystem candidate : candidates) {
             left -= weight.applyAsInt(candidate);

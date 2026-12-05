@@ -118,8 +118,9 @@ final class SendFleetDialog {
 
     /** An existing relocation with its amount and its way of flying. */
     static void editRelocation(GameService game, GameId gameId, int pid, VisibleSystem from, VisibleSystem to,
-                               int ships, boolean deepSpace, SendDialogOutcome outcome) {
-        open(new SendContext(game, gameId, pid, from, to, game.viewFor(gameId, pid).turn(), outcome), true, ships, deepSpace);
+                               de.zettsystems.starfare.game.values.StandingOrderView order, SendDialogOutcome outcome) {
+        open(new SendContext(game, gameId, pid, from, to, game.viewFor(gameId, pid).turn(), outcome), true, order.ships(),
+                order.deepSpace());
     }
 
     private static void open(SendContext ctx, boolean relocation, @Nullable Integer initialShips,

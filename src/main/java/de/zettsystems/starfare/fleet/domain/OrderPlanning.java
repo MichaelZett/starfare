@@ -37,21 +37,32 @@ public final class OrderPlanning {
      * Their ships stay in the garrison until then but are reserved. Validated as a whole: either all of it is
      * planned or nothing changes.
      */
+    /**
+     * The arrival round of every source; empty when one of them reaches the target by no way. A source the star roads
+     * do not reach flies through Deep Space (User 04.12.2026) and lands in {@code deepSpace}.
+     */
+    private static Optional<Map<Integer, Integer>> arrivals(GameState state, int player, int target,
+                                                            List<FleetDispatch> dispatches, java.util.Set<Integer> deepSpace) {
+        Map<Integer, Integer> arrivals = new HashMap<>();
+        for (FleetDispatch dispatch : dispatches) {
+            Optional<Integer> rounds = dispatch.sourceId() == target ? Optional.empty()
+                    : Routes.roadOrDeepSpace(state, player, dispatch.sourceId(), target).map(RoutePreview::rounds);
+            if (rounds.isEmpty()) { return Optional.empty(); }
+            arrivals.put(dispatch.sourceId(), state.turn() + rounds.orElseThrow());
+            if (Routes.onlyDeepSpace(state, player, dispatch.sourceId(), target)) { deepSpace.add(dispatch.sourceId()); }
+        }
+        return Optional.of(arrivals);
+    }
+
     public static boolean jointAttack(GameState state, int player, int target, List<FleetDispatch> dispatches) {
         if (dispatches.isEmpty() || dispatches.stream().map(FleetDispatch::sourceId).distinct().count() != dispatches.size()
                 || state.findSystem(target).isEmpty() || state.destroyed(target)) {
             return false;
         }
-        Map<Integer, Integer> arrivals = new HashMap<>();
         java.util.Set<Integer> deepSpace = new java.util.HashSet<>();
-        for (FleetDispatch dispatch : dispatches) {
-            // A source the star roads do not reach flies through Deep Space (User 04.12.2026).
-            Optional<Integer> rounds = dispatch.sourceId() == target ? Optional.empty()
-                    : Routes.roadOrDeepSpace(state, player, dispatch.sourceId(), target).map(RoutePreview::rounds);
-            if (rounds.isEmpty()) { return false; }
-            arrivals.put(dispatch.sourceId(), state.turn() + rounds.orElseThrow());
-            if (Routes.onlyDeepSpace(state, player, dispatch.sourceId(), target)) { deepSpace.add(dispatch.sourceId()); }
-        }
+        var reached = arrivals(state, player, target, dispatches, deepSpace);
+        if (reached.isEmpty()) { return false; }
+        Map<Integer, Integer> arrivals = reached.orElseThrow();
         int common = arrivals.values().stream().mapToInt(Integer::intValue).max().orElseThrow();
         List<FleetOrder> orders = new ArrayList<>(state.pendingOrders().getOrDefault(player, List.of()));
         List<ScheduledDeparture> departures = new ArrayList<>(state.departuresOf(player));

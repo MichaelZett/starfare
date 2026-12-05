@@ -538,7 +538,7 @@ public class MainView extends VerticalLayout implements BeforeEnterObserver, Mat
             Notification.show(I18n.t(UiTexts.MAP_REMOVE_STANDING_ORDER_FAILED));
             return;
         }
-        SendFleetDialog.editRelocation(game, gameId, pid, from, to, order.ships(), order.deepSpace(),
+        SendFleetDialog.editRelocation(game, gameId, pid, from, to, order,
                 new SendDialogOutcome(this::refresh, this::refresh));
     }
 

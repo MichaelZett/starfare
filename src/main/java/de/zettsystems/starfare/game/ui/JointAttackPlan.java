@@ -31,8 +31,10 @@ import java.util.function.Predicate;
  */
 final class JointAttackPlan extends Div {
 
-    /** One own system that can reach the target this round. */
-    /** {@code deepSpace}: no star road connects the source; it flies through Deep Space (User 04.12.2026). */
+    /**
+     * One own system that can reach the target this round. {@code deepSpace}: no star road connects the source; it
+     * flies through Deep Space (User 04.12.2026).
+     */
     record Source(int systemId, String name, int arrival, int available, boolean deepSpace) {
         Source(int systemId, String name, int arrival, int available) { this(systemId, name, arrival, available, false); }
 
