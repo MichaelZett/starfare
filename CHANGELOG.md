@@ -38,6 +38,7 @@ Deep Space für alle: Auch die Computer fliegen durch Deep Space und überfallen
 - **Mehr Reichweite in Erweitert:** Neue Partien haben 15 % mehr Reichweite je Reiseabschnitt, also mehr
   Querverbindungen. Laufende Partien behalten ihre Reichweite.
 - **Weniger Schreiben:** Eine Aktion, die nichts ändert (etwa ein abgelehnter Befehl), speichert die Partie nicht mehr.
+- **Wartung:** Gradle 9.9.3, Befunde der statischen Analyse aus 0.6.0 behoben.
 
 ## 0.6.0 - 2026-12-04
 
