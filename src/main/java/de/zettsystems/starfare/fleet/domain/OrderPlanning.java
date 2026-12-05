@@ -32,12 +32,6 @@ public final class OrderPlanning {
     }
 
     /**
-     * A joint attack on one target: every source arrives in the round of the slowest one. The slowest sources are
-     * sent this round as ordinary orders; faster ones get a planned later start so that they launch just in time.
-     * Their ships stay in the garrison until then but are reserved. Validated as a whole: either all of it is
-     * planned or nothing changes.
-     */
-    /**
      * The arrival round of every source; empty when one of them reaches the target by no way. A source the star roads
      * do not reach flies through Deep Space (User 04.12.2026) and lands in {@code deepSpace}.
      */
@@ -54,6 +48,12 @@ public final class OrderPlanning {
         return Optional.of(arrivals);
     }
 
+    /**
+     * A joint attack on one target: every source arrives in the round of the slowest one. The slowest sources are
+     * sent this round as ordinary orders; faster ones get a planned later start so that they launch just in time.
+     * Their ships stay in the garrison until then but are reserved. Validated as a whole: either all of it is
+     * planned or nothing changes.
+     */
     public static boolean jointAttack(GameState state, int player, int target, List<FleetDispatch> dispatches) {
         if (dispatches.isEmpty() || dispatches.stream().map(FleetDispatch::sourceId).distinct().count() != dispatches.size()
                 || state.findSystem(target).isEmpty() || state.destroyed(target)) {
