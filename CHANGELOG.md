@@ -6,7 +6,7 @@ Alle nennenswerten Änderungen an Starfare. Format nach
 `## Unreleased` in `## <appVersion> - <Datum>` umbenannt; der Release-Job
 verwendet diesen Abschnitt als Release-Notes und bricht ohne ihn ab.
 
-## Unreleased
+## 0.7.2 - 2026-12-07
 
 - **Weniger Anfragen je Klick:** Ein Klick auf ein System, ein Reiterwechsel, ein Rechtsklick, das Öffnen des
   Sendedialogs und das Abgeben der Runde schicken nur noch eine Anfrage an den Server statt zwei oder drei.
