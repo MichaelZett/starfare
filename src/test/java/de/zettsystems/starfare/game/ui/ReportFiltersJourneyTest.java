@@ -1,10 +1,12 @@
 package de.zettsystems.starfare.game.ui;
 
 import com.vaadin.flow.component.checkbox.Checkbox;
+import com.vaadin.flow.component.combobox.ComboBox;
 import com.vaadin.flow.component.details.Details;
 import com.vaadin.flow.component.html.Div;
 import de.zettsystems.starfare.game.values.GameSetup;
 import de.zettsystems.starfare.game.values.StarSystem;
+import de.zettsystems.starfare.i18n.I18n;
 import de.zettsystems.starfare.report.values.CosmicNews;
 import de.zettsystems.starfare.report.values.TurnEvent;
 import de.zettsystems.starfare.report.values.TurnReport;
@@ -56,6 +58,14 @@ class ReportFiltersJourneyTest extends AbstractMapJourneyTest {
 
         test(production).click();
         assertThat(find(Div.class).withClassName("event-card").all()).hasSize(cards);
+
+        @SuppressWarnings("unchecked")
+        ComboBox<Double> speed = find(ComboBox.class).withCaption(I18n.t(UiTexts.BATTLE_REPLAY_SPEED)).single();
+        test(speed).selectItem(I18n.t(UiTexts.BATTLE_REPLAY_OFF));
+
+        assertThat(BattlePresentationPreference.speed(true)).as("the choice outlasts the report").isZero();
+        assertThat(find(ComboBox.class).withCaption(I18n.t(UiTexts.BATTLE_REPLAY_SPEED)).single()).isSameAs(speed);
+        assertThat(speed.getValue()).isZero();
     }
 
     private Checkbox box(String label) {
