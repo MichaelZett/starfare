@@ -35,7 +35,7 @@ class EmpireContactsTest {
                 Getroffene Reiche
                 Grün (verbündet): 1 System bekannt, 1 in Sicht
                 Rot: 1 System bekannt, zuletzt gesehen in Runde 15 bei Cadia""");
-        assertThat(contacts.getChildren().flatMap(child -> child.getChildren())
+        assertThat(contacts.getChildren().flatMap(com.vaadin.flow.component.Component::getChildren)
                 .filter(child -> child.hasClassName("app-header-contact")).count()).isEqualTo(2);
     }
 

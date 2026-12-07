@@ -25,7 +25,8 @@ final class EmpireContacts extends Span {
         addClassNames("app-header-stat", "app-header-contacts");
         var icon = VaadinIcon.USERS.create();
         icon.addClassName("app-header-stat-icon");
-        none.addClassName("app-header-stat-value");
+        // Own class: the three empire figures stay the only stat values.
+        none.addClassName("app-header-contact-count");
         dots.addClassName("app-header-contact-dots");
         add(icon, none, dots);
         getElement().setAttribute("role", "button");

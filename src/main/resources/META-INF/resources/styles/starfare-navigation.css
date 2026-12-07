@@ -194,6 +194,7 @@
 /* Empires met in the header: one dot per empire in its colour; the chip opens the diplomacy. */
 .app-header-contacts { cursor: pointer; }
 .app-header-contact-dots { display: inline-flex; gap: 4px; }
+.app-header-contact-count { font-weight: 700; color: var(--sf-accent-2); letter-spacing: .02em; }
 .app-header-contact {
     display: inline-block; width: 12px; height: 12px; border-radius: 50%;
     border: 1px solid rgba(255, 255, 255, .55); box-sizing: border-box;

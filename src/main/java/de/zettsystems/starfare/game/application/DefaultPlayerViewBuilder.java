@@ -218,14 +218,14 @@ public class DefaultPlayerViewBuilder implements PlayerViewBuilder {
             counted = count.map(GameState.Intel::turn).orElse(null);
             garrison = count.map(GameState.Intel::garrison).orElseGet(() -> approximateGarrison(s.garrison()));
             production = approximateProduction(s.productionPerTurn());
-            color = visibleOwner != null ? playerById(state, visibleOwner).colorHex() : null;
+            color = colorOf(state, visibleOwner);
             lastSeen = state.turn();
         } else if (sighting != null && newerThanCount(sighting, intel)) {
             // Last sensor contact: the owner then and the sensors' estimates, with the round in the tooltip.
             visibleOwner = sighting.ownerId();
             garrison = approximateGarrison(sighting.garrison());
             production = approximateProduction(sighting.production());
-            color = visibleOwner != null ? playerById(state, visibleOwner).colorHex() : null;
+            color = colorOf(state, visibleOwner);
             lastSeen = sighting.turn();
             estimated = true;
         } else if (intel != null) {
@@ -278,6 +278,10 @@ public class DefaultPlayerViewBuilder implements PlayerViewBuilder {
 
     private static List<SystemOwnership> ownershipHistory(GameState state, int systemId) {
         return List.copyOf(state.ownershipHistory().getOrDefault(systemId, List.of()));
+    }
+
+    private static @Nullable String colorOf(GameState state, @Nullable Integer owner) {
+        return owner == null ? null : playerById(state, owner).colorHex();
     }
 
     /**
