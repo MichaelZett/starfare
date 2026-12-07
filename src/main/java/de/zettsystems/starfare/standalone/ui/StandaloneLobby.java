@@ -31,6 +31,7 @@ import de.zettsystems.starfare.game.ui.GameTemplateDialog;
 import de.zettsystems.starfare.game.ui.JoinGameDialog;
 import de.zettsystems.starfare.game.ui.MainView;
 import de.zettsystems.starfare.game.ui.ManageGameDialog;
+import de.zettsystems.starfare.game.ui.QuietDetails;
 import de.zettsystems.starfare.game.ui.RulesetLabels;
 import de.zettsystems.starfare.game.ui.UiTexts;
 import de.zettsystems.starfare.game.ui.WaitingRoomView;
@@ -236,11 +237,12 @@ public class StandaloneLobby extends VerticalLayout {
             actions.add(abort);
         }
         if (actions.getComponentCount() == 0) {
-            Details empty = new Details();
+            Details empty = new QuietDetails();
             empty.setVisible(false);
             return empty;
         }
-        Details details = new Details(I18n.t(UiTexts.LOBBY_CARD_MORE_ACTIONS), actions);
+        // Each refresh of the lobby builds the cards anew; a plain fold reported its state each time (07.12.2026).
+        Details details = new QuietDetails(I18n.t(UiTexts.LOBBY_CARD_MORE_ACTIONS), actions);
         details.addClassName("lobby-game-card-more");
         return details;
     }

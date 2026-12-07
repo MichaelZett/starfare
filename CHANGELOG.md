@@ -8,11 +8,14 @@ verwendet diesen Abschnitt als Release-Notes und bricht ohne ihn ab.
 
 ## Unreleased
 
-- **Weniger Anfragen je Klick:** Ein Klick auf ein System, ein Reiterwechsel, ein Rechtsklick und das Abgeben der
-  Runde schicken nur noch eine Anfrage an den Server statt zwei oder drei. Aufklappbare Bereiche, die Reiter der
-  Seitenleiste, der Produktionsplan und die Filter des Berichts meldeten nach jedem Neuaufbau ihren Anfangszustand
+- **Weniger Anfragen je Klick:** Ein Klick auf ein System, ein Reiterwechsel, ein Rechtsklick, das Öffnen des
+  Sendedialogs und das Abgeben der Runde schicken nur noch eine Anfrage an den Server statt zwei oder drei.
+  Aufklappbare Bereiche, Reiter, Checkboxen und Auswahllisten meldeten nach jedem Neuaufbau ihren Anfangszustand
   zurück, ohne dass du etwas getan hattest. Der Filterbereich im Bericht bleibt jetzt offen, während du mehrere
   Filter umschaltest.
+- **Meldungen auf der Karte:** Bestätigungen und Ablehnungen auf der Karte, etwa „Flottenauftrag vorgemerkt.“,
+  erscheinen als Zeile am unteren Rand, die nach fünf Sekunden von selbst verschwindet. Das Ausblenden braucht
+  keine Anfrage mehr an den Server; bisher kostete jede Meldung drei.
 
 ## 0.7.1 - 2026-12-07
 

@@ -7,7 +7,6 @@ import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.H3;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.icon.VaadinIcon;
-import com.vaadin.flow.component.notification.Notification;
 import com.vaadin.flow.component.textfield.IntegerField;
 import com.vaadin.flow.data.value.ValueChangeMode;
 import de.zettsystems.starfare.fleet.values.FleetDispatch;
@@ -110,7 +109,7 @@ final class JointAttackPlan extends Div {
         confirm.addThemeVariants(ButtonVariant.PRIMARY);
         confirm.addClassName("joint-plan-confirm");
         confirm.addClickListener(_ -> {
-            if (!onConfirm.test(dispatches())) { Notification.show(I18n.t(UiTexts.PLAN_REJECTED)); }
+            if (!onConfirm.test(dispatches())) { MapToast.show(I18n.t(UiTexts.PLAN_REJECTED)); }
         });
         Button cancel = new Button(I18n.t(UiTexts.JOINT_PLAN_CANCEL), _ -> onCancel.run());
         cancel.addThemeVariants(ButtonVariant.TERTIARY);

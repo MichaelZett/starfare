@@ -64,7 +64,11 @@ final class FleetAndOrdersPanel extends VerticalLayout {
     private @Nullable Integer selectedStandingOrderId;
     private final EnumSet<EventCategory> enabledEventCategories = EnumSet.allOf(EventCategory.class);
     private @Nullable ProductionEditor productionEditor;
+    /** Holds the production editor, hidden, while the details show none, so the browser keeps its element. */
+    private final Div editorParking = new Div();
     private List<Boolean> productionEditorHints = List.of();
+    /** The tutorial hints of the details, kept across rebuilds while they show. */
+    private final Map<String, Div> sidebarHints = new java.util.HashMap<>();
     private final ReportFilters reportFilters = new ReportFilters(enabledEventCategories, this::eventFilterChanged,
             this::presentationChanged);
     private final IntConsumer onReportSystemSelected;
@@ -196,7 +200,9 @@ final class FleetAndOrdersPanel extends VerticalLayout {
         navigation.addClassName("map-sidebar-navigation");
         navigation.setWidthFull();
         navigation.add(tabs);
-        add(navigation, detailsPage, fleetsPage, relocationsPage, reportPage);
+        editorParking.addClassName("production-editor-parking");
+        editorParking.setVisible(false);
+        add(navigation, detailsPage, fleetsPage, relocationsPage, reportPage, editorParking);
         showSection(Section.DETAILS);
         fleetsPage.add(header(UiTexts.MAP_OWN_FLEETS), routeFilter(), fleetCards);
         relocationsPage.add(header(UiTexts.MAP_STANDING_ORDERS_HEADER), routeFilter(), relocationCards);
@@ -207,6 +213,7 @@ final class FleetAndOrdersPanel extends VerticalLayout {
                 boolean spectator, boolean targetSelectionActive) {
         if (!gameId.equals(this.gameId)) {
             openedFleetDetails.clear();
+            sidebarHints.clear();
             expandedFleetRoutes.clear();
             fleetArrivalsOpened = false;
             lastTravel = null;
@@ -234,7 +241,11 @@ final class FleetAndOrdersPanel extends VerticalLayout {
                 view.waitingFleetIds(), view.standingOrders(), view.turn(), industryLocked, view.roundStatus(), readOnly,
                 walkthrough != null, targetSelectionActive,
                 selectedSystem != null && isBattlePending(selectedSystem.id()));
-        if (!details.equals(lastDetails)) { renderDetails(view, targetSelectionActive); lastDetails = details; }
+        if (!details.equals(lastDetails)) {
+            renderDetails(view, targetSelectionActive);
+            parkProductionEditor();
+            lastDetails = details;
+        }
         Object reportState = java.util.Arrays.asList(report, battlePresentationEnabled, walkthrough,
                 report == null ? List.of() : pendingBattleIndices(report.events()));
         if (!reportState.equals(lastReport)) { renderReport(view); lastReport = reportState; }
@@ -434,12 +445,28 @@ final class FleetAndOrdersPanel extends VerticalLayout {
         detailsPage.add(backgroundDetails);
     }
 
+    /**
+     * A tutorial hint of the details, the same one on each rebuild: a new hint's "do not show again" box reported its
+     * first state as an extra request (platform measurement 07.12.2026). Once dismissed, it is dropped.
+     */
+    private Optional<Div> sidebarHint(String key, String text) {
+        if (!hints.shows(key)) {
+            sidebarHints.remove(key);
+            return Optional.empty();
+        }
+        Div kept = sidebarHints.get(key);
+        if (kept != null) { return Optional.of(kept); }
+        Optional<Div> hint = hints.hint(key, text);
+        hint.ifPresent(created -> sidebarHints.put(key, created));
+        return hint;
+    }
+
     /** Tutorial only: how range and alliances work, at the player's own systems of the extended rules. */
     private void renderExtendedHints(VisibleSystem system) {
         if (readOnly || system.industry() == null || system.availableShips() == null) { return; }
-        hints.hint(TutorialHints.EXTENDED_RANGE, I18n.t(UiTexts.TUTORIAL_HINT_RANGE)).ifPresent(detailsPage::add);
+        sidebarHint(TutorialHints.EXTENDED_RANGE, I18n.t(UiTexts.TUTORIAL_HINT_RANGE)).ifPresent(detailsPage::add);
         if (diplomacyAvailable) {
-            hints.hint(TutorialHints.EXTENDED_ALLIANCES, I18n.t(UiTexts.TUTORIAL_HINT_ALLIANCES, allianceVictoryPercent)).ifPresent(detailsPage::add);
+            sidebarHint(TutorialHints.EXTENDED_ALLIANCES, I18n.t(UiTexts.TUTORIAL_HINT_ALLIANCES, allianceVictoryPercent)).ifPresent(detailsPage::add);
         }
     }
 
@@ -519,7 +546,7 @@ final class FleetAndOrdersPanel extends VerticalLayout {
                 share -> onEmpireShare.accept(view.turn(), share));
         detailsPage.add(new IndustryPanel(industry, editable ? productionEditor(input, actions) : null));
         if (editable) {
-            hints.hint(TutorialHints.EXTENDED_PRODUCTION, I18n.t(UiTexts.TUTORIAL_HINT_PRODUCTION)).ifPresent(detailsPage::add);
+            sidebarHint(TutorialHints.EXTENDED_PRODUCTION, I18n.t(UiTexts.TUTORIAL_HINT_PRODUCTION)).ifPresent(detailsPage::add);
         }
     }
 
@@ -539,6 +566,15 @@ final class FleetAndOrdersPanel extends VerticalLayout {
             editor.show(input, actions);
         }
         return editor;
+    }
+
+    /**
+     * Without an own system in the details the editor waits hidden in the panel: taken out for a whole round trip,
+     * the browser would build it anew and its checkbox report its first state again.
+     */
+    private void parkProductionEditor() {
+        ProductionEditor editor = productionEditor;
+        if (editor != null && !editor.isAttached()) { editorParking.add(editor); }
     }
 
     private void renderOwnershipHistory(PlayerViewState view, VisibleSystem system, VerticalLayout background) {

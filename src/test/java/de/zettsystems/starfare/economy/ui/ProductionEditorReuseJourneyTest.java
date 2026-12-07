@@ -31,6 +31,23 @@ class ProductionEditorReuseJourneyTest extends AbstractEconomyUiTest {
         assertThat(field(IndustryPanel.ALLOCATION_ID).getValue()).isEqualTo(30);
     }
 
+    @Test
+    void aForeignSystemParksTheEditorHiddenInsteadOfTakingItOut() {
+        openGame(ExtendedStates.running(), "Editor parking Browserless");
+        ProductionEditor editor = find(ProductionEditor.class).single();
+
+        select("Neutral");
+
+        assertThat(editor.isAttached()).as("the browser keeps its element").isTrue();
+        assertThat(editor.getParent().orElseThrow().hasClassName("production-editor-parking")).isTrue();
+        assertThat(editor.getParent().orElseThrow().isVisible()).isFalse();
+        assertThat(find(IndustryPanel.class).all()).isEmpty();
+
+        select("Alpha");
+
+        assertThat(find(IndustryPanel.class).single().getChildren()).contains(editor);
+    }
+
     private Checkbox follow() {
         return find(Checkbox.class).withId(IndustryPanel.FOLLOW_EMPIRE_ID).single();
     }

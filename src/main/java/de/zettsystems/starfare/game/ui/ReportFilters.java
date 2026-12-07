@@ -35,6 +35,7 @@ final class ReportFilters {
         }
     }
 
+    static final String UNUSED_CLASS = "report-filter-unused";
     private final Set<EventCategory> enabled;
     private final Map<EventCategory, Checkbox> boxes = new EnumMap<>(EventCategory.class);
     private final Span summary = new Span();
@@ -81,7 +82,9 @@ final class ReportFilters {
         boxes.forEach((category, box) -> {
             box.setLabel(I18n.t(category.label) + " (" + counts.getOrDefault(category, 0L) + ")");
             box.setValue(enabled.contains(category));
-            box.setVisible(hasCoalition || category != EventCategory.COALITION);
+            // Hidden by a class, not setVisible: Vaadin sends nothing to an invisible box, so its value would only
+            // arrive when shown, and the box would report it back as an extra request.
+            box.setClassName(UNUSED_CLASS, !hasCoalition && category == EventCategory.COALITION);
         });
         speed.setValue(presentationSpeed);
         summary.setText(I18n.t(UiTexts.ROUND_FILTER_SUMMARY,

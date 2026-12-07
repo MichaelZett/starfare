@@ -199,3 +199,41 @@
     display: inline-block; width: 12px; height: 12px; border-radius: 50%;
     border: 1px solid rgba(255, 255, 255, .55); box-sizing: border-box;
 }
+
+/* Map confirmations (MapToast): faded by the browser alone, so the server hears nothing back. Each message is a new
+   line, which starts the animation again. Like a notification, it does not take clicks. */
+.map-toast {
+    position: fixed;
+    left: 50%;
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 1.5rem);
+    z-index: 1000;
+    width: max-content;
+    max-width: min(90vw, 32rem);
+    transform: translateX(-50%);
+    pointer-events: none;
+}
+.map-toast-line {
+    display: block;
+    padding: .6rem 1rem;
+    border: 1px solid var(--sf-border);
+    border-radius: 8px;
+    background: var(--sf-surface-2);
+    color: var(--sf-text);
+    box-shadow: 0 6px 24px rgba(0, 0, 0, .45);
+    animation: map-toast 5s ease forwards;
+}
+@keyframes map-toast {
+    0% { opacity: 0; transform: translateY(.5rem); }
+    6% { opacity: 1; transform: none; }
+    90% { opacity: 1; }
+    100% { opacity: 0; visibility: hidden; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .map-toast-line { animation-name: map-toast-plain; }
+    @keyframes map-toast-plain { 0%, 90% { opacity: 1; } 100% { opacity: 0; visibility: hidden; } }
+}
+
+/* The kept production editor while the details show no own system (FleetAndOrdersPanel.parkProductionEditor). */
+.production-editor-parking { display: none; }
+/* The coalition filter of a report without a coalition battle (ReportFilters). */
+.report-filter-unused { display: none; }

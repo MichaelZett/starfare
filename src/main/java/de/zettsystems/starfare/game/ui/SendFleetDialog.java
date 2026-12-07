@@ -10,7 +10,6 @@ import com.vaadin.flow.component.dialog.Dialog;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.Input;
 import com.vaadin.flow.component.html.Span;
-import com.vaadin.flow.component.notification.Notification;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.component.textfield.IntegerField;
@@ -142,7 +141,9 @@ final class SendFleetDialog {
         capacityFill.addClassName("send-fleet-capacity-fill");
         capacityTrack.add(capacityFill);
 
-        Checkbox standingCheckbox = new Checkbox(I18n.t(UiTexts.MAP_STANDING_ORDER_CHECKBOX));
+        // Kept between dialogs: a new checkbox reported its first state as an extra request (07.12.2026).
+        Checkbox standingCheckbox = KeptCheckboxes.take("send-standing", relocation || !params.canSend());
+        standingCheckbox.setLabel(I18n.t(UiTexts.MAP_STANDING_ORDER_CHECKBOX));
         int routingHeadroom = ctx.game().routingHeadroom(ctx.gameId(), ctx.pid(), ctx.from().id(), ctx.to().id());
         ConsequenceControls consequenceControls = new ConsequenceControls(consequence, capacityFill, ctx,
                 () -> Boolean.TRUE.equals(standingCheckbox.getValue()), routingHeadroom);
@@ -157,9 +158,11 @@ final class SendFleetDialog {
         ConquestSelection conquest = new ConquestSelection(ctx.game(), ctx.gameId(), ctx.pid());
         conquest.setVisible(conquest.availableFor(ctx.to().ownerId()) && !standingCheckbox.getValue());
         standingCheckbox.addValueChangeListener(event -> conquest.setVisible(conquest.availableFor(ctx.to().ownerId()) && !event.getValue()));
-        Checkbox releaseCheckbox = new Checkbox(I18n.t(UiTexts.MAP_SEND_RELEASE_RELOCATIONS, params.reserve()));
+        Checkbox releaseCheckbox = KeptCheckboxes.take("send-release", false);
+        releaseCheckbox.setLabel(I18n.t(UiTexts.MAP_SEND_RELEASE_RELOCATIONS, params.reserve()));
         releaseCheckbox.addClassName("send-fleet-release");
         Checkbox deepSpaceCheckbox = deepSpaceChoice(ctx, initialDeepSpace);
+        KeptCheckboxes.returnAfter(dialog, standingCheckbox, releaseCheckbox, deepSpaceCheckbox);
         Button sendBtn = buildSendButton(ctx, shipsInput, standingCheckbox, releaseCheckbox, dialog, conquest);
         Button cancelBtn = new Button(I18n.t(UiTexts.MAP_DIALOG_CANCEL), _ -> dialog.close());
 
@@ -181,9 +184,11 @@ final class SendFleetDialog {
      * and for an edited relocation as it was saved.
      */
     private static Checkbox deepSpaceChoice(SendContext ctx, @Nullable Boolean initial) {
-        Checkbox box = new Checkbox();
-        box.addClassName("send-fleet-deep-space");
         var direct = ctx.game().deepSpaceFor(ctx.gameId(), ctx.pid(), ctx.from().id(), ctx.to().id());
+        boolean roads = ctx.game().routeFor(ctx.gameId(), ctx.pid(), ctx.from().id(), ctx.to().id()).isPresent();
+        boolean chosen = direct.isPresent() && (!roads || Boolean.TRUE.equals(initial));
+        Checkbox box = KeptCheckboxes.take("send-deep-space", chosen);
+        box.addClassName("send-fleet-deep-space");
         if (direct.isEmpty()) {
             box.setVisible(false);
             return box;
@@ -191,10 +196,7 @@ final class SendFleetDialog {
         int rounds = direct.orElseThrow().rounds();
         box.setLabel(I18n.t(UiTexts.MAP_SEND_DEEP_SPACE, ctx.openedTurn() + rounds, rounds));
         box.setTooltipText(I18n.t(UiTexts.MAP_SEND_DEEP_SPACE_HINT));
-        boolean roads = ctx.game().routeFor(ctx.gameId(), ctx.pid(), ctx.from().id(), ctx.to().id()).isPresent();
-        boolean chosen = !roads || Boolean.TRUE.equals(initial);
         ctx.travel().deepSpace = chosen;
-        box.setValue(chosen);
         return box;
     }
 
@@ -387,7 +389,7 @@ final class SendFleetDialog {
         boolean accepted = ctx.game().addStandingOrder(ctx.gameId(), ctx.pid(), ctx.from().id(), ctx.to().id(), routed,
                 ctx.travel().deepSpace);
         if (!accepted) {
-            Notification.show(I18n.t(UiTexts.MAP_ADD_STANDING_ORDER_FAILED));
+            MapToast.show(I18n.t(UiTexts.MAP_ADD_STANDING_ORDER_FAILED));
         }
         return accepted;
     }
@@ -404,7 +406,7 @@ final class SendFleetDialog {
                 new SendRequest(ctx.openedTurn(), ctx.from().id(), ctx.to().id(), ships, beneficiary, release,
                         ctx.travel().deepSpace));
         if (!result.accepted()) {
-            Notification.show(rejection(result));
+            MapToast.show(rejection(result));
         }
         return result.accepted();
     }
@@ -426,7 +428,7 @@ final class SendFleetDialog {
     private static void onSendClicked(SendContext ctx, IntegerField shipsInput, Checkbox standingCheckbox,
                                       Checkbox releaseCheckbox, Dialog dialog, ConquestSelection conquest) {
         if (ctx.game().viewFor(ctx.gameId(), ctx.pid()).turn() != ctx.openedTurn()) {
-            Notification.show(I18n.t(UiTexts.MAP_SEND_ROUND_CHANGED));
+            MapToast.show(I18n.t(UiTexts.MAP_SEND_ROUND_CHANGED));
             return;
         }
         boolean accepted = Boolean.TRUE.equals(standingCheckbox.getValue())
@@ -437,7 +439,7 @@ final class SendFleetDialog {
         }
         ctx.outcome().accepted();
         dialog.close();
-        Notification.show(I18n.t(Boolean.TRUE.equals(standingCheckbox.getValue())
+        MapToast.show(I18n.t(Boolean.TRUE.equals(standingCheckbox.getValue())
                 ? UiTexts.MAP_RELOCATION_SAVED : UiTexts.MAP_FLEET_QUEUED));
     }
 

@@ -43,7 +43,7 @@ class ReportFiltersJourneyTest extends AbstractMapJourneyTest {
         Checkbox production = box("Produktion");
         assertThat(production.getLabel()).endsWith("(1)");
         assertThat(find(Checkbox.class).withClassName("report-filter-item").all())
-                .filteredOn(Checkbox::isVisible).hasSize(6);
+                .filteredOn(box -> !box.hasClassName(ReportFilters.UNUSED_CLASS)).hasSize(6);
         int cards = find(Div.class).withClassName("event-card").all().size();
 
         test(production).click();

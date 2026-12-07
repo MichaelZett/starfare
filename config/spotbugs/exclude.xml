@@ -137,4 +137,15 @@
         <Bug pattern="DMI_RANDOM_USED_ONLY_ONCE"/>
     </Match>
 
+    <!--
+       Intended: Checkbox's constructor adds its own value listeners through the overridden
+       addValueChangeListener, before the field exists. The null check keeps those listeners out of the
+       list the next dialog clears; only the dialog's listeners are tracked.
+    -->
+    <Match>
+        <Class name="de.zettsystems.starfare.game.ui.KeptCheckboxes$Kept"/>
+        <Method name="addValueChangeListener"/>
+        <Bug pattern="UR_UNINIT_READ_CALLED_FROM_SUPER_CONSTRUCTOR"/>
+    </Match>
+
 </FindBugsFilter>

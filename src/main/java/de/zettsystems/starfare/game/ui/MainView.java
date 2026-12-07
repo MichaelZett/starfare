@@ -176,7 +176,7 @@ public class MainView extends VerticalLayout implements BeforeEnterObserver, Mat
         planningActions.addClassName("planning-actions");
         planningActions.add(iconAction(VaadinIcon.ROTATE_LEFT, UiTexts.PLAN_UNDO, () -> {
             if (!game.undoOrders(gameId, currentSeat(), Objects.requireNonNull(displayedTurn))) {
-                Notification.show(I18n.t(UiTexts.PLAN_REJECTED));
+                MapToast.show(I18n.t(UiTexts.PLAN_REJECTED));
             }
             refresh();
         }));
@@ -223,6 +223,8 @@ public class MainView extends VerticalLayout implements BeforeEnterObserver, Mat
         mobile = phone ? new MobileMapLayout(List.of(header, roundStatus, spectatorControls, reviewControls), gameOverBanner,
                 mapCanvas, fleetsPanel, this::cancelTargetSelectionAndRefresh, () -> routeRules) : null;
         layOut(frame);
+        // Behind the curtain like the board: no order there can raise a message.
+        add(new MapToast(), new KeptCheckboxes());
         curtain = new RoundCurtain(getChildren().toList());
         add(curtain);
     }
@@ -305,7 +307,7 @@ public class MainView extends VerticalLayout implements BeforeEnterObserver, Mat
         String playerId = UserContext.currentPlayerId().orElse(null);
         if (isObserver()) {
             if (!game.advanceForObserver(gameId, playerId)) {
-                Notification.show(I18n.t(UiTexts.MAP_SUBMIT_FAILED));
+                MapToast.show(I18n.t(UiTexts.MAP_SUBMIT_FAILED));
                 return;
             }
             refresh();
@@ -314,17 +316,17 @@ public class MainView extends VerticalLayout implements BeforeEnterObserver, Mat
         int pid = currentSeat();
         Integer shownTurn = displayedTurn;
         if (walkthroughOpen) {
-            Notification.show(I18n.t(UiTexts.ROUND_WALKTHROUGH_HINT));
+            MapToast.show(I18n.t(UiTexts.ROUND_WALKTHROUGH_HINT));
             refresh();
             return;
         }
         if (pid < 0 || shownTurn == null) {
-            Notification.show(I18n.t(UiTexts.MAP_SUBMIT_FAILED));
+            MapToast.show(I18n.t(UiTexts.MAP_SUBMIT_FAILED));
             return;
         }
         // The shown round: a deadline that ended it first must not turn the click into a submission of the next one.
         if (!game.submitTurn(gameId, pid, shownTurn)) {
-            Notification.show(I18n.t(UiTexts.MAP_SUBMIT_FAILED));
+            MapToast.show(I18n.t(UiTexts.MAP_SUBMIT_FAILED));
             return;
         }
         refresh();
@@ -345,7 +347,7 @@ public class MainView extends VerticalLayout implements BeforeEnterObserver, Mat
                 ? game.disbandFleet(gameId, pid, fleetId)
                 : game.setFleetWait(gameId, pid, fleetId));
         if (!accepted) {
-            Notification.show(I18n.t(disband ? UiTexts.MAP_DISBAND_FAILED : UiTexts.MAP_WAIT_FAILED));
+            MapToast.show(I18n.t(disband ? UiTexts.MAP_DISBAND_FAILED : UiTexts.MAP_WAIT_FAILED));
         }
         refresh();
     }
@@ -369,7 +371,7 @@ public class MainView extends VerticalLayout implements BeforeEnterObserver, Mat
         var view = viewForCurrentMode();
         int pid = currentSeat();
         if (view == null || pid < 0 || !game.recallFleet(gameId, pid, view.turn(), fleet.globalId())) {
-            Notification.show(I18n.t(UiTexts.MAP_ACTION_RECALL_FLEET_FAILED));
+            MapToast.show(I18n.t(UiTexts.MAP_ACTION_RECALL_FLEET_FAILED));
         }
         refresh();
     }
@@ -413,7 +415,7 @@ public class MainView extends VerticalLayout implements BeforeEnterObserver, Mat
         int pid = currentSeat();
         PlayerViewState view = viewForCurrentMode();
         if (pid < 0 || view == null || !game.cancelDeparture(gameId, pid, view.turn(), departure)) {
-            Notification.show(I18n.t(UiTexts.MAP_CANCEL_ORDER_FAILED));
+            MapToast.show(I18n.t(UiTexts.MAP_CANCEL_ORDER_FAILED));
         }
         refresh();
     }
@@ -483,7 +485,7 @@ public class MainView extends VerticalLayout implements BeforeEnterObserver, Mat
             ok = pid >= 0 && game.cancelOrder(gameId, pid, o.index());
         }
         if (!ok) {
-            Notification.show(I18n.t(UiTexts.MAP_CANCEL_ORDER_FAILED));
+            MapToast.show(I18n.t(UiTexts.MAP_CANCEL_ORDER_FAILED));
         }
         refresh();
     }
@@ -493,9 +495,9 @@ public class MainView extends VerticalLayout implements BeforeEnterObserver, Mat
         var result = currentSeat() < 0 ? de.zettsystems.starfare.economy.values.ProductionCommit.REJECTED
                 : game.commitEmpireShare(gameId, UserContext.currentPlayerId().orElse(""), turn, share);
         if (!result.accepted()) {
-            Notification.show(I18n.t(de.zettsystems.starfare.economy.ui.ProductionKeys.NOT_SAVED));
+            MapToast.show(I18n.t(de.zettsystems.starfare.economy.ui.ProductionKeys.NOT_SAVED));
         } else if (!result.relocations().isEmpty()) {
-            Notification.show(result.relocations().stream()
+            MapToast.show(result.relocations().stream()
                     .map(de.zettsystems.starfare.economy.ui.IndustryPanel::relocation)
                     .collect(java.util.stream.Collectors.joining(" · ")));
         }
@@ -507,7 +509,7 @@ public class MainView extends VerticalLayout implements BeforeEnterObserver, Mat
         var result = currentSeat() < 0 ? de.zettsystems.starfare.economy.values.ProductionCommit.REJECTED
                 : game.commitProduction(gameId, UserContext.currentPlayerId().orElse(""), allocation);
         if (!result.accepted()) {
-            Notification.show(I18n.t(de.zettsystems.starfare.economy.ui.ProductionKeys.NOT_SAVED));
+            MapToast.show(I18n.t(de.zettsystems.starfare.economy.ui.ProductionKeys.NOT_SAVED));
             refresh();
         }
         return result;
@@ -516,7 +518,7 @@ public class MainView extends VerticalLayout implements BeforeEnterObserver, Mat
     private void deleteStandingOrder(StandingOrderView order) {
         int pid = currentSeat();
         if (pid < 0 || !game.removeStandingOrder(gameId, pid, order.id())) {
-            Notification.show(I18n.t(UiTexts.MAP_REMOVE_STANDING_ORDER_FAILED));
+            MapToast.show(I18n.t(UiTexts.MAP_REMOVE_STANDING_ORDER_FAILED));
             return;
         }
         refresh();
@@ -536,7 +538,7 @@ public class MainView extends VerticalLayout implements BeforeEnterObserver, Mat
         VisibleSystem to = view.systems().stream().filter(system -> system.id() == order.toSystemId())
                 .findFirst().orElse(null);
         if (from == null || to == null) {
-            Notification.show(I18n.t(UiTexts.MAP_REMOVE_STANDING_ORDER_FAILED));
+            MapToast.show(I18n.t(UiTexts.MAP_REMOVE_STANDING_ORDER_FAILED));
             return;
         }
         SendFleetDialog.editRelocation(game, gameId, pid, from, to, order,

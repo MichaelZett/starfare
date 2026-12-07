@@ -1,5 +1,6 @@
 package de.zettsystems.starfare.game.ui;
 
+import com.vaadin.flow.dom.DomListenerRegistration;
 import com.vaadin.flow.dom.Element;
 
 /**
@@ -19,9 +20,13 @@ final class EchoFilter {
     /** Synchronises {@code property} only on real changes; the component's own sync must be switched off. */
     static void install(Element element, String property, Runnable remember) {
         remember.run();
-        element.addEventListener(property + "-changed", _ -> remember.run())
-                .synchronizeProperty(property)
-                .setFilter("event.detail.value !== event.target." + shadow(property));
+        filter(element.addEventListener(property + "-changed", _ -> remember.run()).synchronizeProperty(property),
+                property);
+    }
+
+    /** Filters a component's own synchronisation of {@code property}; the caller keeps the copy up to date. */
+    static void filter(DomListenerRegistration synchronisation, String property) {
+        synchronisation.setFilter("event.detail.value !== event.target." + shadow(property));
     }
 
     /** The browser property holding the server's copy. */

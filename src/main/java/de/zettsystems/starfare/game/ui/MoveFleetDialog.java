@@ -5,7 +5,6 @@ import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.checkbox.Checkbox;
 import com.vaadin.flow.component.dialog.Dialog;
 import com.vaadin.flow.component.html.Span;
-import com.vaadin.flow.component.notification.Notification;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import de.zettsystems.starfare.game.application.GameService;
 import de.zettsystems.starfare.game.values.Fleet;
@@ -45,12 +44,13 @@ final class MoveFleetDialog {
         roads.ifPresent(route -> body.add(new RouteStrip(route, view, pid, true)));
         Span arrival = new Span();
         arrival.addClassName("move-fleet-arrival");
-        Checkbox deepSpace = new Checkbox();
+        // Kept between dialogs: a new checkbox reported its first state as an extra request (07.12.2026).
+        Checkbox deepSpace = KeptCheckboxes.take("move-deep-space", direct.isPresent() && roads.isEmpty());
         deepSpace.addClassName("send-fleet-deep-space");
+        KeptCheckboxes.returnAfter(dialog, deepSpace);
         direct.ifPresentOrElse(route -> {
             deepSpace.setLabel(I18n.t(UiTexts.MAP_SEND_DEEP_SPACE, turn + route.rounds(), route.rounds()));
             deepSpace.setTooltipText(I18n.t(UiTexts.MAP_SEND_DEEP_SPACE_HINT));
-            deepSpace.setValue(roads.isEmpty());
         }, () -> deepSpace.setVisible(false));
         Runnable showArrival = () -> {
             Optional<RoutePreview> chosen = Boolean.TRUE.equals(deepSpace.getValue()) ? direct : roads;
@@ -76,7 +76,7 @@ final class MoveFleetDialog {
                 outcome.accepted();
                 dialog.close();
             } else {
-                Notification.show(I18n.t(UiTexts.MAP_MOVE_FLEET_REJECTED));
+                MapToast.show(I18n.t(UiTexts.MAP_MOVE_FLEET_REJECTED));
             }
         });
         send.addThemeVariants(ButtonVariant.PRIMARY);

@@ -4,7 +4,6 @@ import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.combobox.ComboBox;
 import com.vaadin.flow.component.dialog.Dialog;
 import com.vaadin.flow.component.html.Paragraph;
-import com.vaadin.flow.component.notification.Notification;
 import com.vaadin.flow.component.textfield.IntegerField;
 import de.zettsystems.starfare.fleet.values.FleetDispatch;
 import de.zettsystems.starfare.game.application.GameService;
@@ -114,7 +113,7 @@ final class PlanningDialogs {
         update.run();
         confirm.addClickListener(_ -> {
             boolean accepted = games.planJointAttack(id, player, view.turn(), target.id(), jointDispatches(amounts));
-            if (!accepted) { Notification.show(I18n.t(UiTexts.PLAN_REJECTED)); return; }
+            if (!accepted) { MapToast.show(I18n.t(UiTexts.PLAN_REJECTED)); return; }
             dialog.close();
             done.run();
         });
@@ -174,7 +173,7 @@ final class PlanningDialogs {
     }
 
     private void finish(Dialog dialog, boolean accepted) {
-        if (!accepted) { Notification.show(I18n.t(UiTexts.PLAN_REJECTED)); return; }
+        if (!accepted) { MapToast.show(I18n.t(UiTexts.PLAN_REJECTED)); return; }
         dialog.close();
         changed.run();
     }

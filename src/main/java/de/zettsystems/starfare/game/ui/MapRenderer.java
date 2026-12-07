@@ -4,7 +4,6 @@ import com.vaadin.flow.component.contextmenu.ContextMenu;
 import com.vaadin.flow.component.dnd.DragSource;
 import com.vaadin.flow.component.dnd.DropTarget;
 import com.vaadin.flow.component.html.Div;
-import com.vaadin.flow.component.notification.Notification;
 import com.vaadin.flow.dom.Element;
 import de.zettsystems.starfare.game.application.GameService;
 import de.zettsystems.starfare.game.values.*;
@@ -785,7 +784,7 @@ final class MapRenderer {
         var waitItem = cm.addItem(I18n.t(waitPending ? UiTexts.MAP_ACTION_WAITING : UiTexts.MAP_ACTION_WAIT), _ -> {
             boolean ok = in.game().setFleetWait(in.gameId(), pid, fleetId);
             if (!ok) {
-                Notification.show(I18n.t(UiTexts.MAP_WAIT_FAILED));
+                MapToast.show(I18n.t(UiTexts.MAP_WAIT_FAILED));
             }
             in.onRefresh().run();
         });
@@ -793,7 +792,7 @@ final class MapRenderer {
         var disbandItem = cm.addItem(I18n.t(UiTexts.MAP_ACTION_DISBAND), _ -> {
             boolean ok = in.game().disbandFleet(in.gameId(), pid, fleetId);
             if (!ok) {
-                Notification.show(I18n.t(UiTexts.MAP_DISBAND_FAILED));
+                MapToast.show(I18n.t(UiTexts.MAP_DISBAND_FAILED));
             }
             in.onRefresh().run();
         });
