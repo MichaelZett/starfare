@@ -6,7 +6,9 @@ Alle nennenswerten Änderungen an Starfare. Format nach
 `## Unreleased` in `## <appVersion> - <Datum>` umbenannt; der Release-Job
 verwendet diesen Abschnitt als Release-Notes und bricht ohne ihn ab.
 
-## Unreleased
+## 0.7.1 - 2026-12-07
+
+Was du gesehen hast, bleibt auf der Karte, und die getroffenen Imperien stehen in der Kopfzeile.
 
 - **Letzte Sichtung bleibt:** Fällt ein fremdes System aus der Sicht deiner Sensoren, etwa weil die Flotte, die es
   sah, angekommen ist, bleibt es auf der Karte mit Besitzerfarbe, geschätzter Garnison und Produktion (`~`) und der
