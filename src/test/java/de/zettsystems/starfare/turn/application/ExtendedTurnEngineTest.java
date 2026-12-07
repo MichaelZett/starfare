@@ -29,6 +29,7 @@ class ExtendedTurnEngineTest {
         assertThat(state.fleets()).extracting(Fleet::ships).containsExactly(7, 3);
         assertThat(state.reports().get(1).events()).contains(new TurnEvent.Production(1, 1, "Alpha", 6));
         assertThat(state.replayFrames().get(1).industries().get(1).expansionProgress()).isEqualTo(4);
+        assertThat(state.sightings()).as("the round notes what the human player's sensors see").containsKey(1);
         verify(ai).plan(state, fleets);
     }
     @Test void wrongRulesAndFinishedGamesNeverPlanOrProduce() {

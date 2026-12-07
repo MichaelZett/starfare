@@ -245,6 +245,55 @@ class PlayerViewBuilderTest {
         assertThat(seen.lastSeenTurn()).isEqualTo(3);
     }
 
+    /** User 07.12.2026: an empire met at a system stays on the map once the fleet that saw it is gone. */
+    @Test
+    void aSystemOutOfSightShowsItsLastSightingAsAnEstimate() {
+        for (int i = 0; i < 4; i++) {
+            state.nextTurn();
+        }
+        state.sightings().put(1, new HashMap<>());
+        state.sightings().get(1).put(2, new GameState.Sighting(2, 3, 42, 3));
+
+        VisibleSystem seen = visible(builder.forPlayer(state, 1), 2);
+
+        assertThat(seen.ownerId()).isEqualTo(2);
+        assertThat(seen.colorHex()).isEqualTo("#bbbbbb");
+        assertThat(seen.lastSeenTurn()).isEqualTo(3);
+        assertThat(seen.garrison()).as("so grob, wie die Sensoren es sahen").isEqualTo(35);
+        assertThat(seen.productionPerTurn()).isEqualTo(4);
+        assertThat(seen.garrisonEstimated()).isTrue();
+        assertThat(seen.countedTurn()).isNull();
+    }
+
+    @Test
+    void aBattleCountOfTheSameMomentBeatsTheSighting() {
+        for (int i = 0; i < 6; i++) {
+            state.nextTurn();
+        }
+        state.sightings().put(1, new HashMap<>());
+        // A battle at the end of round 3 is what the sensors see at the start of round 4.
+        state.intel().get(1).put(2, new GameState.Intel(2, 3, 17));
+        state.sightings().get(1).put(2, new GameState.Sighting(2, 4, 42, 3));
+
+        VisibleSystem counted = visible(builder.forPlayer(state, 1), 2);
+        assertThat(counted.garrison()).isEqualTo(17);
+        assertThat(counted.garrisonEstimated()).isFalse();
+
+        state.sightings().get(1).put(2, new GameState.Sighting(null, 5, 3, 1));
+        VisibleSystem later = visible(builder.forPlayer(state, 1), 2);
+        assertThat(later.ownerId()).as("seither neutral gesehen").isNull();
+        assertThat(later.colorHex()).isNull();
+        assertThat(later.garrison()).isEqualTo(5);
+        assertThat(later.lastSeenTurn()).isEqualTo(5);
+    }
+
+    @Test
+    void theViewListsTheEmpiresMet() {
+        state.meet(1, 2);
+
+        assertThat(builder.forPlayer(state, 1).met()).containsExactly(2);
+    }
+
     @Test
     void fleetDestinationProvidesSensorCoverage() {
         state.systems().add(new StarSystem(4, "S4", 3120, 0, 2, 12, 1, false));

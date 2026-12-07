@@ -179,7 +179,7 @@ neutrale Systeme sind grau. Die sichtbaren Informationen hängen vom Kriegsnebel
 | Eigenes System | Garnison und Produktion genau |
 | System eines Verbündeten (Erweitert) | Garnison und Produktion genau, ohne Steuerung |
 | Sensorreichweite | Aktueller Besitzer, geschätzte Garnison und Produktion (mit `~`, etwa `~19`); nach einem Kampf die gezählte Garnison mit Rundenstand („3 · Stand Runde 7“), bei neutralen Systemen, solange die Sensoren dieselbe Größe sehen |
-| Außerhalb der Reichweite | Letzte Aufklärung aus einem Kampf oder unbekannte Werte; das Alter steht im Hinweistext |
+| Außerhalb der Reichweite | Letzte Aufklärung: die letzte Sichtung mit Besitzer und geschätzten Werten (`~`) oder die gezählte Garnison aus einem Kampf, je nachdem, was neuer ist; sonst unbekannt. Die Runde steht im Hinweistext |
 
 Auf der Karte steht unter dem Systemnamen die Garnison hinter einem Schild und die Produktion
 hinter einem Zahnrad, wie in der Seitenleiste; die Kartenhilfe zeigt beide Symbole.
@@ -703,6 +703,11 @@ Bündnis und mögliche Partner. Zustimmen und Ablehnen stehen direkt am Vorschla
 beantragen** fragt bei einem bestehenden Bündnis an. **Bündnis kündigen** verlangt eine
 Bestätigung mit der genauen Austrittsrunde und den Folgen für stationierte Flotten. Die
 allgemeinen Regeln stehen im aufklappbaren Bereich **Bündnisregeln**.
+
+Die Kopfzeile zeigt neben Systemen, Produktion und Schiffen einen Punkt je getroffenem Imperium
+in dessen Farbe. Der Hinweistext nennt je Imperium, ob ihr verbündet seid, wie viele seiner
+Systeme du kennst und wie viele davon in Sicht sind oder wo und in welcher Runde du es zuletzt
+gesehen hast; ein Klick öffnet die Bündnisse.
 
 Bündnisse gibt es nur mit Imperien, die du getroffen hast. Getroffen hast du ein Imperium,
 sobald eines seiner Systeme am Rundenende in deiner Aufklärung liegt (zwei Reiserunden um

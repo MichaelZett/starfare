@@ -273,6 +273,8 @@ public class GameState {
     private final List<Fleet> fleets = new ArrayList<>();
     private final Map<Integer, TurnReport> reports = new HashMap<>();
     private final Map<Integer, Map<Integer, Intel>> intel = new HashMap<>();
+    /** What each human player's sensors last saw of a system, by player and system; see {@link Sighting}. */
+    private final Map<Integer, Map<Integer, Sighting>> sightings = new HashMap<>();
     private final Map<Integer, List<SystemOwnership>> ownershipHistory = new HashMap<>();
     private final Map<Integer, ReplayFrame> replayFrames = new HashMap<>();
     private int nextGlobalFleetId = 1;
@@ -412,6 +414,11 @@ public class GameState {
 
     public Map<Integer, Map<Integer, Intel>> intel() {
         return intel;
+    }
+
+    /** The last sensor contact per human player and system ({@link Sight#remember}). */
+    public Map<Integer, Map<Integer, Sighting>> sightings() {
+        return sightings;
     }
 
     /** Ownership periods, oldest first, retained for system details and game review. */
@@ -761,6 +768,7 @@ public class GameState {
         this.fleets.clear();
         this.reports.clear();
         this.intel.clear();
+        this.sightings.clear();
         this.ownershipHistory.clear();
         this.replayFrames.clear();
         clearGameOver();
@@ -924,12 +932,21 @@ public class GameState {
         }
     }
 
+    /**
+     * A system as the sensors saw it at the start of round {@code turn}: the owner then and the true garrison and
+     * production, which the view shows only as estimates. Out of sight the map keeps it instead of forgetting the
+     * system (User 07.12.2026: an empire met at a system vanished from the map once the fleet that saw it was gone).
+     */
+    public record Sighting(@Nullable Integer ownerId, int turn, int garrison, int production) { }
+
     public static GameStateSnapshot toSnapshot(GameState s) {
         s.validateIndustry();
         s.validateNavigation();
         s.validateDiplomacy();
         Map<Integer, Map<Integer, Intel>> intelCopy = new HashMap<>();
         s.intel.forEach((pid, inner) -> intelCopy.put(pid, new HashMap<>(inner)));
+        Map<Integer, Map<Integer, Sighting>> sightingsCopy = new HashMap<>();
+        s.sightings.forEach((pid, inner) -> sightingsCopy.put(pid, new HashMap<>(inner)));
         Map<Integer, List<FleetOrder>> ordersCopy = new HashMap<>();
         s.pendingOrders.forEach((pid, orders) -> ordersCopy.put(pid, new ArrayList<>(orders)));
         Map<Integer, List<StandingOrder>> standingCopy = new HashMap<>();
@@ -959,7 +976,7 @@ public class GameState {
                   new HashMap<>(s.missedRounds), s.victorySystemPercent, s.originalSetup, new HashMap<>(s.previousOrders), s.ruleset, new HashMap<>(s.industries), s.navigation, s.diplomacy, s.victoryRules(), s.outcome(),
                 Set.copyOf(s.resignedSeats), s.cosmic, Map.copyOf(s.timedOutPlaces), s.extent,
                 List.copyOf(s.scheduledDepartures), departuresCopy, hintsCopy,
-                new ExpansionPlans(s.expansionPolicies, s.empireExpansionShares), metCopy, pendingCopy);
+                new ExpansionPlans(s.expansionPolicies, s.empireExpansionShares), metCopy, pendingCopy, sightingsCopy);
     }
 
     /** Games saved before expansion shares keep each human system's points as its own share. */
@@ -988,6 +1005,9 @@ public class GameState {
         c.fleets.addAll(s.fleets());
         c.reports.putAll(s.reports());
         s.intel().forEach((pid, inner) -> c.intel.put(pid, new HashMap<>(inner)));
+        // Games saved before sightings remember nothing seen yet; the next round fills them.
+        var seen = s.sightings();
+        if (seen != null) { seen.forEach((pid, inner) -> c.sightings.put(pid, new HashMap<>(inner))); }
         // Before the economy: its check passes over worlds a supernova destroyed.
         c.cosmic = CosmicState.orEmpty(s.cosmic());
         restoreOwnership(c, s);
@@ -1150,6 +1170,7 @@ public class GameState {
             var copy = new HashMap<>(inner);
             c.intel().put(pid, copy);
         });
+        s.sightings.forEach((pid, inner) -> c.sightings.put(pid, new HashMap<>(inner)));
         s.ownershipHistory().forEach((systemId, periods) ->
                 c.ownershipHistory.put(systemId, new ArrayList<>(periods)));
         c.replayFrames.putAll(s.replayFrames());

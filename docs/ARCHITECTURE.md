@@ -324,7 +324,10 @@ other modules. New modules need the same declaration.
   themselves. `GameService` is the only orchestrator.
 - The UI never mutates `GameState` directly; it consumes immutable view
   models from `game.values`, built by `GameService.viewFor(...)`
-  including the fog-of-war filter via `state.intel()`.
+  including the fog-of-war filter via `state.intel()` (battle counts) and
+  `state.sightings()` (the last sensor contact per human player and system,
+  written by `Sight.remember` after `nextTurn`; a count wins over a sighting of
+  the same moment, computers get none and plan with live sight only).
 
 ## Turn pipeline (`TurnEngine.advanceTurn`)
 

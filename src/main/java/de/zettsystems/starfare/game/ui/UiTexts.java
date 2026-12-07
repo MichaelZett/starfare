@@ -350,6 +350,13 @@ public final class UiTexts {
     public static final String MAP_STATS_SYSTEMS_TOOLTIP = "map.stats.systems.tooltip";
     public static final String MAP_STATS_PRODUCTION_TOOLTIP = "map.stats.production.tooltip";
     public static final String MAP_STATS_SHIPS_TOOLTIP = "map.stats.ships.tooltip";
+    public static final String MAP_CONTACTS_TITLE = "map.contacts.title";
+    public static final String MAP_CONTACTS_NONE = "map.contacts.none";
+    public static final String MAP_CONTACTS_ALLIED = "map.contacts.allied";
+    public static final String MAP_CONTACTS_UNKNOWN = "map.contacts.unknown";
+    public static final String MAP_CONTACTS_KNOWN = "map.contacts.known";
+    public static final String MAP_CONTACTS_IN_SIGHT = "map.contacts.inSight";
+    public static final String MAP_CONTACTS_LAST_SEEN = "map.contacts.lastSeen";
 
     // Map — tooltip
     public static final String MAP_TOOLTIP_LIVE = "map.tooltip.live";

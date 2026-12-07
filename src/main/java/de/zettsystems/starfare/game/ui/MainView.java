@@ -192,7 +192,8 @@ public class MainView extends VerticalLayout implements BeforeEnterObserver, Mat
         treatyActions.add(treatyButton);
         boolean phone = Devices.mobile();
         header = new MapHeaderBar(new MapHeaderBar.Actions(this::onNextRound, this::leaveGameNow,
-                () -> getUI().ifPresent(ui -> ui.navigate(LobbyView.class)), this::openRoundRules, this::confirmResign), phone, frame);
+                () -> getUI().ifPresent(ui -> ui.navigate(LobbyView.class)), this::openRoundRules, this::confirmResign,
+                this::openDiplomacy), phone, frame);
 
         gameOverBanner.setVisible(false);
         gameOverBanner.getStyle().set(CssProperties.FONT_WEIGHT, "600");

@@ -30,6 +30,24 @@ public final class Sight {
         return state.systemsWithinRounds(sources, SENSOR_RANGE_ROUNDS);
     }
 
+    /**
+     * Notes for every human player what its sensors see at the start of the current round, so that a system that
+     * drops out of sight stays on the map as last seen. Own systems need no note. Computers plan only with live
+     * sight and battle counts as before; their play stays unchanged.
+     */
+    public static void remember(GameState state) {
+        for (var player : state.players()) {
+            if (player.ai()) { continue; }
+            var seen = state.sightings().computeIfAbsent(player.id(), _ -> new java.util.HashMap<>());
+            for (int systemId : coverage(state, player.id())) {
+                StarSystem system = state.getSystem(systemId);
+                if (Objects.equals(system.ownerId(), player.id())) { seen.remove(systemId); continue; }
+                seen.put(systemId, new GameState.Sighting(system.ownerId(), state.turn(), system.garrison(),
+                        system.productionPerTurn()));
+            }
+        }
+    }
+
     private static boolean friendly(GameState state, int playerId, @Nullable Integer owner) {
         return Objects.equals(owner, playerId) || state.allied(playerId, owner);
     }

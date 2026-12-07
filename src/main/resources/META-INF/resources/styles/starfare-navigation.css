@@ -191,3 +191,10 @@
 
 /* Ship amount slider beside a number field (joint attack plan and dialog); the field fine-tunes. */
 .joint-plan-row .amount-slider, .joint-attack-row .amount-slider { flex: 1 0 100%; width: 100%; margin: 0; }
+/* Empires met in the header: one dot per empire in its colour; the chip opens the diplomacy. */
+.app-header-contacts { cursor: pointer; }
+.app-header-contact-dots { display: inline-flex; gap: 4px; }
+.app-header-contact {
+    display: inline-block; width: 12px; height: 12px; border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, .55); box-sizing: border-box;
+}

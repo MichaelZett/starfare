@@ -220,6 +220,18 @@ class GameStateSnapshotJsonTest extends AbstractIntegrationTest {
     }
 
     @Test
+    void sightingsSurviveJsonAndOldSnapshotsRememberNothing() {
+        GameState state = sampleState();
+        state.sightings().put(1, new java.util.HashMap<>(java.util.Map.of(2, new GameState.Sighting(null, 4, 12, 3))));
+        ObjectNode json = (ObjectNode) objectMapper.valueToTree(GameState.toSnapshot(state));
+        GameState restored = GameState.fromSnapshot(objectMapper.treeToValue(json, GameStateSnapshot.class));
+        assertThat(restored.sightings()).containsEntry(1, java.util.Map.of(2, new GameState.Sighting(null, 4, 12, 3)));
+        assertThat(GameState.copyOf(restored).sightings()).isEqualTo(restored.sightings());
+        json.remove("sightings");
+        assertThat(GameState.fromSnapshot(objectMapper.treeToValue(json, GameStateSnapshot.class)).sightings()).isEmpty();
+    }
+
+    @Test
     void plannedOnwardFlightsSurviveJson() {
         GameState state = sampleState();
         var move = new de.zettsystems.starfare.fleet.values.FleetOrder.Move(1, 7, 1, true);

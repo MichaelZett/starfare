@@ -70,7 +70,8 @@ public class DefaultPlayerViewBuilder implements PlayerViewBuilder {
                 plannedOrders, standing, empireStats(state, playerId, ownFleets), waitingFleetIds(state, orders),
                 state.battlePresentationEnabled(), roundStatus(state), state.outcome(), SkyMarks.of(state.cosmic()),
                 state.extent(), plannedDepartures(departures, sysNames),
-                state.players().stream().map(Player::id).filter(other -> state.allied(playerId, other)).collect(Collectors.toSet()));
+                state.players().stream().map(Player::id).filter(other -> state.allied(playerId, other)).collect(Collectors.toSet()),
+                state.met(playerId));
     }
 
     @Override
@@ -190,6 +191,7 @@ public class DefaultPlayerViewBuilder implements PlayerViewBuilder {
                                                     Map<Integer, Integer> routedBySystem, int reserved) {
         boolean own = Objects.equals(s.ownerId(), playerId);
         var intel = state.intel().getOrDefault(playerId, Map.of()).get(s.id());
+        var sighting = state.sightings().getOrDefault(playerId, Map.of()).get(s.id());
         // Allies share their sight and their exact numbers, but not their controls (K11h). Only own orders commit
         // ships, so an allied system loses none to them.
         boolean exact = own || state.allied(playerId, s.ownerId());
@@ -201,6 +203,7 @@ public class DefaultPlayerViewBuilder implements PlayerViewBuilder {
         String color = null;
         Integer lastSeen = null;
         Integer counted = null;
+        boolean estimated = inRange;
         if (exact) {
             visibleOwner = s.ownerId();
             garrison = s.garrison() - committedBySystem.getOrDefault(s.id(), 0);
@@ -217,6 +220,14 @@ public class DefaultPlayerViewBuilder implements PlayerViewBuilder {
             production = approximateProduction(s.productionPerTurn());
             color = visibleOwner != null ? playerById(state, visibleOwner).colorHex() : null;
             lastSeen = state.turn();
+        } else if (sighting != null && newerThanCount(sighting, intel)) {
+            // Last sensor contact: the owner then and the sensors' estimates, with the round in the tooltip.
+            visibleOwner = sighting.ownerId();
+            garrison = approximateGarrison(sighting.garrison());
+            production = approximateProduction(sighting.production());
+            color = visibleOwner != null ? playerById(state, visibleOwner).colorHex() : null;
+            lastSeen = sighting.turn();
+            estimated = true;
         } else if (intel != null) {
             // Nur Aufklaerung aus vergangenen Kaempfen; Alter steckt im Tooltip.
             visibleOwner = intel.ownerId();
@@ -234,7 +245,7 @@ public class DefaultPlayerViewBuilder implements PlayerViewBuilder {
                 visibleOwner,
                 garrison,
                 production,
-                own, color, lastSeen, inRange,
+                own, color, lastSeen, estimated,
                 own ? routedBySystem.getOrDefault(s.id(), 0) : null,
                 // Ships reserved for a planned later start still defend (garrison) but cannot be sent twice.
                 own ? Math.max(0, s.garrison() - committedBySystem.getOrDefault(s.id(), 0) - reserved) : null,
@@ -267,6 +278,14 @@ public class DefaultPlayerViewBuilder implements PlayerViewBuilder {
 
     private static List<SystemOwnership> ownershipHistory(GameState state, int systemId) {
         return List.copyOf(state.ownershipHistory().getOrDefault(systemId, List.of()));
+    }
+
+    /**
+     * Whether the sighting is newer than the battle count: a battle of round n is counted at its end, which is what the
+     * sensors see at the start of round n + 1, so a sighting of that round shows the same moment only as an estimate.
+     */
+    static boolean newerThanCount(GameState.Sighting sighting, GameState.@Nullable Intel intel) {
+        return intel == null || sighting.turn() > intel.turn() + FRESH_INTEL_TURNS;
     }
 
     /**

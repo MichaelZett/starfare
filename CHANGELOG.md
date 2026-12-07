@@ -6,6 +6,17 @@ Alle nennenswerten Änderungen an Starfare. Format nach
 `## Unreleased` in `## <appVersion> - <Datum>` umbenannt; der Release-Job
 verwendet diesen Abschnitt als Release-Notes und bricht ohne ihn ab.
 
+## Unreleased
+
+- **Letzte Sichtung bleibt:** Fällt ein fremdes System aus der Sicht deiner Sensoren, etwa weil die Flotte, die es
+  sah, angekommen ist, bleibt es auf der Karte mit Besitzerfarbe, geschätzter Garnison und Produktion (`~`) und der
+  Runde der Sichtung im Hinweistext. Bisher blieb nur, was ein Kampf gezählt hatte; ein Imperium, das du gerade
+  getroffen hattest, verschwand sonst in der nächsten Runde wieder von der Karte. Eine Zählung aus einem Kampf geht
+  einer gleich alten Sichtung vor. Die Computer planen weiter nur mit dem, was sie gerade sehen.
+- **Getroffene Imperien in der Kopfzeile:** Neben Systemen, Produktion und Schiffen steht ein Punkt je getroffenem
+  Imperium in seiner Farbe. Der Hinweistext nennt je Imperium, ob ihr verbündet seid, wie viele seiner Systeme du
+  kennst, wie viele davon in Sicht sind oder wo und wann du es zuletzt gesehen hast; ein Klick öffnet die Bündnisse.
+
 ## 0.7.0 - 2026-12-05
 
 Deep Space für alle: Auch die Computer fliegen durch Deep Space und überfallen das Hinterland.

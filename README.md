@@ -459,8 +459,13 @@ three levels:
 - **Within sensor range** — up to two travel rounds from one of your
   systems or a fleet's destination. Owner and colour are live, the
   garrison is only a rough estimate (shown as `~G:`).
-- **Everything else** — whatever you last learned in combat there
-  (`G:`, with the round it was seen in the tooltip), or nothing at all.
+- **Everything else** — the last sighting (owner and the sensors' estimates,
+  `~`) or the count of a battle there, whichever is newer, with its round in
+  the tooltip; or nothing at all.
+
+The header lists the empires you have met as dots in their colours; the tooltip
+tells per empire whether you are allied, how many of its systems you know and
+where you last saw it, and a click opens the alliances.
 
 System diameters provide an extra map cue without leaking hidden information:
 your systems follow their production, sensor estimates follow estimated

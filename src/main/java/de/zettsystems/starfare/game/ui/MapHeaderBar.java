@@ -32,10 +32,10 @@ final class MapHeaderBar extends HorizontalLayout {
     private final MenuItem roundRulesItem;
 
     record Actions(Runnable onNext, Runnable onLeave, Runnable onLobby,
-                   Runnable onEditRoundRules, Runnable onResign) { }
+                   Runnable onEditRoundRules, Runnable onResign, Runnable onContacts) { }
 
     MapHeaderBar(Actions actions, boolean compact, @Nullable OwnFrameParts frame) {
-        empireStats = new EmpireStatsBar();
+        empireStats = new EmpireStatsBar(actions.onContacts());
         gameNameLabel.addClassName("app-header-game");
         tutorialMark.setVisible(false);
         empireNameLabel.addClassName("app-header-empire");

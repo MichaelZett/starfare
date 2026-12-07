@@ -32,9 +32,22 @@ public record PlayerViewState(
         GalaxyExtent extent,
         List<PlannedDeparture> plannedDepartures,
         // The player's current allies (K11h): their systems show exact values but no controls.
-        Set<Integer> allies) {
+        Set<Integer> allies,
+        // The empires the player has met (K11d), listed in the header.
+        Set<Integer> met) {
     public PlayerViewState {
         allies = Set.copyOf(allies);
+        met = Set.copyOf(met);
+    }
+    public PlayerViewState(int turn, List<Player> players, List<VisibleSystem> systems, List<Fleet> ownFleets,
+                           @Nullable TurnReport report, boolean gameOver, @Nullable Integer winnerId,
+                           List<PlannedOrder> plannedOrders, List<StandingOrderView> standingOrders, EmpireStats empire,
+                           Set<Integer> waitingFleetIds, boolean battlePresentationEnabled, RoundStatus roundStatus,
+                           @Nullable GameOutcome outcome, SkyMarks sky, GalaxyExtent extent,
+                           List<PlannedDeparture> plannedDepartures, Set<Integer> allies) {
+        this(turn, players, systems, ownFleets, report, gameOver, winnerId, plannedOrders, standingOrders, empire,
+                waitingFleetIds, battlePresentationEnabled, roundStatus, outcome, sky, extent, plannedDepartures, allies,
+                Set.of());
     }
     public PlayerViewState(int turn, List<Player> players, List<VisibleSystem> systems, List<Fleet> ownFleets,
                            @Nullable TurnReport report, boolean gameOver, @Nullable Integer winnerId,

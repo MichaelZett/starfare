@@ -8,6 +8,7 @@ import de.zettsystems.starfare.combat.application.DefaultCoalitionCombatService;
 import de.zettsystems.starfare.fleet.application.FleetService;
 import de.zettsystems.starfare.fleet.values.FleetOrder;
 import de.zettsystems.starfare.game.domain.GameState;
+import de.zettsystems.starfare.game.domain.Sight;
 import de.zettsystems.starfare.game.values.AttackOrder;
 import de.zettsystems.starfare.game.values.Fleet;
 import de.zettsystems.starfare.game.values.StarSystem;
@@ -125,6 +126,8 @@ public class RoundPipeline {
         checkVictory(state);
         state.captureReplayFrame();
         state.nextTurn();
+        // What the sensors see as the new round starts stays known once it drops out of sight.
+        Sight.remember(state);
     }
 
     private static void applyWaitOrders(GameState state) {
