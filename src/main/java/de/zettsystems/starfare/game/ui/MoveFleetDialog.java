@@ -62,7 +62,7 @@ final class MoveFleetDialog {
         body.add(arrival);
         // With a star-road route Deep Space is a detour, so it waits in the collapsed details (User 04.12.2026).
         if (roads.isPresent() && direct.isPresent()) {
-            var details = new com.vaadin.flow.component.details.Details(I18n.t(UiTexts.MAP_FLEET_DETAILS), deepSpace);
+            var details = new QuietDetails(I18n.t(UiTexts.MAP_FLEET_DETAILS), deepSpace);
             details.addClassName("move-fleet-details");
             body.add(details);
         } else {

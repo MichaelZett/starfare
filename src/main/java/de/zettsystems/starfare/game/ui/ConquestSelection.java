@@ -27,7 +27,7 @@ final class ConquestSelection extends VerticalLayout {
         beneficiary.setTooltipText(I18n.t(UiTexts.UX_CONQUEST_HINT));
         var options = new VerticalLayout(beneficiary);
         options.setPadding(false);
-        var details = new com.vaadin.flow.component.details.Details(I18n.t(UiTexts.UX_CONQUEST_PARTNER), options);
+        var details = new QuietDetails(I18n.t(UiTexts.UX_CONQUEST_PARTNER), options);
         var choice = new com.vaadin.flow.component.html.Span();
         choice.addClassName("conquest-result");
         beneficiary.addValueChangeListener(event -> {

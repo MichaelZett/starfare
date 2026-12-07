@@ -63,8 +63,13 @@ class ProductionFocusJourneyTest extends AbstractEconomyUiTest {
         openGame(ExtendedStates.running(), "Focus left Browserless");
         DomEvents.fire(field(IndustryPanel.EMPIRE_SHARE_ID), "focusin");
         DomEvents.fire(field(IndustryPanel.EMPIRE_SHARE_ID), "focusout");
-        enter(IndustryPanel.EMPIRE_SHARE_ID, 50);
+        // Saved by the slider, which moves no focus itself: the editor is kept across redraws, so a value typed
+        // through the tester would leave its field focused in the tester (a browser drops it with the redraw).
+        DomEvents.changeRange(empireSlider(), 50);
+        runPendingUiAccess();
+        expandDetails();
         assertThat(test(field(IndustryPanel.EMPIRE_SHARE_ID)).isFocused()).isFalse();
+        assertThat(test(empireSlider()).isFocused()).isFalse();
     }
 
     private Input empireSlider() {

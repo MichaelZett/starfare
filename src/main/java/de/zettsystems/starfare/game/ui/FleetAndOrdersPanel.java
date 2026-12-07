@@ -2,8 +2,6 @@ package de.zettsystems.starfare.game.ui;
 
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
-import com.vaadin.flow.component.checkbox.Checkbox;
-import com.vaadin.flow.component.combobox.ComboBox;
 import com.vaadin.flow.component.details.Details;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.H2;
@@ -24,6 +22,7 @@ import de.zettsystems.starfare.style.CssProperties;
 import de.zettsystems.starfare.style.HtmlAttributes;
 import java.util.EnumSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.function.BiConsumer;
@@ -31,13 +30,14 @@ import java.util.function.Consumer;
 import java.util.function.IntConsumer;
 import org.jspecify.annotations.Nullable;
 import de.zettsystems.starfare.economy.ui.IndustryPanel;
+import de.zettsystems.starfare.economy.ui.ProductionEditor;
+import de.zettsystems.starfare.economy.values.ProductionInputs;
+import de.zettsystems.starfare.game.ui.ReportFilters.EventCategory;
 
 /** Switchable right-hand map sidebar that keeps the map context visible. */
 final class FleetAndOrdersPanel extends VerticalLayout {
 
     private enum Section { DETAILS, FLEETS, RELOCATIONS, REPORT }
-
-    private enum EventCategory { COALITION, PRODUCTION, REINFORCEMENT, BATTLE_WON, BATTLE_LOST, SYSTEM_LOST, DEFENSE_HELD }
 
     private final VerticalLayout detailsPage = page();
     /** The joint attack plan above the details of its target (K9); its content comes from the view. */
@@ -63,6 +63,10 @@ final class FleetAndOrdersPanel extends VerticalLayout {
     private @Nullable Integer selectedFleetId;
     private @Nullable Integer selectedStandingOrderId;
     private final EnumSet<EventCategory> enabledEventCategories = EnumSet.allOf(EventCategory.class);
+    private @Nullable ProductionEditor productionEditor;
+    private List<Boolean> productionEditorHints = List.of();
+    private final ReportFilters reportFilters = new ReportFilters(enabledEventCategories, this::eventFilterChanged,
+            this::presentationChanged);
     private final IntConsumer onReportSystemSelected;
     private final IntConsumer onResolvedBattleSelected;
     private final IntConsumer onStandingOrderSelected;
@@ -183,7 +187,7 @@ final class FleetAndOrdersPanel extends VerticalLayout {
                 tab(UiTexts.MAP_SIDEBAR_RELOCATIONS),
                 tab(UiTexts.MAP_SIDEBAR_REPORT));
         reportTab = sectionTabs.getLast();
-        tabs = new Tabs();
+        tabs = new QuietTabs();
         tabs.add(sectionTabs.toArray(Tab[]::new));
         tabs.setWidthFull();
         tabs.addClassName("map-sidebar-tabs");
@@ -389,7 +393,7 @@ final class FleetAndOrdersPanel extends VerticalLayout {
                 detailsPage.add(new Span(NavigationDisplay.status(selectedFleet, view)));
             }
             rememberRoute(NavigationDisplay.addItinerary(detailsPage, selectedFleet, view), selectedFleet.globalId());
-            Details travelDetails = new Details(I18n.t(UiTexts.MAP_FLEET_DETAILS), journeyDetails);
+            Details travelDetails = new QuietDetails(I18n.t(UiTexts.MAP_FLEET_DETAILS), journeyDetails);
             rememberTravelDetails(travelDetails, selectedFleet.globalId());
             detailsPage.add(travelDetails);
             return;
@@ -408,7 +412,7 @@ final class FleetAndOrdersPanel extends VerticalLayout {
         renderSystemTransfers(view, system);
         VerticalLayout operations = page();
         VerticalLayout background = page();
-        Details backgroundDetails = new Details(I18n.t(UiTexts.UX_BACKGROUND), background);
+        Details backgroundDetails = new QuietDetails(I18n.t(UiTexts.UX_BACKGROUND), background);
         backgroundDetails.addClassName("system-background");
         backgroundDetails.setOpened(systemBackgroundOpened);
         backgroundDetails.addOpenedChangeListener(event -> systemBackgroundOpened = event.isOpened());
@@ -420,7 +424,7 @@ final class FleetAndOrdersPanel extends VerticalLayout {
                 .forEach(arrival -> operations.add(new Paragraph(I18n.t(UiTexts.PLAN_ARRIVAL,
                         arrival.systemName(), arrival.turn(), arrival.ships()))));
         if (operations.getChildren().findAny().isPresent()) {
-            Details operationalDetails = new Details(I18n.t(UiTexts.SYSTEM_LOGISTICS), operations);
+            Details operationalDetails = new QuietDetails(I18n.t(UiTexts.SYSTEM_LOGISTICS), operations);
             operationalDetails.addClassName("system-operations");
             operationalDetails.setOpened(systemOperationsOpened);
             operationalDetails.addOpenedChangeListener(event -> systemOperationsOpened = event.isOpened());
@@ -508,15 +512,33 @@ final class FleetAndOrdersPanel extends VerticalLayout {
         boolean editable = !readOnly && owner != null && system.availableShips() != null
                 && !view.roundStatus().hasSubmitted(owner);
         var input = productionInputs.forSystem(system.id(), view.turn(), industry);
-        var panel = new IndustryPanel(industry, editable, new IndustryPanel.Actions(
+        var actions = new IndustryPanel.Actions(
                 policy -> onPreview.apply(new de.zettsystems.starfare.economy.values.ProductionAllocation(system.id(), view.turn(), policy)),
                 policy -> onProductionAllocation.apply(new de.zettsystems.starfare.economy.values.ProductionAllocation(system.id(), view.turn(), policy,
                         input.saved())),
-                share -> onEmpireShare.accept(view.turn(), share)), input, hints);
-        detailsPage.add(panel);
+                share -> onEmpireShare.accept(view.turn(), share));
+        detailsPage.add(new IndustryPanel(industry, editable ? productionEditor(input, actions) : null));
         if (editable) {
             hints.hint(TutorialHints.EXTENDED_PRODUCTION, I18n.t(UiTexts.TUTORIAL_HINT_PRODUCTION)).ifPresent(detailsPage::add);
         }
+    }
+
+    /**
+     * The one production editor of this map, shown with the selected system. A new one per rebuild cost an extra
+     * request each time; a new one is built only when its tutorial hints come or go.
+     */
+    private ProductionEditor productionEditor(ProductionInputs.Input input, IndustryPanel.Actions actions) {
+        List<Boolean> shownHints = List.of(hints.shows(TutorialHints.PRODUCTION_EMPIRE),
+                hints.shows(TutorialHints.PRODUCTION_TARGET));
+        ProductionEditor editor = productionEditor;
+        if (editor == null || !shownHints.equals(productionEditorHints)) {
+            editor = new ProductionEditor(input, actions, hints);
+            productionEditor = editor;
+            productionEditorHints = shownHints;
+        } else {
+            editor.show(input, actions);
+        }
+        return editor;
     }
 
     private void renderOwnershipHistory(PlayerViewState view, VisibleSystem system, VerticalLayout background) {
@@ -546,42 +568,13 @@ final class FleetAndOrdersPanel extends VerticalLayout {
         filters.addClassName("report-filter-bar");
         TurnReport report = view.report();
         List<TurnEvent> events = report != null ? report.events() : List.of();
-        VerticalLayout filterOptions = new VerticalLayout();
-        filterOptions.setPadding(false);
-        filterOptions.setSpacing(false);
-        filterOptions.addClassName("report-filter-options");
         boolean hasCoalition = events.stream().anyMatch(event -> event instanceof TurnEvent.CoalitionBattle);
-        if (hasCoalition) {
-            addReportFilter(filterOptions, events, EventCategory.COALITION, UiTexts.COALITION_FILTER);
-        }
-        addReportFilter(filterOptions, events, EventCategory.PRODUCTION, UiTexts.ROUND_FILTER_PRODUCTION);
-        addReportFilter(filterOptions, events, EventCategory.REINFORCEMENT, UiTexts.ROUND_FILTER_REINFORCEMENT);
-        addReportFilter(filterOptions, events, EventCategory.BATTLE_WON, UiTexts.ROUND_FILTER_BATTLE_WON);
-        addReportFilter(filterOptions, events, EventCategory.BATTLE_LOST, UiTexts.ROUND_FILTER_BATTLE_LOST);
-        addReportFilter(filterOptions, events, EventCategory.SYSTEM_LOST, UiTexts.ROUND_FILTER_SYSTEM_LOST);
-        addReportFilter(filterOptions, events, EventCategory.DEFENSE_HELD, UiTexts.ROUND_FILTER_DEFENSE_HELD);
-        ComboBox<Double> presentation = new ComboBox<>(I18n.t(UiTexts.BATTLE_REPLAY_SPEED));
-        presentation.setItems(0.5, 1.0, 1.5, 2.0, 0.0);
-        presentation.setItemLabelGenerator(value -> value == 0
-                ? I18n.t(UiTexts.BATTLE_REPLAY_OFF) : value + "×");
+        Map<EventCategory, Long> counts = events.stream().map(FleetAndOrdersPanel::categoryOf).flatMap(Optional::stream)
+                .collect(java.util.stream.Collectors.groupingBy(category -> category, java.util.stream.Collectors.counting()));
         GameId presentationGame = gameId;
-        presentation.setValue(presentationGame == null ? (view.battlePresentationEnabled() ? 1.0 : 0.0)
-                : BattlePresentationPreference.speed(view.battlePresentationEnabled()));
-        presentation.addValueChangeListener(event -> {
-            if (event.getValue() == null) { return; }
-            GameId current = gameId;
-            if (current != null) {
-                battlePresentationEnabled = event.getValue() > 0;
-                BattlePresentationPreference.setSpeed(event.getValue());
-                renderReport(view);
-            }
-        });
-        filterOptions.add(presentation);
-        Details filterDetails = new Details(new Span(I18n.t(UiTexts.ROUND_FILTER_SUMMARY,
-                enabledEventCategories.stream().filter(category -> hasCoalition || category != EventCategory.COALITION).count(),
-                EventCategory.values().length - (hasCoalition ? 0 : 1))), filterOptions);
-        filterDetails.addClassName("report-filter-details");
-        filters.add(filterDetails);
+        filters.add(reportFilters.update(counts, hasCoalition, presentationGame == null
+                ? (view.battlePresentationEnabled() ? 1.0 : 0.0)
+                : BattlePresentationPreference.speed(view.battlePresentationEnabled())));
         List<Integer> pendingBattles = pendingBattleIndices(events);
         if (!pendingBattles.isEmpty()) {
             if (walkthrough == null) {
@@ -617,24 +610,22 @@ final class FleetAndOrdersPanel extends VerticalLayout {
         }
     }
 
-    private void addReportFilter(VerticalLayout filters, List<TurnEvent> events,
-                                 EventCategory category, String key) {
-        long count = events.stream().filter(event -> categoryOf(event).filter(category::equals).isPresent()).count();
-        Checkbox filter = new Checkbox(I18n.t(key) + " (" + count + ")", enabledEventCategories.contains(category));
-        filter.addClassName("report-filter-item");
-        filter.addValueChangeListener(event -> {
-            if (Boolean.TRUE.equals(event.getValue())) {
-                enabledEventCategories.add(category);
-            } else {
-                enabledEventCategories.remove(category);
-            }
-            saveEventFilters();
-            PlayerViewState view = currentView;
-            if (view != null) {
-                renderReport(view);
-            }
-        });
-        filters.add(filter);
+    /** A box of the report's filters was ticked or cleared. */
+    private void eventFilterChanged() {
+        saveEventFilters();
+        PlayerViewState view = currentView;
+        if (view != null) {
+            renderReport(view);
+        }
+    }
+
+    /** The player chose another battle presentation speed; 0 shows no battles. */
+    private void presentationChanged(double speed) {
+        PlayerViewState view = currentView;
+        if (gameId == null || view == null) { return; }
+        battlePresentationEnabled = speed > 0;
+        BattlePresentationPreference.setSpeed(speed);
+        renderReport(view);
     }
 
     private int eventPriority(int eventIndex) {
@@ -839,7 +830,7 @@ final class FleetAndOrdersPanel extends VerticalLayout {
         Div arrivals = new Div();
         ArrivalPreview.from(view).forEach(arrival -> arrivals.add(new Paragraph(I18n.t(UiTexts.PLAN_ARRIVAL,
                 arrival.systemName(), arrival.turn(), arrival.ships()))));
-        Details arrivalDetails = new Details(I18n.t(UiTexts.PLAN_ARRIVALS), arrivals);
+        Details arrivalDetails = new QuietDetails(I18n.t(UiTexts.PLAN_ARRIVALS), arrivals);
         arrivalDetails.setOpened(fleetArrivalsOpened);
         arrivalDetails.addOpenedChangeListener(event -> fleetArrivalsOpened = event.isOpened());
         fleetCards.add(arrivalDetails);

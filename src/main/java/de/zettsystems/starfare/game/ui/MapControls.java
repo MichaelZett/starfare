@@ -14,7 +14,7 @@ final class MapControls extends Div {
         addClassName("map-controls");
         Paragraph stations = new Paragraph(I18n.t(RouteKeys.RULES));
         stations.setVisible(false);
-        Details help = new Details(I18n.t(UiTexts.MAP_HELP), new Div(
+        Details help = new QuietDetails(I18n.t(UiTexts.MAP_HELP), new Div(
                 action(UiTexts.MAP_RESET, canvas::resetViewport),
                 MapLegend.text(UiTexts.MAP_LEGEND_TEXT), stations));
         help.addOpenedChangeListener(_ -> stations.setVisible(routeRules.getAsBoolean()));

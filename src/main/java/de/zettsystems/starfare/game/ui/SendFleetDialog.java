@@ -278,7 +278,7 @@ final class SendFleetDialog {
             routeBlock = new Div(routeLabel, share);
         }
         return new HeaderLabels(routeBlock, durationLabel, availableLabel, production,
-                new com.vaadin.flow.component.details.Details(I18n.t(UiTexts.UX_TRAVEL_DETAILS), itinerary));
+                new QuietDetails(I18n.t(UiTexts.UX_TRAVEL_DETAILS), itinerary));
     }
 
     private static Input buildSlider(DialogParams params) {

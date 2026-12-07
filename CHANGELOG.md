@@ -6,6 +6,14 @@ Alle nennenswerten Änderungen an Starfare. Format nach
 `## Unreleased` in `## <appVersion> - <Datum>` umbenannt; der Release-Job
 verwendet diesen Abschnitt als Release-Notes und bricht ohne ihn ab.
 
+## Unreleased
+
+- **Weniger Anfragen je Klick:** Ein Klick auf ein System, ein Reiterwechsel, ein Rechtsklick und das Abgeben der
+  Runde schicken nur noch eine Anfrage an den Server statt zwei oder drei. Aufklappbare Bereiche, die Reiter der
+  Seitenleiste, der Produktionsplan und die Filter des Berichts meldeten nach jedem Neuaufbau ihren Anfangszustand
+  zurück, ohne dass du etwas getan hattest. Der Filterbereich im Bericht bleibt jetzt offen, während du mehrere
+  Filter umschaltest.
+
 ## 0.7.1 - 2026-12-07
 
 Was du gesehen hast, bleibt auf der Karte, und die getroffenen Imperien stehen in der Kopfzeile.

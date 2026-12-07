@@ -32,6 +32,6 @@ final class BattleCondition {
         String percent = String.format(com.vaadin.flow.component.UI.getCurrentOrThrow().getLocale(), "%+.2f", deviation);
         Span facts = new Span(I18n.t(UiTexts.BATTLE_CONDITION_FACTS, baseStrength, formattedStrength, percent));
         facts.addClassName("battle-strength");
-        card.add(new Details(I18n.t(UiTexts.BATTLE_CONDITION_DETAILS), facts));
+        card.add(new QuietDetails(I18n.t(UiTexts.BATTLE_CONDITION_DETAILS), facts));
     }
 }

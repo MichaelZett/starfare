@@ -15,6 +15,7 @@ import de.zettsystems.starfare.i18n.I18n;
 import java.util.Optional;
 import java.util.function.Function;
 import java.util.function.IntConsumer;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Capacity, the expansion share and one line with its result. Editable before the round is
@@ -38,11 +39,16 @@ public final class IndustryPanel extends Div {
 
     public IndustryPanel(IndustryView industry, boolean editable, Actions actions, ProductionInputs.Input input,
                          TutorialHints hints) {
+        this(industry, editable ? new ProductionEditor(input, actions, hints) : null);
+    }
+
+    /** With the editor the caller keeps across rebuilds, already showing this system; without one, the result only. */
+    public IndustryPanel(IndustryView industry, @Nullable ProductionEditor editor) {
         addClassName("industry-panel");
         add(new H3(I18n.t(UiTexts.ECONOMY_TITLE)),
                 new Span(I18n.t(UiTexts.ECONOMY_CAPACITY, industry.capacity(), EconomyRules.MAX_CAPACITY)));
-        if (editable) {
-            add(new ProductionEditor(input, actions, hints));
+        if (editor != null) {
+            add(editor);
         } else {
             Span result = new Span(result(industry));
             result.addClassName(RESULT_CLASS);

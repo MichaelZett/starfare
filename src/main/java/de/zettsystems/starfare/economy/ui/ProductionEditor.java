@@ -36,8 +36,8 @@ public final class ProductionEditor extends Div {
     private static final int EMPIRE_CONTROL = 2;
     private static final int TARGET_CONTROL = 3;
     private static final int EMPIRE_SLIDER_CONTROL = 4;
-    private final ProductionInputs.Input input;
-    private final IndustryPanel.Actions actions;
+    private ProductionInputs.Input input;
+    private IndustryPanel.Actions actions;
     private final IntegerField empire = new IntegerField();
     private final Input empireSlider = new Input();
     private final Checkbox followEmpire = new Checkbox();
@@ -89,6 +89,17 @@ public final class ProductionEditor extends Div {
         add(empireRow, followEmpire, row, targetRow);
         hints.hint(TutorialHints.PRODUCTION_TARGET, targetHint).ifPresent(this::add);
         add(result, notes, status);
+        sync();
+        restoreFocus();
+    }
+
+    /**
+     * Shows another system, or the same one after an update, in this editor instead of a new one: a new editor's
+     * checkbox reports its first state as an extra request (platform measurement 07.12.2026).
+     */
+    public void show(ProductionInputs.Input shown, IndustryPanel.Actions shownActions) {
+        input = shown;
+        actions = shownActions;
         sync();
         restoreFocus();
     }
