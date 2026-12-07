@@ -21,16 +21,16 @@ class EchoFilterTest {
     @Test
     void theFoldReportsOnlyWhatTheServerDoesNotKnow() {
         QuietDetails details = new QuietDetails("Logistik");
-        assertThat(copy(details.getElement(), "opened")).isEqualTo(false);
+        assertThat(openedCopy(details)).isFalse();
         assertThat(details.getElement().getNode().getFeature(ElementListenerMap.class).getExpressions("opened-changed"))
                 .contains(FILTER + "__sfopened");
 
         details.setOpened(true);
-        assertThat(copy(details.getElement(), "opened")).isEqualTo(true);
+        assertThat(openedCopy(details)).isTrue();
 
         fromBrowser(details.getElement(), "opened", false);
         assertThat(details.isOpened()).isFalse();
-        assertThat(copy(details.getElement(), "opened")).isEqualTo(false);
+        assertThat(openedCopy(details)).isFalse();
     }
 
     @Test
@@ -46,6 +46,10 @@ class EchoFilterTest {
 
         tabs.setSelectedIndex(0);
         assertThat(copy(tabs.getElement(), "selected")).isEqualTo(0.0);
+    }
+
+    private static boolean openedCopy(QuietDetails details) {
+        return details.getElement().getProperty(EchoFilter.shadow("opened"), true);
     }
 
     private static Serializable copy(Element element, String property) {

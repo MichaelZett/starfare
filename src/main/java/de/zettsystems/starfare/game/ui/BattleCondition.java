@@ -1,6 +1,5 @@
 package de.zettsystems.starfare.game.ui;
 
-import com.vaadin.flow.component.details.Details;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.Span;
 import de.zettsystems.starfare.i18n.I18n;
