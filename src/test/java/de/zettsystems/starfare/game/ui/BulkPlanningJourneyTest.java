@@ -59,6 +59,10 @@ class BulkPlanningJourneyTest extends AbstractMapJourneyTest {
         assertThat(view().plannedDepartures()).singleElement()
                 .isEqualTo(new PlannedDeparture(2, 3, "Beta", "Gamma", 2, turn + 3, turn + 15, null));
         assertThat(find(Div.class).withClassName("joint-plan").all()).as("the plan closes once planned").isEmpty();
+        assertThat(find(Div.class).withClassName(MapRenderer.DEPARTURE_LANE_CLASS).all())
+                .as("the reserved later start shows on the map before it launches").hasSize(1);
+        assertThat(find(Div.class).withClassName(MapRenderer.DEPARTURE_BADGE_CLASS).single().getText())
+                .isEqualTo("2 · ab R" + (turn + 3));
         VisibleSystem reserved = view().systems().stream().filter(system -> system.id() == 2).findFirst().orElseThrow();
         assertThat(reserved.garrison()).as("reserved ships still defend").isEqualTo(3);
         assertThat(reserved.availableShips()).as("but cannot be sent twice").isEqualTo(1);
@@ -68,8 +72,11 @@ class BulkPlanningJourneyTest extends AbstractMapJourneyTest {
 
         cardAction("fleet-travel-card-departure", "Beta → Gamma", "Stornieren");
         assertThat(view().plannedDepartures()).isEmpty();
+        assertThat(find(Div.class).withClassName(MapRenderer.DEPARTURE_LANE_CLASS).all()).as("a cancelled start leaves the map")
+                .isEmpty();
         click("Letzten Befehlschritt zurücknehmen");
         assertThat(view().plannedDepartures()).as("undo brings the cancelled start back").hasSize(1);
+        assertThat(find(Div.class).withClassName(MapRenderer.DEPARTURE_BADGE_CLASS).all()).hasSize(1);
     }
 
     @Test

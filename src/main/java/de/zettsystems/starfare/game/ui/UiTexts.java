@@ -328,6 +328,8 @@ public final class UiTexts {
     public static final String MAP_HINT_FLEET_LANE = "map.hint.fleetLane";
     public static final String MAP_PLANNED_LANE_TOOLTIP = "map.plannedLane.tooltip";
     public static final String MAP_STANDING_LANE_TOOLTIP = "map.standingLane.tooltip";
+    public static final String MAP_DEPARTURE_LANE_TOOLTIP = "map.departureLane.tooltip";
+    public static final String MAP_DEPARTURE_BADGE = "map.departure.badge";
     public static final String MAP_HINT_DRAG_RELOCATION = "map.hint.dragRelocation";
     public static final String MAP_REPORT_MARKER_HINT = "map.reportMarker.hint";
     public static final String MAP_EVENT_PIRATES = "map.event.pirates";

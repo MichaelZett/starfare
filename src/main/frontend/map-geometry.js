@@ -105,7 +105,8 @@ function layoutRoutes(map, systems, zoom) {
         const geometry = laneGeometry(lane, siblings, zoom);
         const segments = freeSegments(geometry.length, projectObstacles(systems, geometry, 6 / zoom));
         for (const node of groups.get(lane.dataset.mapRoute)) {
-            if (node.classList.contains('fleet-badge') || node.classList.contains('standing-order-badge')) {
+            if (node.classList.contains('fleet-badge') || node.classList.contains('standing-order-badge')
+                || node.classList.contains('departure-badge')) {
                 placeBadge(node, lane, siblings, geometry, context);
             } else {
                 placeLane(node, geometry, segments, zoom);

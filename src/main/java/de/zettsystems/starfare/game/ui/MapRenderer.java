@@ -30,6 +30,9 @@ final class MapRenderer {
     /** Lanes of fleets and orders through Deep Space, from the send preview on (feedback 02.12.2026). */
     static final String DEEP_SPACE_COLOR = "#ff5fcf";
     static final String DEEP_SPACE_CLASS = "fleet-lane-deep-space";
+    /** Lane and badge of a later start of a joint attack, reserved until it launches. */
+    static final String DEPARTURE_LANE_CLASS = "fleet-lane-departure";
+    static final String DEPARTURE_BADGE_CLASS = "departure-badge";
     private static final String PLAIN_LANE_COLOR = "#a9b6c7";
     private static final String STOP_PROPAGATION = "event.stopPropagation()";
     private static final String CLICK = "click";
@@ -87,6 +90,9 @@ final class MapRenderer {
         if (attack != null) { map.add(attack); }
         for (PlannedOrder order : in.view().plannedOrders()) {
             renderPlannedOrder(map, order, in);
+        }
+        for (PlannedDeparture departure : in.view().plannedDepartures()) {
+            renderPlannedDeparture(map, departure, in);
         }
         for (StandingOrderView order : in.view().standingOrders()) {
             renderStandingOrder(map, order, in);
@@ -173,6 +179,55 @@ final class MapRenderer {
         if (order.viaDeepSpace()) { lane.addClassName(DEEP_SPACE_CLASS); }
         lane.getStyle().set("borderTopColor", color);
         map.add(lane);
+    }
+
+    /**
+     * A later start of a joint attack, dashed like a queued send from its source to the target, with a badge of its
+     * ships and start round on the first leg: reserved ships otherwise show nowhere on the map until they launch
+     * (User 09.12.2026). Starts planned before 0.7.3 may still need stops and follow their road.
+     */
+    private static void renderPlannedDeparture(Div map, PlannedDeparture departure, Inputs in) {
+        List<Integer> path = List.of(departure.fromSystemId(), departure.toSystemId());
+        boolean limited = in.view().systems().stream().anyMatch(system -> system.industry() != null);
+        if (limited && !departure.deepSpace()) {
+            var route = in.game().routeFor(in.gameId(), in.playerId(), departure.fromSystemId(), departure.toSystemId());
+            if (route.isEmpty()) { return; }
+            path = route.orElseThrow().systems();
+        }
+        String tooltip = I18n.t(UiTexts.MAP_DEPARTURE_LANE_TOOLTIP, departure.fromSystem(), departure.toSystem(),
+                departure.ships(), departure.departureTurn(), departure.arrivalTurn());
+        String key = "departure-" + departure.fromSystemId() + "-" + departure.toSystemId() + "-" + departure.departureTurn();
+        for (int i = 1; i < path.size(); i++) {
+            VisibleSystem a = findSystem(in, path.get(i - 1)).orElse(null);
+            VisibleSystem b = findSystem(in, path.get(i)).orElse(null);
+            if (a == null || b == null) { continue; }
+            double len = Math.hypot(b.x() - a.x(), b.y() - a.y());
+            if (len < 1) { continue; }
+            LaneGeometry geom = computeLaneGeometry(a, b, len);
+            String color = departure.deepSpace() ? DEEP_SPACE_COLOR : PLAIN_LANE_COLOR;
+            Div lane = buildLaneDiv(geom, color, tooltip, false);
+            routeData(lane, key + "-" + a.id(), a, b, geom);
+            lane.addClassName(DEPARTURE_LANE_CLASS);
+            if (departure.deepSpace()) { lane.addClassName(DEEP_SPACE_CLASS); }
+            lane.getStyle().set("borderTopColor", color);
+            map.add(lane);
+            if (i == 1) { map.add(departureBadge(departure, tooltip, key + "-" + a.id(), a, b, geom)); }
+        }
+    }
+
+    private static Div departureBadge(PlannedDeparture departure, String tooltip, String key, VisibleSystem a,
+                                      VisibleSystem b, LaneGeometry geom) {
+        Div badge = new Div();
+        routeData(badge, key, a, b, geom);
+        badge.addClassName(DEPARTURE_BADGE_CLASS);
+        if (departure.deepSpace()) { badge.addClassName("fleet-badge-deep-space"); }
+        badge.setText(I18n.t(UiTexts.MAP_DEPARTURE_BADGE, departure.ships(), departure.departureTurn()));
+        badge.getElement().setProperty(HtmlAttributes.TITLE, tooltip);
+        // Near the source: the ships wait there until their start.
+        badge.getElement().setAttribute(HtmlAttributes.MAP_PROGRESS, "0.25");
+        badge.getStyle().set(CssProperties.LEFT, (a.x() * 3 + b.x()) / 4 + "px");
+        badge.getStyle().set(CssProperties.TOP, (a.y() * 3 + b.y()) / 4 + "px");
+        return badge;
     }
 
     private static void renderStandingOrder(Div map, StandingOrderView order, Inputs in) {

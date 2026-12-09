@@ -53,7 +53,7 @@ final class MapCanvas extends Div {
         ownSystems = inputs.systems().stream()
                 .filter(system -> java.util.Objects.equals(system.ownerId(), inputs.playerId())).toList();
         Object rendering = java.util.Arrays.asList(inputs.systems(), inputs.view().ownFleets(),
-                inputs.view().plannedOrders(), inputs.view().standingOrders(), inputs.view().waitingFleetIds(),
+                inputs.view().plannedOrders(), inputs.view().plannedDepartures(), inputs.view().standingOrders(), inputs.view().waitingFleetIds(),
                 inputs.view().turn(), inputs.playerId(), inputs.observer(), inputs.selectedFrom(),
                 inputs.relocationTargetSelection(), inputs.highlightedFleetId(), inputs.highlightedStandingOrderId(),
                 inputs.reportedSystemIds(), inputs.highlightedReportSystemId(), inputs.pendingBattleSystemIds(),

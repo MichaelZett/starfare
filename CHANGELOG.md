@@ -14,6 +14,10 @@ verwendet diesen Abschnitt als Release-Notes und bricht ohne ihn ab.
   Ankunft: Alle anderen Quellen warteten Runden lang, die Flotte des Umwegs stand eine Runde an der Station und
   kämpfte dort mit. Verlege die Schiffe besser erst an ein näheres System. Bereits geplante Angriffe laufen wie
   geplant weiter.
+- **Geplante Starts auf der Karte:** Die später startenden Teile eines gemeinsamen Angriffs stehen jetzt auf der
+  Karte, als blasse gestrichelte Linie von der Quelle zum Ziel mit einem Abzeichen für Schiffe und Startrunde
+  („25 · ab R32“). Bisher sah man nur reservierte Schiffe in der Garnison und den Eintrag im Reiter Flotten; der
+  Angriff war auf der Karte erst zu erkennen, wenn alle Teile flogen.
 
 ## 0.7.2 - 2026-12-07
 

@@ -322,8 +322,9 @@ dass alle in derselben Runde ankommen: Kommt ein System in Runde 37 an, ein ande
 in 39, startet das erste zwei Runden später. Bis zum Start bleiben diese Schiffe in
 der Garnison und verteidigen das System; für andere Sendungen sind sie aber
 vorgemerkt und nicht mehr verfügbar. Gestartet wird automatisch in der richtigen
-Runde. Geplante Starts stehen im Reiter **Flotten** mit Start- und Ankunftsrunde und
-lassen sich stornieren, solange die Runde offen ist; **Letzten Befehlschritt
+Runde. Auf der Karte führt bis dahin eine blasse gestrichelte Linie von der Quelle zum Ziel, mit einem Abzeichen
+für Schiffe und Startrunde („25 · ab R32“). Geplante Starts stehen außerdem im Reiter **Flotten** mit Start- und
+Ankunftsrunde und lassen sich stornieren, solange die Runde offen ist; **Letzten Befehlschritt
 zurücknehmen** nimmt auch einen ganzen gemeinsamen Angriff zurück.
 
 In erweiterten Partien macht auch ein System mit, zu dem gar keine Sternenstraße führt: Es fliegt durch Deep Space,

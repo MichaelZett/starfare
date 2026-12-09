@@ -277,6 +277,8 @@ Systems mentioned in a report carry a gold marker on the map. Select a report
 entry to centre the map on it, or select the marker to return to its report
 entry.
 Production relocations appear as purple dashed connections with their amount.
+Later starts of a joint attack appear as pale dashed lanes from source to target with a badge of their ships
+and start round ("25 · ab R32") until they launch (`MapRenderer.renderPlannedDeparture`).
 Drag one of your systems onto another system to create or replace a relocation;
 the dialog limits the amount to the available routing capacity.
 System details and the send dialog show incoming transfers immediately after
