@@ -170,8 +170,8 @@ public interface GameService {
     java.util.Optional<RoutePreview> deepSpaceFor(GameId id, int player, int from, int to);
 
     /**
-     * Round in which a fleet sent now from each own system would reach the target, along the same routes the
-     * game uses for orders; systems that cannot reach it are left out.
+     * Round in which a fleet sent now from each own system would reach the target in a joint attack: only direct
+     * flights, without a stop on the way; systems that cannot reach it so are left out.
      */
     java.util.Map<Integer, Integer> arrivalTurnsTo(GameId id, int player, int target);
     /** The own systems of {@link #arrivalTurnsTo} that no star road connects: they join through Deep Space. */

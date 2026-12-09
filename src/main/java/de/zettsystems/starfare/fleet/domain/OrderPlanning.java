@@ -32,15 +32,16 @@ public final class OrderPlanning {
     }
 
     /**
-     * The arrival round of every source; empty when one of them reaches the target by no way. A source the star roads
-     * do not reach flies through Deep Space (User 04.12.2026) and lands in {@code deepSpace}.
+     * The arrival round of every source; empty when one of them has no direct flight to the target
+     * ({@link Routes#jointFlight}). A source the star roads do not reach flies through Deep Space (User 04.12.2026)
+     * and lands in {@code deepSpace}.
      */
     private static Optional<Map<Integer, Integer>> arrivals(GameState state, int player, int target,
                                                             List<FleetDispatch> dispatches, java.util.Set<Integer> deepSpace) {
         Map<Integer, Integer> arrivals = new HashMap<>();
         for (FleetDispatch dispatch : dispatches) {
             Optional<Integer> rounds = dispatch.sourceId() == target ? Optional.empty()
-                    : Routes.roadOrDeepSpace(state, player, dispatch.sourceId(), target).map(RoutePreview::rounds);
+                    : Routes.jointFlight(state, player, dispatch.sourceId(), target).map(RoutePreview::rounds);
             if (rounds.isEmpty()) { return Optional.empty(); }
             arrivals.put(dispatch.sourceId(), state.turn() + rounds.orElseThrow());
             if (Routes.onlyDeepSpace(state, player, dispatch.sourceId(), target)) { deepSpace.add(dispatch.sourceId()); }

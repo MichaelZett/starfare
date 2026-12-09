@@ -6,6 +6,15 @@ Alle nennenswerten Änderungen an Starfare. Format nach
 `## Unreleased` in `## <appVersion> - <Datum>` umbenannt; der Release-Job
 verwendet diesen Abschnitt als Release-Notes und bricht ohne ihn ab.
 
+## Unreleased
+
+- **Gemeinsamer Angriff nur mit Direktflügen:** In erweiterten Partien bieten sich als Quellen nur noch Systeme an,
+  die das Ziel ohne Zwischenhalt erreichen, und wie bisher Systeme ohne Sternstraße über Deep Space. Ein System, das
+  nur über eine Station hinkommt, bekommt kein Rundenabzeichen mehr. Bisher bestimmte so ein Umweg die gemeinsame
+  Ankunft: Alle anderen Quellen warteten Runden lang, die Flotte des Umwegs stand eine Runde an der Station und
+  kämpfte dort mit. Verlege die Schiffe besser erst an ein näheres System. Bereits geplante Angriffe laufen wie
+  geplant weiter.
+
 ## 0.7.2 - 2026-12-07
 
 - **Weniger Anfragen je Klick:** Ein Klick auf ein System, ein Reiterwechsel, ein Rechtsklick, das Öffnen des

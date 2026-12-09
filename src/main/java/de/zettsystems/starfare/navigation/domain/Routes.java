@@ -55,14 +55,17 @@ public final class Routes {
     }
 
     /**
-     * The way a source of a joint attack takes (User 04.12.2026): the star roads, and Deep Space where no road leads
-     * there.
+     * The way a source of a joint attack takes: a direct flight. That is a star road without a stop, or Deep Space
+     * where no road leads there (User 04.12.2026). A source whose road needs a stop is not offered: its ships are
+     * better moved closer first, and a stop costs a round in which the fleet waits at the station (User 09.12.2026).
      */
-    public static Optional<RoutePreview> roadOrDeepSpace(GameState state, int owner, int from, int to) {
-        return plan(state, owner, from, to).or(() -> deepSpace(state, owner, from, to));
+    public static Optional<RoutePreview> jointFlight(GameState state, int owner, int from, int to) {
+        Optional<RoutePreview> road = plan(state, owner, from, to);
+        if (road.isPresent()) { return road.filter(route -> route.systems().size() == 2); }
+        return deepSpace(state, owner, from, to);
     }
 
-    /** Whether {@link #roadOrDeepSpace} goes through Deep Space. */
+    /** Whether {@link #jointFlight} goes through Deep Space. */
     public static boolean onlyDeepSpace(GameState state, int owner, int from, int to) {
         return plan(state, owner, from, to).isEmpty() && deepSpace(state, owner, from, to).isPresent();
     }

@@ -5,6 +5,7 @@ import de.zettsystems.starfare.combat.application.DefaultCombatService;
 import de.zettsystems.starfare.fleet.application.DefaultFleetService;
 import de.zettsystems.starfare.fleet.domain.OrderPlanning;
 import de.zettsystems.starfare.fleet.values.FleetDispatch;
+import de.zettsystems.starfare.fleet.values.ScheduledDeparture;
 import de.zettsystems.starfare.game.domain.GameState;
 import de.zettsystems.starfare.game.values.Fleet;
 import de.zettsystems.starfare.game.values.Player;
@@ -152,16 +153,15 @@ class JointDeparturesTest {
         GameState extended = NavigationStates.running();
         int beta = 2;
         int delta = 4;
-        int alphaRounds = Routes.plan(extended, 1, 1, delta).orElseThrow().rounds();
         int betaRounds = Routes.plan(extended, 1, beta, delta).orElseThrow().rounds();
-        assertThat(alphaRounds).isGreaterThan(betaRounds);
-        assertThat(OrderPlanning.jointAttack(extended, 1, delta, List.of(new FleetDispatch(1, 10), new FleetDispatch(beta, 5))))
-                .isTrue();
-        assertThat(extended.scheduledDepartures()).singleElement()
-                .matches(departure -> departure.departureTurn() == extended.turn() + alphaRounds - betaRounds);
+        // Planned before joint attacks took only direct flights (0.7.3): Beta reaches Delta only with a stop at Gamma.
+        assertThat(Routes.jointFlight(extended, 1, beta, delta)).isEmpty();
+        int start = extended.turn() + 2;
+        extended.replaceDepartures(1, List.of(new ScheduledDeparture(1, beta, delta, 5,
+                start, start + betaRounds, null, null)));
         // The only station between Beta and Delta changes hands.
         extended.updateSystem(3, system -> system.captureBy(2, 1));
-        for (int round = 0; round < alphaRounds - betaRounds; round++) { extended.nextTurn(); }
+        while (extended.turn() < start) { extended.nextTurn(); }
 
         new JointDepartures(fleets, reports).launchDue(extended);
 

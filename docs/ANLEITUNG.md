@@ -283,8 +283,9 @@ Befehlsrücknahme.
 Klickst du auf der Karte ein fremdes System oder eine eigene fliegende Flotte an,
 zeigt jedes eigene System mit freien Schiffen links ein Abzeichen mit der Runde,
 in der eine jetzt gesendete Flotte dort ankäme, und seinen freien Schiffen (`R14 · 8`). Gerechnet wird über
-dieselben Routen wie beim Senden, in erweiterten Partien also mit Reichweite und
-Zwischenhalten; Systeme ohne Weg dorthin bekommen kein Abzeichen.
+dieselben Routen wie beim Senden. In erweiterten Partien zählen aber nur Direktflüge: Ein System, das das Ziel nur
+mit Zwischenhalt an einer Station erreicht, bekommt kein Abzeichen. Verlege seine Schiffe erst an ein näheres
+System und greif von dort an. Auch Systeme ohne Weg dorthin bekommen kein Abzeichen.
 
 Gibt es schon eine Ankunft, nach der du dich richten kannst, vergleichen die
 Abzeichen zunächst damit: bei einer gewählten Flotte ihre Ankunft, bei einem
@@ -325,9 +326,9 @@ Runde. Geplante Starts stehen im Reiter **Flotten** mit Start- und Ankunftsrunde
 lassen sich stornieren, solange die Runde offen ist; **Letzten Befehlschritt
 zurücknehmen** nimmt auch einen ganzen gemeinsamen Angriff zurück.
 
-In erweiterten Partien macht auch ein System mit, zu dem keine Sternenstraße führt: Es fliegt durch Deep Space, mit
-doppelter Reisezeit. Sein Abzeichen hat einen pinken Ring, und der Plan nennt es „· über Deep Space“. Diese Wahl gilt
-bis zum Start; reißt dagegen die Straße eines Systems ab, das über sie geplant war, entfällt sein Start wie unten.
+In erweiterten Partien macht auch ein System mit, zu dem gar keine Sternenstraße führt: Es fliegt durch Deep Space,
+mit doppelter Reisezeit. Sein Abzeichen hat einen pinken Ring, und der Plan nennt es „· über Deep Space“. Diese Wahl
+gilt bis zum Start; reißt dagegen die Straße eines Systems ab, das über sie geplant war, entfällt sein Start wie unten.
 
 Ändert sich bis zum Start etwas, steht es im Rundenbericht:
 

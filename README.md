@@ -112,7 +112,8 @@ limit stay Classic-only.
   Deep Space straight and in pink, from the send preview to the queued order and the fleet in flight.
   Relocations (checkbox) and joint attacks (sources without a road) fly through Deep Space as well; computers use it
   where no star road leads to a rival, to bring docked fleets home and for raids on the hinterland. Like every
-  fleet in flight it is invisible to other players. The values are starting values to be
+  fleet in flight it is invisible to other players. A joint attack offers only direct flights: a source whose road
+  needs a stop at a station is left out (`Routes.jointFlight`), its ships are better moved closer first. The values are starting values to be
   tried out and live in `FlightRules` (`RANGE_FACTOR`, `DEEP_SPACE_SLOWDOWN`); the order
   carries `deepSpace`, the journey a single Deep Space leg.
 - **Alliances.** Unanimous alliance groups with a fixed notice period of three rounds;

@@ -78,11 +78,26 @@ class NavigationIntegrationTest extends AbstractIntegrationTest {
         assertThat(view.systems().get(1).industry()).isNull(); assertThat(ArrivalPreview.from(view)).isEmpty();
         assertThat(registry.readState(id, GameState::toSnapshot)).isEqualTo(before);
     }
+    @Test void aJointAttackOffersOnlyDirectFlights() {
+        GameState state = NavigationStates.running(); GameId id = save(state);
+        int turn = registry.readState(id, GameState::turn);
+        assertThat(games.routeFor(id, 1, 1, 4).orElseThrow().systems()).as("Alpha reaches Delta only with stops").hasSizeGreaterThan(2);
+        var arrivals = games.arrivalTurnsTo(id, 1, 4);
+        assertThat(arrivals).as("only Gamma flies without a stop").containsOnlyKeys(3)
+                .containsEntry(3, turn + games.routeFor(id, 1, 3, 4).orElseThrow().rounds());
+        assertThat(games.deepSpaceSourcesTo(id, 1, 4)).as("star roads reach it").isEmpty();
+        var dispatches = List.of(new de.zettsystems.starfare.fleet.values.FleetDispatch(1, 10),
+                new de.zettsystems.starfare.fleet.values.FleetDispatch(3, 1));
+        var before = registry.readState(id, GameState::toSnapshot);
+        assertThat(games.planJointAttack(id, 1, turn, 4, dispatches)).as("a source with stops is refused").isFalse();
+        assertThat(registry.readState(id, GameState::toSnapshot)).isEqualTo(before);
+        assertThat(games.planJointAttack(id, 1, turn, 4, List.of(dispatches.getLast()))).isTrue();
+    }
     @Test void arrivalRoundsAtATargetFollowTheRoutesOfTheOwnSystems() {
         GameState state = NavigationStates.running(); GameId id = save(state);
         int turn = registry.readState(id, GameState::turn);
         var arrivals = games.arrivalTurnsTo(id, 1, 4);
-        assertThat(arrivals).containsEntry(1, turn + 8).doesNotContainKey(4);
+        assertThat(arrivals).doesNotContainKey(4).doesNotContainKey(1);
         arrivals.forEach((source, arrival) ->
                 assertThat(arrival).isEqualTo(turn + games.routeFor(id, 1, source, 4).orElseThrow().rounds()));
         assertThat(games.deepSpaceSourcesTo(id, 1, 4)).as("star roads reach it").isEmpty();

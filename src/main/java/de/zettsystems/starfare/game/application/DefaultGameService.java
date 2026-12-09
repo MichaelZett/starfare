@@ -671,8 +671,8 @@ public class DefaultGameService implements GameService {
             Map<Integer, Integer> arrivals = new java.util.HashMap<>();
             for (StarSystem system : state.systems()) {
                 if (Objects.equals(system.ownerId(), player) && system.id() != target) {
-                    // A source the star roads do not reach joins through Deep Space (User 04.12.2026).
-                    Routes.roadOrDeepSpace(state, player, system.id(), target)
+                    // Only direct flights: no stop on the way (User 09.12.2026), Deep Space without a road (04.12.2026).
+                    Routes.jointFlight(state, player, system.id(), target)
                             .ifPresent(route -> arrivals.put(system.id(), state.turn() + route.rounds()));
                 }
             }
