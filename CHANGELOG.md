@@ -6,7 +6,7 @@ Alle nennenswerten Änderungen an Starfare. Format nach
 `## Unreleased` in `## <appVersion> - <Datum>` umbenannt; der Release-Job
 verwendet diesen Abschnitt als Release-Notes und bricht ohne ihn ab.
 
-## Unreleased
+## 0.7.3 - 2026-12-10
 
 - **Gemeinsamer Angriff nur mit Direktflügen:** In erweiterten Partien bieten sich als Quellen nur noch Systeme an,
   die das Ziel ohne Zwischenhalt erreichen, und wie bisher Systeme ohne Sternstraße über Deep Space. Ein System, das
