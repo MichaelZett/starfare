@@ -190,32 +190,42 @@ final class MapRenderer {
      * (User 09.12.2026). Starts planned before 0.7.3 may still need stops and follow their road.
      */
     private static void renderPlannedDeparture(Div map, PlannedDeparture departure, Inputs in) {
-        List<Integer> path = List.of(departure.fromSystemId(), departure.toSystemId());
-        boolean limited = in.view().systems().stream().anyMatch(system -> system.industry() != null);
-        if (limited && !departure.deepSpace()) {
-            var route = in.game().routeFor(in.gameId(), in.playerId(), departure.fromSystemId(), departure.toSystemId());
-            if (route.isEmpty()) { return; }
-            path = route.orElseThrow().systems();
+        List<Integer> path = departurePath(departure, in);
+        for (int i = 1; i < path.size(); i++) {
+            renderDepartureLeg(map, departure, in, path.get(i - 1), path.get(i), i == 1);
         }
+    }
+
+    /** Source to target; in the extended rules the road, which is empty when none is left. */
+    private static List<Integer> departurePath(PlannedDeparture departure, Inputs in) {
+        List<Integer> direct = List.of(departure.fromSystemId(), departure.toSystemId());
+        boolean limited = in.view().systems().stream().anyMatch(system -> system.industry() != null);
+        if (!limited || departure.deepSpace()) { return direct; }
+        return in.game().routeFor(in.gameId(), in.playerId(), departure.fromSystemId(), departure.toSystemId())
+                .map(de.zettsystems.starfare.navigation.values.RoutePreview::systems).orElse(List.of());
+    }
+
+    /** One leg of a later start; the first carries the badge. */
+    private static void renderDepartureLeg(Div map, PlannedDeparture departure, Inputs in, int fromId, int toId,
+                                           boolean first) {
+        VisibleSystem a = findSystem(in, fromId).orElse(null);
+        VisibleSystem b = findSystem(in, toId).orElse(null);
+        if (a == null || b == null) { return; }
+        double len = Math.hypot(b.x() - a.x(), b.y() - a.y());
+        if (len < 1) { return; }
         String tooltip = I18n.t(UiTexts.MAP_DEPARTURE_LANE_TOOLTIP, departure.fromSystem(), departure.toSystem(),
                 departure.ships(), departure.departureTurn(), departure.arrivalTurn());
-        String key = "departure-" + departure.fromSystemId() + "-" + departure.toSystemId() + "-" + departure.departureTurn();
-        for (int i = 1; i < path.size(); i++) {
-            VisibleSystem a = findSystem(in, path.get(i - 1)).orElse(null);
-            VisibleSystem b = findSystem(in, path.get(i)).orElse(null);
-            if (a == null || b == null) { continue; }
-            double len = Math.hypot(b.x() - a.x(), b.y() - a.y());
-            if (len < 1) { continue; }
-            LaneGeometry geom = computeLaneGeometry(a, b, len);
-            String color = departure.deepSpace() ? DEEP_SPACE_COLOR : PLAIN_LANE_COLOR;
-            Div lane = buildLaneDiv(geom, color, tooltip, false);
-            routeData(lane, key + "-" + a.id(), a, b, geom);
-            lane.addClassName(DEPARTURE_LANE_CLASS);
-            if (departure.deepSpace()) { lane.addClassName(DEEP_SPACE_CLASS); }
-            lane.getStyle().set("borderTopColor", color);
-            map.add(lane);
-            if (i == 1) { map.add(departureBadge(departure, tooltip, key + "-" + a.id(), a, b, geom)); }
-        }
+        String key = "departure-" + departure.fromSystemId() + "-" + departure.toSystemId() + "-"
+                + departure.departureTurn() + "-" + a.id();
+        LaneGeometry geom = computeLaneGeometry(a, b, len);
+        String color = departure.deepSpace() ? DEEP_SPACE_COLOR : PLAIN_LANE_COLOR;
+        Div lane = buildLaneDiv(geom, color, tooltip, false);
+        routeData(lane, key, a, b, geom);
+        lane.addClassName(DEPARTURE_LANE_CLASS);
+        if (departure.deepSpace()) { lane.addClassName(DEEP_SPACE_CLASS); }
+        lane.getStyle().set("borderTopColor", color);
+        map.add(lane);
+        if (first) { map.add(departureBadge(departure, tooltip, key, a, b, geom)); }
     }
 
     private static Div departureBadge(PlannedDeparture departure, String tooltip, String key, VisibleSystem a,

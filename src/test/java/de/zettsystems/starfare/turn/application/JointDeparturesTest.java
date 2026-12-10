@@ -156,12 +156,12 @@ class JointDeparturesTest {
         int betaRounds = Routes.plan(extended, 1, beta, delta).orElseThrow().rounds();
         // Planned before joint attacks took only direct flights (0.7.3): Beta reaches Delta only with a stop at Gamma.
         assertThat(Routes.jointFlight(extended, 1, beta, delta)).isEmpty();
-        int start = extended.turn() + 2;
+        int startTurn = extended.turn() + 2;
         extended.replaceDepartures(1, List.of(new ScheduledDeparture(1, beta, delta, 5,
-                start, start + betaRounds, null, null)));
+                startTurn, startTurn + betaRounds, null, null)));
         // The only station between Beta and Delta changes hands.
         extended.updateSystem(3, system -> system.captureBy(2, 1));
-        while (extended.turn() < start) { extended.nextTurn(); }
+        while (extended.turn() < startTurn) { extended.nextTurn(); }
 
         new JointDepartures(fleets, reports).launchDue(extended);
 
