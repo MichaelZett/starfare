@@ -1,5 +1,6 @@
 package de.zettsystems.starfare.game.ui;
 
+import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.details.Details;
@@ -146,6 +147,9 @@ final class FleetAndOrdersPanel extends VerticalLayout {
     private final VerticalLayout relocationCards = page();
     private final List<TextField> routeFilters = new java.util.ArrayList<>();
     private @Nullable Object lastDetails;
+    private boolean lastTargetSelectionActive;
+    /** What {@link #systemActions(VisibleSystem, boolean)} put on the details page, swapped alone when only the target selection changes. */
+    private final List<Component> systemActions = new java.util.ArrayList<>();
     private boolean fleetArrivalsOpened;
     private final java.util.Set<Integer> openedFleetDetails = new java.util.HashSet<>();
     private final java.util.Set<Integer> expandedFleetRoutes = new java.util.HashSet<>();
@@ -239,13 +243,17 @@ final class FleetAndOrdersPanel extends VerticalLayout {
         Object details = java.util.Arrays.asList(gameId, selectedSystem, fleetId, view.ownFleets(), view.plannedOrders(),
                 view.empire(),
                 view.waitingFleetIds(), view.standingOrders(), view.turn(), industryLocked, view.roundStatus(), readOnly,
-                walkthrough != null, targetSelectionActive,
+                walkthrough != null,
                 selectedSystem != null && isBattlePending(selectedSystem.id()));
         if (!details.equals(lastDetails)) {
             renderDetails(view, targetSelectionActive);
             parkProductionEditor();
             lastDetails = details;
+        } else if (targetSelectionActive != lastTargetSelectionActive && selectedSystem != null) {
+            // Choosing a target only swaps the actions for the hint and cancel (probe 10.12.2026: 80 nodes rebuilt).
+            replaceSystemActions(selectedSystem, targetSelectionActive);
         }
+        lastTargetSelectionActive = targetSelectionActive;
         Object reportState = java.util.Arrays.asList(report, battlePresentationEnabled, walkthrough,
                 report == null ? List.of() : pendingBattleIndices(report.events()));
         if (!reportState.equals(lastReport)) { renderReport(view); lastReport = reportState; }
@@ -359,6 +367,7 @@ final class FleetAndOrdersPanel extends VerticalLayout {
 
     private void renderDetails(PlayerViewState view, boolean targetSelectionActive) {
         detailsPage.removeAll();
+        systemActions.clear();
         detailsPage.add(jointPlanHolder);
         if (selectedSystem != null) {
             VisibleSystem system = selectedSystem;
@@ -418,7 +427,8 @@ final class FleetAndOrdersPanel extends VerticalLayout {
         var owner = detail(I18n.t(UiTexts.MAP_SIDEBAR_OWNER), ownerName(view, system.ownerId()));
         owner.addClassName("system-details-owner");
         detailsPage.add(heading, owner, systemHeaderMetrics(system, ProductionFlow.at(system.id(), view.standingOrders())));
-        renderSystemActions(system, targetSelectionActive);
+        systemActions.addAll(systemActions(system, targetSelectionActive));
+        systemActions.forEach(detailsPage::add);
         renderExtendedHints(system);
         renderSystemTransfers(view, system);
         VerticalLayout operations = page();
@@ -506,20 +516,35 @@ final class FleetAndOrdersPanel extends VerticalLayout {
         return metrics;
     }
 
-    private void renderSystemActions(VisibleSystem system, boolean targetSelectionActive) {
+    /**
+     * Swaps the actions of the shown system in place. Without actions (read only, no ships) the target selection
+     * changes nothing there; the walkthrough lock comes along unchanged.
+     */
+    private void replaceSystemActions(VisibleSystem system, boolean targetSelectionActive) {
+        if (systemActions.isEmpty()) { return; }
+        int index = detailsPage.indexOf(systemActions.getFirst());
+        systemActions.forEach(detailsPage::remove);
+        systemActions.clear();
+        systemActions.addAll(systemActions(system, targetSelectionActive));
+        for (Component action : systemActions) { detailsPage.addComponentAtIndex(index++, action); }
+    }
+
+    private List<Component> systemActions(VisibleSystem system, boolean targetSelectionActive) {
+        List<Component> parts = new java.util.ArrayList<>();
         if (walkthrough != null && system.availableShips() != null) {
             Paragraph locked = new Paragraph(I18n.t(UiTexts.ROUND_WALKTHROUGH_HINT));
             locked.addClassName("round-walkthrough-locked");
-            detailsPage.add(locked);
+            parts.add(locked);
         }
         if (readOnly || system.availableShips() == null) {
-            return;
+            return parts;
         }
         if (targetSelectionActive) {
             Button cancel = new Button(I18n.t(UiTexts.MAP_TARGET_SELECTION_CANCEL), _ -> onTargetSelectionCancelled.run());
             cancel.addThemeVariants(ButtonVariant.SMALL, ButtonVariant.TERTIARY);
-            detailsPage.add(new Paragraph(I18n.t(UiTexts.MAP_TARGET_SELECTION_HINT)), cancel);
-            return;
+            parts.add(new Paragraph(I18n.t(UiTexts.MAP_TARGET_SELECTION_HINT)));
+            parts.add(cancel);
+            return parts;
         }
         HorizontalLayout actions = new HorizontalLayout();
         actions.addClassName("system-details-actions");
@@ -529,7 +554,8 @@ final class FleetAndOrdersPanel extends VerticalLayout {
                 _ -> onRelocationTargetSelection.accept(system));
         relocate.addThemeVariants(ButtonVariant.SMALL, ButtonVariant.TERTIARY);
         actions.add(sendFleet, relocate);
-        detailsPage.add(actions);
+        parts.add(actions);
+        return parts;
     }
 
     private void renderIndustry(PlayerViewState view, VisibleSystem system) {

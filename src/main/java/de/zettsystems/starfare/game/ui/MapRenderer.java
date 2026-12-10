@@ -1,5 +1,6 @@
 package de.zettsystems.starfare.game.ui;
 
+import com.vaadin.flow.component.ComponentUtil;
 import com.vaadin.flow.component.contextmenu.ContextMenu;
 import com.vaadin.flow.component.dnd.DragSource;
 import com.vaadin.flow.component.dnd.DropTarget;
@@ -42,6 +43,9 @@ final class MapRenderer {
     private static final String JOINT_SOURCE_CLASS = "sys-joint-source";
     private static final String JOINT_SEND_CLASS = "sys-joint-send";
     private static final String JOINT_HINT_CLASS = "sys-joint-hint";
+    private static final String SELECTED_CLASS = "sys-selected";
+    private static final String CLICKABLE_CLASS = "sys-clickable";
+    private static final String TARGET_CLASS = "sys-target";
 
     private MapRenderer() {
     }
@@ -77,9 +81,8 @@ final class MapRenderer {
     /** Draws the whole map anew; returns the system dots by system id for {@link #renderJoint}. */
     static Map<Integer, Div> render(Div map, Inputs in) {
         map.removeAll();
-        var range = in.range();
-        VisibleSystem source = in.selectedFrom();
-        if (range != null && source != null) { map.add(RangeOverlay.circle(source, range, in.systems())); }
+        var circle = rangeCircle(in);
+        if (circle != null) { map.add(circle); }
         Map<Integer, Div> dots = new java.util.LinkedHashMap<>();
         for (VisibleSystem sys : in.systems()) {
             Div dot = buildSystemDot(sys, in);
@@ -368,13 +371,11 @@ final class MapRenderer {
         if (in.playerId() < 0) {
             return;
         }
-        if (target.fullyVisible() && Objects.equals(target.ownerId(), in.playerId())) {
+        // The drag hint in the tooltip comes from markSelection, which runs for every dot that gets here.
+        if (offersRelocationDrag(target, in)) {
             DragSource<Div> source = DragSource.create(dot);
             source.setDragData(target);
             dot.addClassName("sys-relocation-source");
-            dot.getElement().setProperty(HtmlAttributes.TITLE,
-                    dot.getElement().getProperty(HtmlAttributes.TITLE) + " — "
-                            + I18n.t(UiTexts.MAP_HINT_DRAG_RELOCATION));
         }
         DropTarget<Div> dropTarget = DropTarget.create(dot);
         dropTarget.addDropListener(event -> event.getDragData()
@@ -558,6 +559,17 @@ final class MapRenderer {
         dot.getElement().appendChild(stat("sys-garrison", (estimated ? "~" : "") + garrison));
         String production = productionLabel(sys);
         if (!production.isEmpty()) { dot.getElement().appendChild(stat("sys-production", production)); }
+        labelForScreenReaders(dot, sys);
+    }
+
+    /** The aria label of {@link #label}; a reach mark replaces it while a source is chosen. */
+    private static void labelForScreenReaders(Div dot, VisibleSystem sys) {
+        Integer garrison = sys.garrison();
+        if (garrison == null) {
+            dot.getElement().removeAttribute(HtmlAttributes.ARIA_LABEL);
+            return;
+        }
+        boolean estimated = sys.garrisonEstimated() && !sys.fullyVisible();
         dot.getElement().setAttribute(HtmlAttributes.ARIA_LABEL, ariaLabel(sys, garrison, estimated));
     }
 
@@ -600,26 +612,74 @@ final class MapRenderer {
     }
 
     private static void attachSystemInteraction(Div dot, VisibleSystem sys, Inputs in) {
-        VisibleSystem selected = in.selectedFrom();
-        boolean isSelected = selected != null && selected.id() == sys.id();
-        if (isSelected) {
-            dot.addClassName("sys-selected");
-        }
-
-        dot.addClassName(selected == null ? "sys-clickable" : "sys-target");
-        String hint = I18n.t(selected == null ? UiTexts.MAP_HINT_INSPECT_SYSTEM : UiTexts.MAP_HINT_PICK_TARGET);
-        var range = in.range();
-        if (selected != null && range != null && !isSelected && range.targets().containsKey(sys.id())) {
-            hint = RangeOverlay.markTarget(dot, range.target(sys.id())) + " — " + hint;
-        }
-        dot.getElement().setProperty(HtmlAttributes.TITLE, UiMapper.systemTooltip(sys, in.view().turn()) + " — " + hint);
+        markSelection(dot, sys, in);
         KeyboardActions.enable(dot);
-        dot.addClickListener(_ -> clickSystem(sys, in));
+        // The choice of a source changes without a new dot (renderSelection), so the click reads the latest inputs.
+        dot.addClickListener(_ -> clickSystem(sys, latest(dot, in)));
         if (!in.observer() && in.playerId() >= 0 && sys.fullyVisible()) {
             dot.getElement().addEventListener("contextmenu", _ -> in.onSelectSource().accept(sys))
                     .addEventData("event.preventDefault()")
                     .addEventData(STOP_PROPAGATION);
         }
+    }
+
+    /**
+     * What the choice of a source changes at a dot: classes, tooltip and the reach mark of a target. Drawn with the dot
+     * and alone again by {@link #renderSelection}, which first takes back what an earlier choice set.
+     */
+    private static void markSelection(Div dot, VisibleSystem sys, Inputs in) {
+        VisibleSystem selected = in.selectedFrom();
+        boolean isSelected = selected != null && selected.id() == sys.id();
+        // Switched, not removed and added, so an unchanged class sends nothing.
+        dot.setClassName(SELECTED_CLASS, isSelected);
+        dot.setClassName(CLICKABLE_CLASS, selected == null);
+        dot.setClassName(TARGET_CLASS, selected != null);
+        String hint = I18n.t(selected == null ? UiTexts.MAP_HINT_INSPECT_SYSTEM : UiTexts.MAP_HINT_PICK_TARGET);
+        var range = in.range();
+        if (selected != null && range != null && !isSelected && range.targets().containsKey(sys.id())) {
+            hint = RangeOverlay.markTarget(dot, range.target(sys.id())) + " — " + hint;
+        }
+        String title = UiMapper.systemTooltip(sys, in.view().turn()) + " — " + hint;
+        if (offersRelocationDrag(sys, in)) { title += " — " + I18n.t(UiTexts.MAP_HINT_DRAG_RELOCATION); }
+        dot.getElement().setProperty(HtmlAttributes.TITLE, title);
+    }
+
+    /**
+     * Only the choice of a source anew: the range circle and the marks of {@link #markSelection} at the dots of the last
+     * {@link #render}. Choosing or dropping a source changes nothing else, yet redrawing the whole map sent 85 to 93 KB
+     * and rebuilt 144 nodes per choice on a large galaxy (probe 10.12.2026).
+     *
+     * @param dots the dots of the last {@link #render} by system id
+     */
+    static void renderSelection(Div map, Map<Integer, Div> dots, Inputs in) {
+        map.getChildren().filter(child -> child.hasClassName(RangeOverlay.CIRCLE_CLASS)).toList().forEach(map::remove);
+        var circle = rangeCircle(in);
+        if (circle != null) { map.addComponentAtIndex(0, circle); }
+        for (VisibleSystem sys : in.systems()) {
+            Div dot = dots.get(sys.id());
+            // A pending battle conceals the system and offers no interaction, so it carries no selection marks.
+            if (dot == null || in.pendingBattleSystemIds().contains(sys.id())) { continue; }
+            RangeOverlay.unmarkTarget(dot);
+            labelForScreenReaders(dot, sys);
+            markSelection(dot, sys, in);
+        }
+    }
+
+    private static com.vaadin.flow.component.@Nullable Component rangeCircle(Inputs in) {
+        var range = in.range();
+        VisibleSystem source = in.selectedFrom();
+        return range != null && source != null ? RangeOverlay.circle(source, range, in.systems()) : null;
+    }
+
+    /** Keeps the inputs of the last render at the map for handlers of dots drawn before. */
+    static void remember(Div map, Inputs in) { ComponentUtil.setData(map, Inputs.class, in); }
+
+    private static Inputs latest(Div dot, Inputs drawn) {
+        return dot.getParent().map(map -> ComponentUtil.getData(map, Inputs.class)).orElse(drawn);
+    }
+
+    private static boolean offersRelocationDrag(VisibleSystem sys, Inputs in) {
+        return !in.observer() && in.playerId() >= 0 && sys.fullyVisible() && Objects.equals(sys.ownerId(), in.playerId());
     }
 
     private static void clickSystem(VisibleSystem sys, Inputs in) {

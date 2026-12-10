@@ -18,6 +18,10 @@ verwendet diesen Abschnitt als Release-Notes und bricht ohne ihn ab.
   Karte, als blasse gestrichelte Linie von der Quelle zum Ziel mit einem Abzeichen für Schiffe und Startrunde
   („25 · ab R32“). Bisher sah man nur reservierte Schiffe in der Garnison und den Eintrag im Reiter Flotten; der
   Angriff war auf der Karte erst zu erkennen, wenn alle Teile flogen.
+- **Schnellere Wahl der Quelle:** Wählt man ein System als Quelle (Rechtsklick, „Flotte senden“, „Verlegung
+  anlegen“) oder bricht die Wahl ab, werden nur noch Reichweite, Zielmarken und die Aktionen in den Details
+  ausgetauscht. Bisher wurden die ganze Karte und die Detailseite neu aufgebaut. Auf einer großen Karte sinkt die
+  Antwort damit von 85–93 KB auf 15–18 KB, und statt 144 Elementen entstehen nur noch 5 neu.
 
 ## 0.7.2 - 2026-12-07
 

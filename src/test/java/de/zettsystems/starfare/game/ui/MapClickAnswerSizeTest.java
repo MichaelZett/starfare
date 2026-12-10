@@ -1,6 +1,8 @@
 package de.zettsystems.starfare.game.ui;
 
+import com.vaadin.browserless.ComponentTester;
 import com.vaadin.flow.component.ClickEvent;
+import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.ComponentUtil;
 import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.html.Div;
@@ -46,7 +48,44 @@ class MapClickAnswerSizeTest extends AbstractMapJourneyTest {
         assertThat(find(Div.class).withClassName("sys-arrival").all()).as("the new target's arrival badges").isNotEmpty();
     }
 
+    /**
+     * Choosing or dropping a source only swaps the selection marks on the dots and the actions in the details (0.7.3);
+     * before, the whole map and the details went out again: 85 to 93 KB with 144 nodes rebuilt per choice.
+     */
+    @Test
+    void choosingASourceSendsOnlyTheSelectionMarks() {
+        email = loginAsNewPlayer("Budget");
+        account = String.valueOf(accounts.findByEmail(email).orElseThrow().id());
+        var setup = GameSetup.defaults().seatPlayers(1, 3).chooseGalaxy(GalaxySize.LARGE.systems(), GalaxyLayout.EVEN)
+                .selectRuleset(RulesetRef.EXTENDED);
+        id = games.newGame(setup, account, "Budget");
+        player = games.joinGame(id, account, "P", "E").orElseThrow();
+        assertThat(games.startGame(id)).isTrue();
+        reviewGames.startSeen(id, account);
+        openMap();
+        UI ui = UI.getCurrent();
+        var home = view().systems().stream().filter(system -> Objects.equals(system.ownerId(), player)).findFirst().orElseThrow();
+        click(mapSystem(home.name()));
+        answer(ui);
+
+        new Dom(mapSystem(home.name())).fireDomEvent("contextmenu");
+        assertThat(answer(ui)).as("source chosen").isLessThan(30_000);
+        assertThat(find(Div.class).withClassName("sys-selected").all()).as("the chosen source").hasSize(1);
+        assertThat(find(Div.class).withClassName("map-range-circle").all()).as("its range").hasSize(1);
+        new Dom(mapSystem(home.name())).fireDomEvent("contextmenu");
+        assertThat(answer(ui)).as("source dropped").isLessThan(30_000);
+        assertThat(find(Div.class).withClassName("sys-selected").all()).as("no source").isEmpty();
+        assertThat(find(Div.class).withClassName("sys-target").all()).as("no targets").isEmpty();
+        assertThat(find(Div.class).withClassName("map-range-circle").all()).as("no range").isEmpty();
+    }
+
     private static void click(Div dot) { ComponentUtil.fireEvent(dot, new ClickEvent<>(dot)); }
+
+    /** A DOM event without the round trip of the tester, which would clear the changes before they are measured. */
+    private static final class Dom extends ComponentTester<Component> {
+        Dom(Component component) { super(component); }
+        @Override protected void fireDomEvent(String type) { super.fireDomEvent(type); }
+    }
 
     /** Size of the answer the browser would receive now; writing it also clears the pending changes. */
     private static int answer(UI ui) {

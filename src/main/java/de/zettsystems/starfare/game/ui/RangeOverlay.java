@@ -17,12 +17,17 @@ import java.util.Locale;
 final class RangeOverlay {
     /** Room for the dashed marker around a target: outline width plus offset, and one pixel of air. */
     private static final double TARGET_CLEARANCE = 6;
+    static final String CIRCLE_CLASS = "map-range-circle";
+    private static final String REACH = "data-reach";
+    private static final String OUTLINE = "outline";
+    private static final String OUTLINE_OFFSET = "outline-offset";
+    private static final String OPACITY = "opacity";
 
     private RangeOverlay() { }
 
     static Div circle(VisibleSystem source, RangeView range, List<VisibleSystem> systems) {
         Div circle = new Div();
-        circle.addClassName("map-range-circle");
+        circle.addClassName(CIRCLE_CLASS);
         circle.getElement().setAttribute("aria-hidden", "true");
         double radius = drawnRadius(source, range, systems);
         circle.getStyle().set("position", "absolute").set("pointer-events", "none").set("z-index", "1")
@@ -53,15 +58,21 @@ final class RangeOverlay {
 
     /** Marks a target by reach and returns the accessible description for its tooltip. */
     static String markTarget(Div dot, RangeView.Target target) {
-        dot.getElement().setAttribute("data-reach", target.reach().name().toLowerCase(Locale.ROOT));
+        dot.getElement().setAttribute(REACH, target.reach().name().toLowerCase(Locale.ROOT));
         switch (target.reach()) {
-            case DIRECT -> dot.getStyle().set("outline", "2px solid rgba(128, 208, 255, .85)").set("outline-offset", "3px");
-            case STATIONS -> dot.getStyle().set("outline", "2px dashed #e0b84a").set("outline-offset", "3px");
-            case NONE -> dot.getStyle().set("opacity", ".45");
+            case DIRECT -> dot.getStyle().set(OUTLINE, "2px solid rgba(128, 208, 255, .85)").set(OUTLINE_OFFSET, "3px");
+            case STATIONS -> dot.getStyle().set(OUTLINE, "2px dashed #e0b84a").set(OUTLINE_OFFSET, "3px");
+            case NONE -> dot.getStyle().set(OPACITY, ".45");
         }
         String description = describe(target);
         dot.getElement().setAttribute(HtmlAttributes.ARIA_LABEL, dot.getElement().getText() + " — " + description);
         return description;
+    }
+
+    /** Takes back the reach mark of {@link #markTarget}; the aria label is the caller's to restore. */
+    static void unmarkTarget(Div dot) {
+        dot.getElement().removeAttribute(REACH);
+        dot.getStyle().remove(OUTLINE).remove(OUTLINE_OFFSET).remove(OPACITY);
     }
 
     static String describe(RangeView.Target target) {

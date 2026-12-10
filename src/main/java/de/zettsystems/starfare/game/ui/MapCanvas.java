@@ -17,6 +17,7 @@ final class MapCanvas extends Div {
     private String viewportKey = "";
     private GalaxyExtent extent = GalaxyExtent.LEGACY;
     private Object lastRender = "";
+    private Object lastSelection = "";
     private @org.jspecify.annotations.Nullable JointArrival lastJoint;
     private java.util.Map<Integer, Div> dots = java.util.Map.of();
     private java.util.List<de.zettsystems.starfare.game.values.VisibleSystem> ownSystems = java.util.List.of();
@@ -52,13 +53,19 @@ final class MapCanvas extends Div {
         if (!inputs.view().extent().equals(extent)) { size(inputs.view().extent()); }
         ownSystems = inputs.systems().stream()
                 .filter(system -> java.util.Objects.equals(system.ownerId(), inputs.playerId())).toList();
+        MapRenderer.remember(map, inputs);
         Object rendering = java.util.Arrays.asList(inputs.systems(), inputs.view().ownFleets(),
                 inputs.view().plannedOrders(), inputs.view().plannedDepartures(), inputs.view().standingOrders(), inputs.view().waitingFleetIds(),
-                inputs.view().turn(), inputs.playerId(), inputs.observer(), inputs.selectedFrom(),
-                inputs.relocationTargetSelection(), inputs.highlightedFleetId(), inputs.highlightedStandingOrderId(),
+                inputs.view().turn(), inputs.playerId(), inputs.observer(), inputs.highlightedFleetId(), inputs.highlightedStandingOrderId(),
                 inputs.reportedSystemIds(), inputs.highlightedReportSystemId(), inputs.pendingBattleSystemIds(),
                 java.util.Set.copyOf(inputs.badgesShowingFleetNo()));
+        Object selection = java.util.Arrays.asList(inputs.selectedFrom(), inputs.relocationTargetSelection(), inputs.range());
         if (rendering.equals(lastRender)) {
+            // Only the choice of a source changed: its marks alone (0.7.3).
+            if (!selection.equals(lastSelection)) {
+                lastSelection = selection;
+                MapRenderer.renderSelection(map, dots, inputs);
+            }
             // Only the joint attack changed, for example another target: its marks alone (0.7.0).
             if (!java.util.Objects.equals(inputs.joint(), lastJoint)) {
                 lastJoint = inputs.joint();
@@ -67,6 +74,7 @@ final class MapCanvas extends Div {
             return;
         }
         lastRender = rendering;
+        lastSelection = selection;
         lastJoint = inputs.joint();
         dots = MapRenderer.render(map, inputs);
         map.getElement().executeJs("window.starfareMapGeometry(this)");
