@@ -147,4 +147,20 @@ class SeatsTest extends AbstractIntegrationTest {
 
         assertThat((int) registry.readState(id, state -> state.originalHumanPlayerIds().size())).isEqualTo(2);
     }
+
+    @Test
+    void fallenPlayerWhoResignsOrLeavesIsNotMarkedAsResigned() {
+        GameId id = setupRunningGame(true);
+        registry.writeState(id, state -> {
+            state.systems().stream().filter(s -> Integer.valueOf(1).equals(s.ownerId())).toList()
+                    .forEach(s -> state.updateSystem(s.id(), old -> new StarSystem(old.id(), old.name(),
+                            old.x(), old.y(), 2, old.garrison(), old.productionPerTurn(), old.neutral())));
+            state.fleets().clear();
+            return null;
+        });
+
+        assertThat(game.resignGame(id, 1)).isTrue();
+        assertThat(isJoined(id, 1)).isFalse();
+        assertThat(registry.<Boolean>readState(id, state -> state.resignedSeats().contains(1))).isFalse();
+    }
 }

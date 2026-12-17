@@ -333,6 +333,29 @@ class StarfareMatchesTest {
         }
 
         @Test
+        void marksAPersonWhoLeftAfterBeingEliminatedAsEliminated() {
+            GameState state = runningGame();
+            state.updateSystem(2, system -> new StarSystem(2, "S2", 1000, 0, 1, 10, 2, false));
+            state.updatePlayer(2, Player::asAi);
+            state.joinedHumanPlayerIds().remove(2);
+            state.endGame(1);
+
+            assertThat(placementOf(state, TWENTY_THREE).departure()).isEqualTo(Departure.ELIMINATED);
+        }
+
+        @Test
+        void keepsAPersonWhoResignedWhileStillHoldingSystemsAsResignedEvenIfAiLosesThem() {
+            GameState state = runningGame();
+            state.resignedSeats().add(2);
+            state.updatePlayer(2, Player::asAi);
+            state.joinedHumanPlayerIds().remove(2);
+            state.updateSystem(2, system -> new StarSystem(2, "S2", 1000, 0, 1, 10, 2, false));
+            state.endGame(1);
+
+            assertThat(placementOf(state, TWENTY_THREE).departure()).isEqualTo(Departure.RESIGNED);
+        }
+
+        @Test
         void keepsAPersonWithAFleetLeftInTheGame() {
             GameState state = runningGame();
             state.updateSystem(2, system -> new StarSystem(2, "S2", 1000, 0, 1, 10, 2, false));

@@ -903,7 +903,7 @@ public class DefaultGameService implements GameService {
             if (!state.joinedHumanPlayerIds().contains(playerId)) {
                 return new SubmitResult(false, TurnResult.REJECTED);
             }
-            if (resign) { state.resignedSeats().add(playerId); }
+            if (resign && !state.fallen(playerId)) { state.resignedSeats().add(playerId); }
             state.updatePlayer(playerId, Player::asAi);
             state.joinedHumanPlayerIds().remove(playerId);
             state.submittedThisTurn().remove(playerId);

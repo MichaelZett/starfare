@@ -948,7 +948,10 @@ public class MainView extends VerticalLayout implements BeforeEnterObserver, Mat
         fleetsPanel.setReportAvailable(currentSeat() >= 0);
         header.setNextVisible(!reviewing && (!observer || game.isAiOnly(gameId)));
         header.setLeaveVisible(!reviewing);
-        header.setResignVisible(!reviewing && !observer && !view.gameOver() && currentSeat() >= 0);
+        boolean fallen = !observer && playerId >= 0
+                && view.systems().stream().noneMatch(system -> Objects.equals(system.ownerId(), playerId))
+                && view.ownFleets().stream().noneMatch(fleet -> fleet.ships() > 0);
+        header.setResignVisible(!reviewing && !observer && !view.gameOver() && currentSeat() >= 0 && !fallen);
         header.setRoundRulesVisible(!reviewing && hostMayChangeRoundRules());
         header.setLeaveText(I18n.t(observer ? UiTexts.MAP_ACTION_LEAVE_OBSERVE : UiTexts.MAP_ACTION_LEAVE));
         header.setEmpireStatsVisible(!observer && pendingBattleSystemIds(view).isEmpty());
