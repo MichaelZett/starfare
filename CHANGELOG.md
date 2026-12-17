@@ -6,6 +6,14 @@ Alle nennenswerten Änderungen an Starfare. Format nach
 `## Unreleased` in `## <appVersion> - <Datum>` umbenannt; der Release-Job
 verwendet diesen Abschnitt als Release-Notes und bricht ohne ihn ab.
 
+## 0.7.4 - 2026-12-17
+
+- **Ausgeschiedene verlassen die Partie als ausgeschieden:** Verlässt ein bereits untergegangenes Reich (ohne
+  Systeme und ohne Flotten) eine laufende Partie, zählt es in der Plattform-Statistik und im Ergebnis als
+  ausgeschieden statt als aufgegeben, und „Aufgeben“ wird im Kartenmenü ausgeblendet. Wer die Partie verlässt,
+  solange er noch Systeme oder Flotten hält, zählt weiter als aufgegeben.
+- **Plattform-Bibliotheken:** Vaadin auf `25.3.10` und `browserless-test` auf `25.3.3` aktualisiert.
+
 ## 0.7.3 - 2026-12-10
 
 - **Gemeinsamer Angriff nur mit Direktflügen:** In erweiterten Partien bieten sich als Quellen nur noch Systeme an,
