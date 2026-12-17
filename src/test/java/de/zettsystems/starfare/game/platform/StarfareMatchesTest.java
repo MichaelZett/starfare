@@ -336,6 +336,7 @@ class StarfareMatchesTest {
         void marksAPersonWhoLeftAfterBeingEliminatedAsEliminated() {
             GameState state = runningGame();
             state.updateSystem(2, system -> new StarSystem(2, "S2", 1000, 0, 1, 10, 2, false));
+            state.fallenDepartedSeats().add(2);
             state.updatePlayer(2, Player::asAi);
             state.joinedHumanPlayerIds().remove(2);
             state.endGame(1);
@@ -344,9 +345,8 @@ class StarfareMatchesTest {
         }
 
         @Test
-        void keepsAPersonWhoResignedWhileStillHoldingSystemsAsResignedEvenIfAiLosesThem() {
+        void keepsAPersonWhoLeftWhileStillHoldingSystemsAsResignedEvenIfAiLosesThem() {
             GameState state = runningGame();
-            state.resignedSeats().add(2);
             state.updatePlayer(2, Player::asAi);
             state.joinedHumanPlayerIds().remove(2);
             state.updateSystem(2, system -> new StarSystem(2, "S2", 1000, 0, 1, 10, 2, false));

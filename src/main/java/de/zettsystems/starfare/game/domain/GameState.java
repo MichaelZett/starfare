@@ -95,6 +95,8 @@ public class GameState {
     /** Seats whose player gave up for good: the computer keeps them and the player cannot reclaim them. */
     private final Set<Integer> resignedSeats = new HashSet<>();
     public Set<Integer> resignedSeats() { return resignedSeats; }
+    private final Set<Integer> fallenDepartedSeats = new HashSet<>();
+    public Set<Integer> fallenDepartedSeats() { return fallenDepartedSeats; }
     /** Seat → the place it held when it timed out; reported with that departure when the game ends. */
     private final Map<Integer, Integer> timedOutPlaces = new HashMap<>();
     public Map<Integer, Integer> timedOutPlaces() { return timedOutPlaces; }
@@ -756,6 +758,7 @@ public class GameState {
         this.systems.clear();
         this.industries.clear();
         resignedSeats.clear();
+        fallenDepartedSeats.clear();
         timedOutPlaces.clear();
         dismissedHints.clear();
         met.clear();
@@ -976,7 +979,8 @@ public class GameState {
                   new HashMap<>(s.missedRounds), s.victorySystemPercent, s.originalSetup, new HashMap<>(s.previousOrders), s.ruleset, new HashMap<>(s.industries), s.navigation, s.diplomacy, s.victoryRules(), s.outcome(),
                 Set.copyOf(s.resignedSeats), s.cosmic, Map.copyOf(s.timedOutPlaces), s.extent,
                 List.copyOf(s.scheduledDepartures), departuresCopy, hintsCopy,
-                new ExpansionPlans(s.expansionPolicies, s.empireExpansionShares), metCopy, pendingCopy, sightingsCopy);
+                new ExpansionPlans(s.expansionPolicies, s.empireExpansionShares), metCopy, pendingCopy, sightingsCopy,
+                Set.copyOf(s.fallenDepartedSeats));
     }
 
     /** Games saved before expansion shares keep each human system's points as its own share. */
@@ -1014,6 +1018,8 @@ public class GameState {
         restoreEconomy(c, s);
         var resigned = s.resignedSeats();
         if (resigned != null) { c.resignedSeats.addAll(resigned); }
+        var fallenDeparted = s.fallenDepartedSeats();
+        if (fallenDeparted != null) { c.fallenDepartedSeats.addAll(fallenDeparted); }
         var timedOutPlaces = s.timedOutPlaces();
         if (timedOutPlaces != null) { c.timedOutPlaces.putAll(timedOutPlaces); }
         var hints = s.dismissedHints();
@@ -1215,6 +1221,7 @@ public class GameState {
         c.ruleset = s.ruleset;
         c.industries.putAll(s.industries);
         c.resignedSeats.addAll(s.resignedSeats);
+        c.fallenDepartedSeats.addAll(s.fallenDepartedSeats);
         c.timedOutPlaces.putAll(s.timedOutPlaces);
         s.dismissedHints.forEach((pid, keys) -> c.dismissedHints.put(pid, new HashSet<>(keys)));
         s.met.forEach((pid, others) -> c.met.put(pid, new HashSet<>(others)));

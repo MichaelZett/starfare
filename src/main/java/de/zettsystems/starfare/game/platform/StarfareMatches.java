@@ -157,10 +157,10 @@ public final class StarfareMatches {
      * <p>Winners share place 1. The others follow by the number of systems they hold at the end, or by
      * their {@link SectorScore} when a SectorForces game reached its round limit; computer opponents count, so an account behind a winning computer opponent is on place 2.
      * An account removed for missed deadlines keeps the place it held then ({@link Departure#TIMED_OUT}),
-     * so a computer opponent winning with its seat is not its win. An account that resigned while still
-     * holding systems or fleets, or whose seat a computer opponent took over while it held some, has
-     * resigned; an account without systems and fleets was eliminated, even if it left afterwards. A game
-     * that ended without a winner has no ranking and counts as aborted.
+     * so a computer opponent winning with its seat is not its win. An account whose seat a computer opponent
+     * took over while it still held systems or fleets (left or resigned) has resigned; an account without
+     * systems and fleets was eliminated, even if it left after falling. A game that ended without a winner
+     * has no ranking and counts as aborted.
      */
     public static Optional<MatchResult> result(GameState state) {
         Map<Integer, AccountId> accounts = accountsBySeat(state.seatByUser());
@@ -206,13 +206,13 @@ public final class StarfareMatches {
         if (state.timedOut(seat)) {
             return Departure.TIMED_OUT;
         }
-        if (state.resignedSeats().contains(seat)) {
-            return Departure.RESIGNED;
-        }
-        if (!systems.containsKey(seat) && !fleetOwners.contains(seat)) {
+        if (state.fallenDepartedSeats().contains(seat)) {
             return Departure.ELIMINATED;
         }
-        return state.joinedHumanPlayerIds().contains(seat) ? Departure.NONE : Departure.RESIGNED;
+        if (!state.joinedHumanPlayerIds().contains(seat)) {
+            return Departure.RESIGNED;
+        }
+        return systems.containsKey(seat) || fleetOwners.contains(seat) ? Departure.NONE : Departure.ELIMINATED;
     }
 
     /** The platform accounts of the given seat holders, in seat order. */

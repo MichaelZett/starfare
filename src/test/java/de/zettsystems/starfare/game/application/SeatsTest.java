@@ -162,5 +162,15 @@ class SeatsTest extends AbstractIntegrationTest {
         assertThat(game.resignGame(id, 1)).isTrue();
         assertThat(isJoined(id, 1)).isFalse();
         assertThat(registry.<Boolean>readState(id, state -> state.resignedSeats().contains(1))).isFalse();
+        assertThat(registry.<Boolean>readState(id, state -> state.fallenDepartedSeats().contains(1))).isTrue();
+    }
+
+    @Test
+    void playerWhoLeavesViaLeaveGameWhileHoldingSystemsIsNotMarkedAsFallenDeparted() {
+        GameId id = setupRunningGame(true);
+
+        assertThat(game.leaveGame(id, 1)).isTrue();
+        assertThat(isJoined(id, 1)).isFalse();
+        assertThat(registry.<Boolean>readState(id, state -> state.fallenDepartedSeats().contains(1))).isFalse();
     }
 }

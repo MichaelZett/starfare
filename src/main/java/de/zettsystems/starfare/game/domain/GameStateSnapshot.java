@@ -83,7 +83,9 @@ public record GameStateSnapshot(
         // Games saved before treaty reports have no queued report lines.
         @Nullable Map<Integer, List<TurnEvent>> pendingEvents,
         // Games saved before sightings remember nothing seen out of sight yet.
-        @Nullable Map<Integer, Map<Integer, GameState.Sighting>> sightings) {
+        @Nullable Map<Integer, Map<Integer, GameState.Sighting>> sightings,
+        // Seats that left after their empire had already fallen (ELIMINATED instead of RESIGNED).
+        @Nullable Set<Integer> fallenDepartedSeats) {
     public GameStateSnapshot(int turn, int nextGlobalFleetId, Map<Integer, Integer> nextLocalFleetNo,
                              List<Player> players, List<StarSystem> systems, List<Fleet> fleets,
                              Map<Integer, TurnReport> reports, Map<Integer, Map<Integer, GameState.Intel>> intel,
@@ -104,6 +106,6 @@ public record GameStateSnapshot(
                 observers, seatByUser, invitedSeats, pendingOrders, standingOrders, nextStandingOrderId,
                 observersAllowed, reentryAllowed, turnStartedAt, visibility, finishedAt, ownershipHistory,
                 replayFrames, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null,
-                null, null, null, null, null, null, null);
+                null, null, null, null, null, null, null, null);
     }
 }
